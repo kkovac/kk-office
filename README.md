@@ -33,3 +33,7 @@ Mala tablica u jednoj HTML datoteci, bez instalacije i računa. Preuzmite [sheet
 This software is provided "as is", without warranty of any kind. You use it at your own risk, and the author is not liable for any damage or loss of data resulting from its use.
 
 Softver se daje „kakav jest”, bez ikakvog jamstva. Koristite ga na vlastitu odgovornost, a autor ne odgovara za štetu ni gubitak podataka nastao njegovom upotrebom.
+
+## License / Licenca
+
+[MIT](LICENSE) © 2026 Krešimir Kovač
