@@ -227,6 +227,9 @@
   .doc code, .doc pre { font-family: var(--mono); font-size: .875em; background: var(--head); border-radius: 5px; }
   .doc code { padding: 1px 5px; }
   .doc pre { padding: 12px 14px; line-height: 1.5; border-radius: 8px; }
+  /* oznaka jezika iz ```sql */
+  .doc pre[data-lang] { position: relative; padding-top: 26px; }
+  .doc pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 5px; right: 10px; font: 11px/16px var(--sans); color: var(--muted); pointer-events: none; }
   .doc hr { border: 0; border-top: 1px solid var(--muted); opacity: .5; margin: 24px 0; }
   .doc table { border-collapse: collapse; width: 100%; }
   .doc th, .doc td { border: 1px solid var(--side-line); padding: 6px 10px; text-align: left; vertical-align: top; min-width: 40px; overflow-wrap: break-word; }
@@ -498,7 +501,7 @@
     <h3>Brže pisanje</h3>
     <ul>
       <li>Na početku retka upišite oznaku i razmak: <code>#</code> naslov (<code>##</code> i <code>###</code> manji), <code>-</code> popis, <code>1.</code> popis s brojevima, <code>[]</code> zadatak, <code>&gt;</code> citat.</li>
-      <li><code>---</code> i <kbd>Enter</kbd> crta, <code>```</code> i <kbd>Enter</kbd> blok koda, <code>`tekst`</code> kod u tekstu. Iz bloka koda izlazite s tri puta <kbd>Enter</kbd>.</li>
+      <li><code>---</code> i <kbd>Enter</kbd> crta, <code>```</code> i <kbd>Enter</kbd> blok koda (<code>```sql</code> uz oznaku jezika), <code>`tekst`</code> kod u tekstu. Iz bloka koda izlazite s tri puta <kbd>Enter</kbd>.</li>
     </ul>
     <h3>Popisi i tablice</h3>
     <ul>
@@ -532,7 +535,7 @@
     <h3>Faster typing</h3>
     <ul>
       <li>At the start of a line, type a mark and a space: <code>#</code> heading (<code>##</code> and <code>###</code> smaller), <code>-</code> list, <code>1.</code> numbered list, <code>[]</code> task, <code>&gt;</code> quote.</li>
-      <li><code>---</code> and <kbd>Enter</kbd> for a line, <code>```</code> and <kbd>Enter</kbd> for a code block, <code>`text`</code> for inline code. Press <kbd>Enter</kbd> three times to leave a code block.</li>
+      <li><code>---</code> and <kbd>Enter</kbd> for a line, <code>```</code> and <kbd>Enter</kbd> for a code block (<code>```sql</code> adds a language label), <code>`text`</code> for inline code. Press <kbd>Enter</kbd> three times to leave a code block.</li>
     </ul>
     <h3>Lists and tables</h3>
     <ul>

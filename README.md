@@ -5,15 +5,15 @@ A small spreadsheet and a small document editor, each in a single HTML file. Not
 - [sheet.html](sheet.html): spreadsheet
 - [doc.html](doc.html): document editor
 
-![Family budget example in kk-office, dark theme](docs/screenshot.png)
-
 ## Spreadsheet
+
+![Family budget example in the spreadsheet, dark theme](docs/screenshot-sheet.png)
 
 ### Getting started
 
 1. Download [sheet.html](sheet.html) and open it in your browser.
 2. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
-3. To try the example, download [example-data-en.json](example-data-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
+3. To try the example, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
 
 **Import replaces all the sheets you have**, so make an **Export** first if you want to keep them.
 
@@ -29,10 +29,13 @@ The **Help** button in the app has short instructions.
 
 ## Document editor
 
+![Feature demo in the document editor, dark theme](docs/screenshot-doc.png)
+
 ### Getting started
 
 1. Download [doc.html](doc.html) and open it in your browser.
-2. To try the example, download [example-doc-en.md](example-doc-en.md) and open it with **Import**. It is added as a new document.
+2. To try the examples, download [doc-example-en.json](doc-example-en.json) and open it with **Import**. It holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **It replaces all the documents you have.**
+3. For a Markdown example, open [doc-example-en.md](doc-example-en.md) the same way. It is added as a new document.
 
 ### Features
 
@@ -53,9 +56,9 @@ In both apps everything is saved automatically, but only in the browser you are 
 
 Mala tablica i mali uređivač dokumenata, svaki u jednoj HTML datoteci, bez instalacije i računa.
 
-**Tablica:** preuzmite [sheet.html](sheet.html) i otvorite je u pregledniku. Za primjer preuzmite [example-data-hr.json](example-data-hr.json) i učitajte ga naredbom **Uvoz**, koja zamjenjuje sve postojeće sheetove.
+**Tablica:** preuzmite [sheet.html](sheet.html) i otvorite je u pregledniku. Za primjer preuzmite [sheet-example-hr.json](sheet-example-hr.json) i učitajte ga naredbom **Uvoz**, koja zamjenjuje sve postojeće sheetove.
 
-**Dokumenti:** preuzmite [doc.html](doc.html) i otvorite ga u pregledniku. Za primjer preuzmite [example-doc-hr.md](example-doc-hr.md) i otvorite ga naredbom **Uvoz**, koja ga dodaje kao novi dokument. **Izvoz** sprema sve dokumente u jednu JSON datoteku, a njezin uvoz zamjenjuje sve postojeće. **MD** sprema samo otvoreni dokument, kao Markdown. Slike nisu podržane.
+**Dokumenti:** preuzmite [doc.html](doc.html) i otvorite ga u pregledniku. Za primjer preuzmite [doc-example-hr.md](doc-example-hr.md) i otvorite ga naredbom **Uvoz**, koja ga dodaje kao novi dokument. **Izvoz** sprema sve dokumente u jednu JSON datoteku, a njezin uvoz zamjenjuje sve postojeće. **MD** sprema samo otvoreni dokument, kao Markdown. Slike nisu podržane.
 
 Podaci se spremaju samo u vašem pregledniku, zato povremeno napravite **Izvoz**.
 
