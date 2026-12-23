@@ -1,0 +1,13 @@
+{
+  "name": "kk-office-tests",
+  "private": true,
+  "description": "Browser tests for sheet.html and doc.html. The apps themselves have no dependencies.",
+  "scripts": {
+    "setup": "playwright install chromium firefox",
+    "test": "node --test --test-timeout=60000"
+  },
+  "devDependencies": {
+    "markdown-it": "14.4.0",
+    "playwright": "1.66.1"
+  }
+}

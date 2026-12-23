@@ -31,7 +31,15 @@ Two independent browser apps, each a single HTML file with no dependencies and n
 
 ## Checking changes
 
-There is no test suite in the repository. Check changes in a real browser, in Chromium and Firefox: typing, undo, reload (data is still there), export and import, both languages, both themes and a narrow window.
+Run the browser tests once before committing a change to `sheet.html` or `doc.html` (about half a minute, Chromium and Firefox). Changes to the README, examples or screenshots don't need them. While working, run only the file you need, for example `node --test doc.test.js`.
+
+```bash
+cd tests
+npm install && npm run setup   # first time only
+npm test
+```
+
+Add a test when you fix a bug that could come back or add a feature that could break unnoticed. Small text and style changes don't need one. `tests/lib.js` has the helpers. Only the tests may have dependencies. Look at visual changes yourself, in both themes, both languages and a narrow window.
 
 ## Publishing
 
