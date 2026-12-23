@@ -67,7 +67,7 @@ Each HTML file has its own database, named after the app and the file:
 - **Each browser has its own databases.** What you write in Chrome does not appear in Firefox, even on the same computer. The same goes for separate profiles in one browser. To move data between them, use Export and Import.
 - **Don't work in a private window.** Its data is deleted when you close it.
 - **Keep the same file open in only one tab.** Two tabs could overwrite each other's changes, so the app warns you.
-- **The online version and a downloaded file have separate databases.** To move data between them, use Export and Import.
+- **The online version and a downloaded file have separate databases.** Browsers keep data apart by the address a page was opened from, so the two don't see each other's data even though the database name is the same. To move data between them, use Export and Import.
 - **Before renaming a file, make an Export**, then import it afterwards. Under the new name the app opens a new, empty database.
 - **Give copies different names, even in different folders.** Depending on the browser, files with the same name may share a database.
 
