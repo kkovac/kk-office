@@ -2,8 +2,10 @@
 
 A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. The interface is in Croatian and English.
 
-- [sheet.html](sheet.html): spreadsheet
-- [doc.html](doc.html): document editor
+- **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](sheet.html)
+- **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](doc.html)
+
+The online version needs an internet connection to open. A downloaded file works without one.
 
 ## Spreadsheet
 
@@ -11,7 +13,7 @@ A small spreadsheet and a small document editor, each in a single HTML file. Not
 
 ### Getting started
 
-1. Download [sheet.html](sheet.html) and open it in your browser.
+1. [Open the spreadsheet](https://kkovac.github.io/kk-office/sheet.html), or download [sheet.html](sheet.html) and open it in your browser.
 2. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
 3. To try the example, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
 
@@ -33,7 +35,7 @@ The **Help** button in the app has short instructions.
 
 ### Getting started
 
-1. Download [doc.html](doc.html) and open it in your browser.
+1. [Open the document editor](https://kkovac.github.io/kk-office/doc.html), or download [doc.html](doc.html) and open it in your browser.
 2. To try the examples, download [doc-example-en.json](doc-example-en.json) and open it with **Import**. It holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **It replaces all the documents in this file's database.**
 3. For a Markdown example, open [doc-example-en.md](doc-example-en.md) the same way. It is added as a new document.
 
@@ -62,6 +64,7 @@ Each HTML file has its own database, named after the app and the file:
 
 - **To keep several separate sets of data**, copy the HTML file under another name. The copy starts empty.
 - **Importing JSON overwrites only the database of the file you have open.** The others stay as they are.
+- **The online version and a downloaded file have separate databases.** To move data between them, use Export and Import.
 - **Before renaming a file, make an Export**, then import it afterwards. Under the new name the app opens a new, empty database.
 - **Give copies different names, even in different folders.** Depending on the browser, files with the same name may share a database.
 
