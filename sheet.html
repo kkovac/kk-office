@@ -768,7 +768,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.3';
+  const VERSION = '2026-12-23.4';
 
   const COLS = 26, ROWS = 100;
 
@@ -2619,7 +2619,7 @@
   const btnDemo = $('btnDemo');
   function isBlank() {
     const sh = sheets[0];
-    return sheets.length === 1 && !editing && !sh.title && !sh.note && !Object.keys(sh.cells).length && !Object.keys(sh.fmt).length;
+    return sheets.length === 1 && !editing && !sh.title && !sh.note && !Object.keys(sh.cells).length;   // samo formatiranje nije podatak
   }
   function offerDemo() { btnDemo.hidden = !/^https?:$/.test(location.protocol) || !isBlank(); }
   btnDemo.addEventListener('click', async () => {

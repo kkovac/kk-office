@@ -146,6 +146,12 @@ for (const name of BROWSERS) for (const app of ['sheet', 'doc']) {
     assert.equal(await offered(), false, 'not offered once there is data');
     while (await page.isEnabled('#btnUndo')) await page.click('#btnUndo');
     assert.ok(await offered());
+    if (app === 'sheet') {   // formatting stays after the cells are cleared
+      await write(page, 'abc');
+      await page.keyboard.press('ArrowUp'); await page.keyboard.press('Control+b');
+      await page.keyboard.press('Delete');
+      assert.ok(await offered(), 'formatting alone is not data');
+    }
     await context.route('**/*-example-en.json', r => r.abort());
     await page.click('#btnDemo');
     await page.waitForSelector('#ask[open]');
