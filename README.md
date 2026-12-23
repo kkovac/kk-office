@@ -2,6 +2,8 @@
 
 A small spreadsheet that lives in a single HTML file. Nothing to install and no account: open it in a browser and start typing. The interface is in Croatian and English.
 
+![Family budget example in kk-office, dark theme](docs/screenshot.png)
+
 ## Getting started
 
 1. Download [sheet.html](sheet.html) and open it in your browser.
