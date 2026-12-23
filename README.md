@@ -65,29 +65,10 @@ Each HTML file has its own database, named after the app and the file:
 - **Before renaming a file, make an Export**, then import it afterwards. Under the new name the app opens a new, empty database.
 - **Give copies different names, even in different folders.** Depending on the browser, files with the same name may share a database.
 
-## Hrvatski
-
-Mala tablica i mali uređivač dokumenata, svaki u jednoj HTML datoteci, bez instalacije i računa.
-
-**Tablica:** preuzmite [sheet.html](sheet.html) i otvorite je u pregledniku. Za primjer preuzmite [sheet-example-hr.json](sheet-example-hr.json) i učitajte ga naredbom **Uvoz**, koja zamjenjuje sve sheetove u bazi te datoteke.
-
-**Dokumenti:** preuzmite [doc.html](doc.html) i otvorite ga u pregledniku. Za primjer preuzmite [doc-example-hr.md](doc-example-hr.md) i otvorite ga naredbom **Uvoz**, koja ga dodaje kao novi dokument. **Izvoz** sprema sve dokumente iz baze te datoteke u jednu JSON datoteku, a uvoz JSON-a zamjenjuje sve u toj bazi. **MD** sprema samo otvoreni dokument, kao Markdown. Slike nisu podržane.
-
-**Gdje su podaci:** obje aplikacije sve automatski spremaju u **IndexedDB**, bazu ugrađenu u preglednik. Ništa se ne šalje na poslužitelj. Brisanje podataka preglednika može obrisati i nju, zato povremeno napravite **Izvoz**.
-
-Svaka HTML datoteka ima svoju bazu, nazvanu po aplikaciji i imenu datoteke: `sheet.html` koristi `sheet:sheet`, `doc.html` koristi `doc:doc`, a kopija `doc.html` pod imenom `posao.html` koristi `doc:posao`.
-
-- **Za više odvojenih skupova podataka** kopirajte HTML datoteku pod drugim imenom. Kopija kreće prazna.
-- **Uvoz JSON-a prepisuje samo bazu otvorene datoteke.** Ostale baze ostaju netaknute.
-- **Prije preimenovanja datoteke napravite Izvoz**, a poslije Uvoz. Pod novim imenom aplikacija otvara novu, praznu bazu.
-- **Kopijama dajte različita imena, i kad su u različitim mapama.** Ovisno o pregledniku, datoteke istog imena mogu dijeliti bazu.
-
-## Disclaimer / Odricanje od odgovornosti
+## Disclaimer
 
 This software is provided "as is", without warranty of any kind. You use it at your own risk, and the author is not liable for any damage or loss of data resulting from its use.
 
-Softver se daje „kakav jest”, bez ikakvog jamstva. Koristite ga na vlastitu odgovornost, a autor ne odgovara za štetu ni gubitak podataka nastao njegovom upotrebom.
-
-## License / Licenca
+## License
 
 [MIT](LICENSE) © 2026 Krešimir Kovač
