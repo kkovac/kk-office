@@ -128,6 +128,7 @@
     padding: 6px 7px;
     outline: none;
   }
+  #btnDemo { flex-shrink: 0; border-style: dashed; background: transparent; }
   #about { margin-top: auto; flex-shrink: 0; padding: 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
   #about a { color: inherit; }
   #about a:hover { color: var(--accent); }
@@ -424,6 +425,7 @@
   </div>
   <ul id="docList"></ul>
   <button id="btnNew" title="Dodaj novi dokument">+ Novi</button>
+  <button id="btnDemo" title="Učitaj primjer s ove web-stranice (na engleskom)" hidden>Učitaj primjer</button>
   <div id="about">
     <div id="fresh" role="status" hidden>
       <span>Dostupna je nova verzija.</span>
@@ -570,6 +572,7 @@
       <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
       <li>Istu datoteku držite otvorenu samo u jednoj kartici, jer bi se promjene mogle međusobno prepisati.</li>
       <li><b>Izvoz</b> sprema sve dokumente u jednu datoteku na vaš disk (JSON). <b>Uvoz</b> te datoteke zamjenjuje sve postojeće.</li>
+      <li>Na web-stranici, dok nema nijednog teksta, gumb <b>Učitaj primjer</b> u izborniku lijevo učitava primjer na engleskom. Vaši se podaci pritom ne šalju.</li>
       <li><b>MD</b> sprema otvoreni dokument kao Markdown, za druge programe. <b>Uvoz</b> Markdowna dodaje novi dokument. Prazni odlomci se u Markdownu ne čuvaju.</li>
       <li>Slike i HTML iz Markdowna ne prikazuju se, nego se vidi njihov zapis na sivoj podlozi. Pri spremanju u MD ostaju kakvi su bili.</li>
       <li>Za PDF odaberite <b>Ispis</b>, a zatim spremanje u PDF.</li>
@@ -606,6 +609,7 @@
       <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time. A reminder appears if changes have not been exported for two weeks.</li>
       <li>Keep the same file open in only one tab, because changes could overwrite each other.</li>
       <li><b>Export</b> saves all documents to one file on your disk (JSON). <b>Importing</b> that file replaces everything you have.</li>
+      <li>On the website, while there is no text yet, the <b>Load an example</b> button on the left loads an example. None of your data is sent.</li>
       <li><b>MD</b> saves the open document as Markdown, for other programs. <b>Importing</b> Markdown adds a new document. Empty paragraphs are not kept in Markdown.</li>
       <li>Images and HTML from Markdown are not displayed. You see their source on a grey background, and it stays as it was when you save as MD.</li>
       <li>For a PDF, choose <b>Print</b> and then save as PDF.</li>
@@ -621,7 +625,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.2';
+  const VERSION = '2026-12-23.3';
 
   // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
   const BOOK = (() => {
@@ -641,6 +645,10 @@
     'Dokumenti': 'Documents',
     'Dodaj novi dokument': 'Add a new document',
     '+ Novi': '+ New',
+    'Učitaj primjer': 'Load an example',
+    'Učitaj primjer s ove web-stranice (na engleskom)': 'Load an example from this website (in English)',
+    'Primjer nije učitan': 'The example was not loaded',
+    'Provjerite internetsku vezu i pokušajte ponovno.': 'Check your internet connection and try again.',
     'Popis dokumenata': 'Document list',
     'Sakrij ili prikaži popis dokumenata': 'Hide or show the document list',
     'Bez naslova': 'Untitled',
@@ -1817,7 +1825,7 @@
     historyButtons();
   }
   function endGroup() { const top = undos[undos.length - 1]; if (top) top.group = ''; }
-  function historyButtons() { btnUndo.disabled = !undos.length && !pending; btnRedo.disabled = !redos.length; }
+  function historyButtons() { btnUndo.disabled = !undos.length && !pending; btnRedo.disabled = !redos.length; offerDemo(); }
 
   function timeTravel(back) {
     flush();
@@ -2874,6 +2882,11 @@
       yes: T('Zamijeni sve'),
     });
     if (!yes) return;
+    replaceAll(book);
+    backedUp();   // isti podaci već postoje u datoteci
+  }
+
+  function replaceAll(book) {
     docs = book.docs;
     dirty.clear(); removed.clear();
     wipe = true;
@@ -2883,8 +2896,32 @@
     renderSide();
     showDoc(state);
     schedule();
-    backedUp();   // isti podaci već postoje u datoteci
   }
+
+  // --- primjer: nudi se samo na web-stranici i samo dok nema nikakvih podataka.
+  //     Preuzima se tek na klik, s iste adrese; ništa se ne šalje. ---
+  const btnDemo = $('btnDemo');
+  function isBlank() {
+    return docs.length === 1 && !pending && !docs[0].name && docs[0].html === EMPTY;
+  }
+  function offerDemo() { btnDemo.hidden = !/^https?:$/.test(location.protocol) || !isBlank(); }
+  btnDemo.addEventListener('click', async () => {
+    btnDemo.disabled = true;
+    try {
+      const res = await fetch('doc-example-en.json');
+      if (!res.ok) throw new Error(res.status);
+      const book = readBook(await res.json());
+      if (!isBlank()) return;   // u međuvremenu je nešto upisano
+      replaceAll({ ...book, theme: null });   // tema ostaje kakva je
+      closeDrawer();
+      ed.focus({ preventScroll: true });
+    } catch (e) {
+      ask({ title: T('Primjer nije učitan'), text: T('Provjerite internetsku vezu i pokušajte ponovno.') });
+    } finally {
+      btnDemo.disabled = false;
+      offerDemo();
+    }
+  });
 
   const fileInput = $('fileInput');
   $('btnImport').addEventListener('click', () => fileInput.click());
@@ -2910,14 +2947,16 @@
   async function start() {
     setTimeout(reveal, 1500);   // ako preglednik zapne s podacima, stranica ne smije ostati prazna
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* stariji preglednici */ }
-    applyLang('hr');
+    const browserLang = /^hr\b/i.test(navigator.language) ? 'hr' : 'en';   // dok korisnik ne odabere
+    applyLang(browserLang);
     document.body.inert = true;   // bez unosa dok se podaci ne učitaju
     let msg = '';
     try {
       db = await openDb();
       const d = await loadAll();
       if (d.theme) { theme = d.theme; applyTheme(theme); }
-      applyLang(d.lang === 'en' ? 'en' : 'hr');
+      // stariji zapisi bez jezika nastali su dok je zadani bio hrvatski
+      applyLang(d.lang === 'en' || d.lang === 'hr' ? d.lang : d.docs.length ? 'hr' : browserLang);
       document.body.classList.toggle('side-closed', !!d.sideClosed);
       sideState();
       if (d.docs.length) {
@@ -2943,6 +2982,7 @@
     ed.focus({ preventScroll: true });
     caretStart(ed.firstElementChild);
     statusEl.textContent = msg;
+    offerDemo();
     remind();
   }
   start();

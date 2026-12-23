@@ -65,6 +65,17 @@ for (const name of BROWSERS) for (const app of ['sheet', 'doc']) {
     assert.deepEqual(page.errors, []);
   });
 
+  test(`${app}.html in ${name}: first language follows the browser`, async t => {
+    const browser = await launch(name, t);
+    for (const [locale, first, other] of [['hr-HR', 'hr', 'en'], ['en-US', 'en', 'hr'], ['de-DE', 'en', 'hr']]) {
+      const page = await open(await browser.newContext({ locale }), fileUrl(app + '.html'));
+      assert.equal(await page.getAttribute('html', 'lang'), first, locale);
+      await page.click('#btnLang'); await page.waitForTimeout(300);
+      await page.reload(); await ready(page);
+      assert.equal(await page.getAttribute('html', 'lang'), other, 'the choice is remembered');
+    }
+  });
+
   test(`${app}.html in ${name}: export reminder`, async t => {
     const browser = await launch(name, t), context = await browser.newContext({ acceptDownloads: true });
     const page = await open(context, fileUrl(app + '.html'));
@@ -126,12 +137,39 @@ for (const name of BROWSERS) for (const app of ['sheet', 'doc']) {
     assert.equal(await page.isVisible('#latest'), false);
   });
 
+  test(`${app}.html in ${name}: loading the example`, async t => {
+    const base = await serve(t), browser = await launch(name, t), context = await browser.newContext({ colorScheme: 'light' });
+    const page = await open(context, `${base}/${app}.html`), items = () => page.locator('nav li').count();
+    const offered = () => page.isVisible('#btnDemo');
+    assert.ok(await offered());
+    await write(page, 'abc');
+    assert.equal(await offered(), false, 'not offered once there is data');
+    while (await page.isEnabled('#btnUndo')) await page.click('#btnUndo');
+    assert.ok(await offered());
+    await context.route('**/*-example-en.json', r => r.abort());
+    await page.click('#btnDemo');
+    await page.waitForSelector('#ask[open]');
+    assert.equal(await page.textContent('#askTitle'), 'Primjer nije učitan');
+    await page.keyboard.press('Escape');
+    await context.unroute('**/*-example-en.json');
+    await page.click('#btnDemo');
+    await page.waitForFunction(() => document.querySelectorAll('nav li').length > 1);
+    assert.equal(await offered(), false);
+    assert.equal(await page.getAttribute('html', 'data-theme'), 'light', 'the theme stays');
+    const count = await items();
+    await page.waitForTimeout(300); await page.reload(); await ready(page);
+    assert.equal(await items(), count, 'the example is saved');
+    assert.equal(await offered(), false);
+    assert.deepEqual(page.errors, []);
+  });
+
   test(`${app}.html in ${name}: from disk it requests nothing`, async t => {
     const browser = await launch(name, t), context = await browser.newContext(), asked = [];
     context.on('request', r => { if (/^https?:/.test(r.url())) asked.push(r.url()); });
     const page = await open(context, fileUrl(app + '.html'));
     await page.waitForTimeout(3300);
     assert.deepEqual(asked, []);
+    assert.equal(await page.isVisible('#btnDemo'), false);
     assert.ok(await page.isVisible('#latest'));
   });
 }

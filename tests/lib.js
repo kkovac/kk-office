@@ -13,6 +13,11 @@ const fileUrl = f => pathToFileURL(path.join(ROOT, f)).href;
 async function launch(name, t) {
   const browser = await playwright[name].launch();
   t.after(() => browser.close());
+  // The tests expect the Croatian interface unless they ask for another language
+  for (const fn of ['newContext', 'newPage']) {
+    const original = browser[fn].bind(browser);
+    browser[fn] = options => original({ locale: 'hr-HR', ...options });
+  }
   return browser;
 }
 
@@ -45,9 +50,10 @@ function docWithInternals(t) {
   return pathToFileURL(file).href;
 }
 
-// Serves the two apps; edit(html) can change what is served
+// Serves the two apps and their examples; edit(html) can change what is served
 async function serve(t, edit = x => x) {
   const server = http.createServer((req, res) => {
+    if (/^\/(sheet|doc)-example-en\.json$/.test(req.url)) { res.writeHead(200, { 'content-type': 'application/json' }).end(read(req.url.slice(1))); return; }
     const m = /^\/(sheet|doc)\.html$/.exec(req.url);
     if (!m) { res.writeHead(404).end(); return; }
     res.writeHead(200, { 'content-type': 'text/html', 'cache-control': 'max-age=600' }).end(edit(read(m[1] + '.html')));

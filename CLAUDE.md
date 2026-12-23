@@ -10,7 +10,7 @@ Two independent browser apps, each a single HTML file with no dependencies and n
 ## Rules
 
 - **Keep each app in one self-contained file.** No libraries, CDN links, external fonts or build tools. It must work when opened from disk (`file://`) and in both Chromium and Firefox.
-- **User data never leaves the browser.** The only network request is the online version fetching its own address to look for a new version. A file opened from disk makes no requests.
+- **User data never leaves the browser.** The online version makes only two network requests, both to its own site: it fetches its own address to look for a new version, and it fetches the example (`*-example-en.json`) when the user clicks the button for it. A file opened from disk makes no requests.
 - **Bump `VERSION` in every app file you change** (`YYYY-MM-DD.N`), before committing. Open tabs compare it with the published file to announce a new version.
 - **Shared code is duplicated on purpose**: saving, undo, dialogs, language, theme, export reminder, second-tab warning, version check. When you change one of these in one app, make the same change in the other.
 - **Don't break existing data.** Users have data in IndexedDB (`sheet:<file name>`, `doc:<file name>`) and in exported JSON. Old records and old exports must still load.

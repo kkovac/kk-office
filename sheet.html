@@ -143,6 +143,7 @@
   #sideMsg { color: var(--accent); font-size: 12px; line-height: 1.4; padding: 0 8px; }
   #sideMsg:empty { display: none; }
   #sheetName { color: var(--accent); font-size: 13px; font-weight: 600; flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #btnDemo { flex-shrink: 0; border-style: dashed; background: transparent; }
   #about { margin-top: auto; flex-shrink: 0; padding: 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
   #about a { color: inherit; }
   #about a:hover { color: var(--accent); }
@@ -551,6 +552,7 @@
   <ul id="sheetList"></ul>
   <div id="sideMsg" role="alert"></div>
   <button id="btnNew" title="Dodaj novi sheet">+ Novi</button>
+  <button id="btnDemo" title="Učitaj primjer s ove web-stranice (na engleskom)" hidden>Učitaj primjer</button>
   <div id="about">
     <div id="fresh" role="status" hidden>
       <span>Dostupna je nova verzija.</span>
@@ -707,6 +709,7 @@
       <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
       <li>Istu datoteku držite otvorenu samo u jednoj kartici, jer bi se promjene mogle međusobno prepisati.</li>
       <li><b>Izvoz</b> sprema sve sheetove s formulama. <b>Uvoz</b> ih vraća i zamjenjuje sve postojeće.</li>
+      <li>Na web-stranici, dok je tablica prazna, gumb <b>Učitaj primjer</b> u izborniku lijevo učitava primjer na engleskom. Vaši se podaci pritom ne šalju.</li>
       <li><b>CSV</b> sprema rezultate aktivnog sheeta za Excel.</li>
       <li><b>Ispis</b> (<kbd>Ctrl+P</kbd>) otvara pregled aktivnog sheeta, a iz njega možete spremiti i PDF.</li>
       <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
@@ -750,6 +753,7 @@
       <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time. A reminder appears if changes have not been exported for two weeks.</li>
       <li>Keep the same file open in only one tab, because changes could overwrite each other.</li>
       <li><b>Export</b> saves all sheets with formulas and formatting. <b>Import</b> restores them and replaces everything you have.</li>
+      <li>On the website, while the spreadsheet is empty, the <b>Load an example</b> button on the left loads an example. None of your data is sent.</li>
       <li><b>CSV</b> saves the results of the active sheet for Excel.</li>
       <li><b>Print</b> (<kbd>Ctrl+P</kbd>) opens a preview of the active sheet, where you can also save a PDF.</li>
       <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
@@ -764,7 +768,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.2';
+  const VERSION = '2026-12-23.3';
 
   const COLS = 26, ROWS = 100;
 
@@ -791,6 +795,10 @@
     'Sheetovi': 'Sheets',
     'Dodaj novi sheet': 'Add a new sheet',
     '+ Novi': '+ New',
+    'Učitaj primjer': 'Load an example',
+    'Učitaj primjer s ove web-stranice (na engleskom)': 'Load an example from this website (in English)',
+    'Primjer nije učitan': 'The example was not loaded',
+    'Provjerite internetsku vezu i pokušajte ponovno.': 'Check your internet connection and try again.',
     'Izbornik sheetova': 'Sheet list',
     'Sakrij ili prikaži izbornik': 'Hide or show the sheet list',
     'Ime sheeta za formule': 'Sheet name used in formulas',
@@ -2146,7 +2154,7 @@
   }
   // Izlazak iz polja završava korak tipkanja
   function endGroup() { const top = undos[undos.length - 1]; if (top) top.group = ''; }
-  function historyButtons() { btnUndo.disabled = !undos.length; btnRedo.disabled = !redos.length; }
+  function historyButtons() { btnUndo.disabled = !undos.length; btnRedo.disabled = !redos.length; offerDemo(); }
 
   // Prva ćelija po kojoj se dva stanja razlikuju
   function firstDiff(a, b) {
@@ -2587,6 +2595,11 @@
       danger: true,
     });
     if (!yes) return;
+    replaceAll(book);
+    backedUp();   // isti podaci već postoje u datoteci
+  });
+
+  function replaceAll(book) {
     endEdit(false, false);
     sheets = book.sheets;
     positions.clear();
@@ -2599,7 +2612,32 @@
     renderSide();
     showSheet(state);
     schedule();
-    backedUp();   // isti podaci već postoje u datoteci
+  }
+
+  // --- primjer: nudi se samo na web-stranici i samo dok nema nikakvih podataka.
+  //     Preuzima se tek na klik, s iste adrese; ništa se ne šalje. ---
+  const btnDemo = $('btnDemo');
+  function isBlank() {
+    const sh = sheets[0];
+    return sheets.length === 1 && !editing && !sh.title && !sh.note && !Object.keys(sh.cells).length && !Object.keys(sh.fmt).length;
+  }
+  function offerDemo() { btnDemo.hidden = !/^https?:$/.test(location.protocol) || !isBlank(); }
+  btnDemo.addEventListener('click', async () => {
+    btnDemo.disabled = true;
+    try {
+      const res = await fetch('sheet-example-en.json');
+      if (!res.ok) throw new Error(res.status);
+      const book = readBook(await res.json());
+      if (!isBlank()) return;   // u međuvremenu je nešto upisano
+      replaceAll({ ...book, theme: null });   // tema ostaje kakva je
+      closeDrawer();
+      wrap.focus({ preventScroll: true });
+    } catch (e) {
+      ask({ title: T('Primjer nije učitan'), text: T('Provjerite internetsku vezu i pokušajte ponovno.') });
+    } finally {
+      btnDemo.disabled = false;
+      offerDemo();
+    }
   });
 
   $('btnClear').addEventListener('click', async () => {
@@ -2628,14 +2666,16 @@
   async function start() {
     setTimeout(reveal, 1500);   // ako preglednik zapne s podacima, stranica ne smije ostati prazna
     buildGrid();
-    applyLang('hr');
+    const browserLang = /^hr\b/i.test(navigator.language) ? 'hr' : 'en';   // dok korisnik ne odabere
+    applyLang(browserLang);
     document.body.inert = true;   // bez unosa dok se podaci ne učitaju
     let msg = '';
     try {
       db = await openDb();
       const d = await loadAll();
       if (d.theme) { theme = d.theme; applyTheme(theme); }
-      applyLang(d.lang === 'en' ? 'en' : 'hr');
+      // stariji zapisi bez jezika nastali su dok je zadani bio hrvatski
+      applyLang(d.lang === 'en' || d.lang === 'hr' ? d.lang : d.sheets.length ? 'hr' : browserLang);
       document.body.classList.toggle('side-closed', !!d.sideClosed);
       sideState();
       if (d.sheets.length) {
@@ -2662,6 +2702,7 @@
     reveal();
     wrap.focus({ preventScroll: true });
     statusEl.textContent = msg;
+    offerDemo();
     remind();
   }
   start();

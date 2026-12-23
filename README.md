@@ -14,8 +14,8 @@ The online version needs an internet connection to open. A downloaded file works
 ### Getting started
 
 1. [Open the spreadsheet](https://kkovac.github.io/kk-office/sheet.html), or download [sheet.html](sheet.html) and open it in your browser.
-2. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
-3. To try the example, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
+2. The interface starts in Croatian if your browser is set to Croatian, otherwise in English. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
+3. To try the example, click **Load an example** in the list on the left. The button is there in the online version while the spreadsheet is empty. Otherwise, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
 
 **Import replaces all the sheets in this file's database**, so make an **Export** first if you want to keep them. Other databases are not touched, see [Where your data is kept](#where-your-data-is-kept).
 
@@ -36,7 +36,7 @@ The **Help** button in the app has short instructions.
 ### Getting started
 
 1. [Open the document editor](https://kkovac.github.io/kk-office/doc.html), or download [doc.html](doc.html) and open it in your browser.
-2. To try the examples, download [doc-example-en.json](doc-example-en.json) and open it with **Import**. It holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **It replaces all the documents in this file's database.**
+2. To try the examples, click **Load an example** in the list on the left. The button is there in the online version while there is no text yet. Otherwise, download [doc-example-en.json](doc-example-en.json) and open it with **Import**. The file holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **Importing it replaces all the documents in this file's database.**
 3. For a Markdown example, open [doc-example-en.md](doc-example-en.md) the same way. It is added as a new document.
 
 ### Features
