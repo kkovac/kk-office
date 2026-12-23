@@ -1,0 +1,1839 @@
+{
+  "format": "sheet-workbook",
+  "version": 3,
+  "active": "demo-0",
+  "sheets": [
+    {
+      "id": "demo-0",
+      "name": "Overview",
+      "title": "Family budget 2027 – overview",
+      "note": "Everything here is calculated from the other sheets. Throughout the example: yellow is typed in, blue comes from another sheet, green is a result.",
+      "cells": {
+        "A5": "Month",
+        "B5": "Income (€)",
+        "C5": "Expenses (€)",
+        "D5": "Savings (€)",
+        "E5": "Savings (%)",
+        "F5": "Savings goal",
+        "A6": "January",
+        "B6": "=January!B5",
+        "C6": "=January!C15",
+        "D6": "=January!B17",
+        "E6": "=January!B18",
+        "F6": "=January!B19",
+        "A7": "February",
+        "B7": "=February!B5",
+        "C7": "=February!C15",
+        "D7": "=February!B17",
+        "E7": "=February!B18",
+        "F7": "=February!B19",
+        "A8": "March",
+        "B8": "=March!B5",
+        "C8": "=March!C15",
+        "D8": "=March!B17",
+        "E8": "=March!B18",
+        "F8": "=March!B19",
+        "A9": "Total",
+        "B9": "=SUM(B6:B8)",
+        "C9": "=SUM(C6:C8)",
+        "D9": "=SUM(D6:D8)",
+        "E9": "=ROUND(D9/B9*100; 1)",
+        "A10": "Average",
+        "B10": "=ROUND(AVERAGE(B6:B8); 2)",
+        "C10": "=ROUND(AVERAGE(C6:C8); 2)",
+        "D10": "=ROUND(AVERAGE(D6:D8); 2)",
+        "E10": "=ROUND(AVERAGE(E6:E8); 1)",
+        "A12": "Category",
+        "B12": "January (€)",
+        "C12": "February (€)",
+        "D12": "March (€)",
+        "E12": "Total (€)",
+        "F12": "Share (%)",
+        "A13": "Loan payment",
+        "B13": "=January!C8",
+        "C13": "=February!C8",
+        "D13": "=March!C8",
+        "E13": "=SUM(B13:D13)",
+        "F13": "=ROUND(E13/E20*100; 1)",
+        "A14": "Utilities",
+        "B14": "=January!C9",
+        "C14": "=February!C9",
+        "D14": "=March!C9",
+        "E14": "=SUM(B14:D14)",
+        "F14": "=ROUND(E14/E20*100; 1)",
+        "A15": "Food",
+        "B15": "=January!C10",
+        "C15": "=February!C10",
+        "D15": "=March!C10",
+        "E15": "=SUM(B15:D15)",
+        "F15": "=ROUND(E15/E20*100; 1)",
+        "A16": "Transport",
+        "B16": "=January!C11",
+        "C16": "=February!C11",
+        "D16": "=March!C11",
+        "E16": "=SUM(B16:D16)",
+        "F16": "=ROUND(E16/E20*100; 1)",
+        "A17": "Kids and school",
+        "B17": "=January!C12",
+        "C17": "=February!C12",
+        "D17": "=March!C12",
+        "E17": "=SUM(B17:D17)",
+        "F17": "=ROUND(E17/E20*100; 1)",
+        "A18": "Health",
+        "B18": "=January!C13",
+        "C18": "=February!C13",
+        "D18": "=March!C13",
+        "E18": "=SUM(B18:D18)",
+        "F18": "=ROUND(E18/E20*100; 1)",
+        "A19": "Fun and going out",
+        "B19": "=January!C14",
+        "C19": "=February!C14",
+        "D19": "=March!C14",
+        "E19": "=SUM(B19:D19)",
+        "F19": "=ROUND(E19/E20*100; 1)",
+        "A20": "Total",
+        "B20": "=SUM(B13:B19)",
+        "C20": "=SUM(C13:C19)",
+        "D20": "=SUM(D13:D19)",
+        "E20": "=SUM(E13:E19)",
+        "F20": "=SUM(F13:F19)",
+        "A22": "Summary",
+        "A23": "Best month",
+        "B23": "=IF(D6=MAX(D6:D8); A6; IF(D7=MAX(D6:D8); A7; A8))",
+        "A24": "Food total (€)",
+        "B24": "=SUM(January!C10; February!C10; March!C10)",
+        "A25": "Total check",
+        "B25": "=IF(ROUND(C9-E20; 2)=0; \"Correct\"; \"Check\")",
+        "A26": "In short",
+        "B26": "=CONCAT(\"Saved \"; ROUND(D9; 0); \" €\")",
+        "A1": "Income (€)",
+        "A2": "=ROUND(B9; 0)",
+        "B1": "Expenses (€)",
+        "B2": "=ROUND(C9; 0)",
+        "C1": "Savings (€)",
+        "C2": "=ROUND(D9; 0)",
+        "D1": "Savings (%)",
+        "D2": "=E9",
+        "E1": "Loan payment (€)",
+        "E2": "=ROUND(Loan!B8; 0)",
+        "A3": "Total for the first three months of 2027"
+      },
+      "widths": {
+        "A": 160,
+        "F": 120
+      },
+      "fmt": {
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "F5": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A8": {
+          "bb": 1
+        },
+        "B8": {
+          "d": 1,
+          "bb": 1
+        },
+        "C8": {
+          "d": 1,
+          "bb": 1
+        },
+        "D8": {
+          "d": 1,
+          "bb": 1
+        },
+        "E8": {
+          "bb": 1
+        },
+        "F8": {
+          "al": "c",
+          "bb": 1
+        },
+        "A9": {
+          "b": 1,
+          "bg": 5
+        },
+        "B9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D9": {
+          "b": 1,
+          "d": 1,
+          "bg": 2
+        },
+        "E9": {
+          "b": 1,
+          "bg": 5
+        },
+        "F9": {
+          "b": 1,
+          "bg": 5
+        },
+        "A12": {
+          "b": 1,
+          "bg": 5
+        },
+        "B12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "F12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A19": {
+          "bb": 1
+        },
+        "B19": {
+          "d": 1,
+          "bb": 1
+        },
+        "C19": {
+          "d": 1,
+          "bb": 1
+        },
+        "D19": {
+          "d": 1,
+          "bb": 1
+        },
+        "E19": {
+          "d": 1,
+          "bb": 1
+        },
+        "F19": {
+          "bb": 1
+        },
+        "A20": {
+          "b": 1,
+          "bg": 5
+        },
+        "B20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "F20": {
+          "b": 1,
+          "bg": 5
+        },
+        "B6": {
+          "d": 1
+        },
+        "B7": {
+          "d": 1
+        },
+        "B10": {
+          "d": 1
+        },
+        "C6": {
+          "d": 1
+        },
+        "C7": {
+          "d": 1
+        },
+        "C10": {
+          "d": 1
+        },
+        "D6": {
+          "d": 1
+        },
+        "D7": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "B13": {
+          "d": 1
+        },
+        "B14": {
+          "d": 1
+        },
+        "B15": {
+          "d": 1
+        },
+        "B16": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1
+        },
+        "B18": {
+          "d": 1
+        },
+        "C13": {
+          "d": 1
+        },
+        "C14": {
+          "d": 1
+        },
+        "C15": {
+          "d": 1
+        },
+        "C16": {
+          "d": 1
+        },
+        "C17": {
+          "d": 1
+        },
+        "C18": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "D14": {
+          "d": 1
+        },
+        "D15": {
+          "d": 1
+        },
+        "D16": {
+          "d": 1
+        },
+        "D17": {
+          "d": 1
+        },
+        "D18": {
+          "d": 1
+        },
+        "E13": {
+          "d": 1
+        },
+        "E14": {
+          "d": 1
+        },
+        "E15": {
+          "d": 1
+        },
+        "E16": {
+          "d": 1
+        },
+        "E17": {
+          "d": 1
+        },
+        "E18": {
+          "d": 1
+        },
+        "B24": {
+          "d": 1
+        },
+        "A22": {
+          "b": 1,
+          "fs": 18
+        },
+        "B23": {
+          "al": "r"
+        },
+        "B25": {
+          "al": "r"
+        },
+        "B26": {
+          "al": "r"
+        },
+        "A1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 5
+        },
+        "A2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 5
+        },
+        "B1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 4
+        },
+        "B2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 4
+        },
+        "C1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 2
+        },
+        "C2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 2
+        },
+        "D1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 2
+        },
+        "D2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 2
+        },
+        "E1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 3
+        },
+        "E2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 3
+        },
+        "A3": {
+          "fs": 11
+        },
+        "F6": {
+          "al": "c"
+        },
+        "F7": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-1",
+      "name": "January",
+      "title": "Budget for January 2027",
+      "note": "You type in the yellow cells, blue comes from Settings and Loan, green is a result.",
+      "cells": {
+        "A1": "Income",
+        "B1": "Amount (€)",
+        "A2": "Salary 1",
+        "B2": "1650",
+        "A3": "Salary 2",
+        "B3": "1480",
+        "A4": "Other income",
+        "B4": "0",
+        "A5": "Total income",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Expenses",
+        "B7": "Plan (€)",
+        "C7": "Actual (€)",
+        "D7": "Difference (€)",
+        "E7": "Status",
+        "A8": "Loan payment",
+        "B8": "=Settings!B2",
+        "C8": "=Loan!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"On plan\"; IF(C8<=B8*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A9": "Utilities",
+        "B9": "=Settings!B3",
+        "C9": "268,40",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"On plan\"; IF(C9<=B9*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A10": "Food",
+        "B10": "=Settings!B4",
+        "C10": "612,75",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"On plan\"; IF(C10<=B10*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A11": "Transport",
+        "B11": "=Settings!B5",
+        "C11": "171,20",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"On plan\"; IF(C11<=B11*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A12": "Kids and school",
+        "B12": "=Settings!B6",
+        "C12": "205",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"On plan\"; IF(C12<=B12*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A13": "Health",
+        "B13": "=Settings!B7",
+        "C13": "45,60",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"On plan\"; IF(C13<=B13*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A14": "Fun and going out",
+        "B14": "=Settings!B8",
+        "C14": "138,50",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"On plan\"; IF(C14<=B14*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A15": "Total expenses",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Savings (€)",
+        "B17": "=B5-C15",
+        "A18": "Savings rate (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Savings goal",
+        "B19": "=IF(B17>=Settings!B11; \"Reached\"; \"Not reached\")",
+        "A20": "Largest expense (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-2",
+      "name": "February",
+      "title": "Budget for February 2027",
+      "note": "You type in the yellow cells, blue comes from Settings and Loan, green is a result.",
+      "cells": {
+        "A1": "Income",
+        "B1": "Amount (€)",
+        "A2": "Salary 1",
+        "B2": "1650",
+        "A3": "Salary 2",
+        "B3": "1480",
+        "A4": "Other income",
+        "B4": "150",
+        "A5": "Total income",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Expenses",
+        "B7": "Plan (€)",
+        "C7": "Actual (€)",
+        "D7": "Difference (€)",
+        "E7": "Status",
+        "A8": "Loan payment",
+        "B8": "=Settings!B2",
+        "C8": "=Loan!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"On plan\"; IF(C8<=B8*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A9": "Utilities",
+        "B9": "=Settings!B3",
+        "C9": "251,90",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"On plan\"; IF(C9<=B9*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A10": "Food",
+        "B10": "=Settings!B4",
+        "C10": "668,30",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"On plan\"; IF(C10<=B10*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A11": "Transport",
+        "B11": "=Settings!B5",
+        "C11": "182,50",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"On plan\"; IF(C11<=B11*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A12": "Kids and school",
+        "B12": "=Settings!B6",
+        "C12": "220",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"On plan\"; IF(C12<=B12*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A13": "Health",
+        "B13": "=Settings!B7",
+        "C13": "112,80",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"On plan\"; IF(C13<=B13*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A14": "Fun and going out",
+        "B14": "=Settings!B8",
+        "C14": "96",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"On plan\"; IF(C14<=B14*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A15": "Total expenses",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Savings (€)",
+        "B17": "=B5-C15",
+        "A18": "Savings rate (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Savings goal",
+        "B19": "=IF(B17>=Settings!B11; \"Reached\"; \"Not reached\")",
+        "A20": "Largest expense (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-3",
+      "name": "March",
+      "title": "Budget for March 2027",
+      "note": "You type in the yellow cells, blue comes from Settings and Loan, green is a result.",
+      "cells": {
+        "A1": "Income",
+        "B1": "Amount (€)",
+        "A2": "Salary 1",
+        "B2": "1720",
+        "A3": "Salary 2",
+        "B3": "1480",
+        "A4": "Other income",
+        "B4": "0",
+        "A5": "Total income",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Expenses",
+        "B7": "Plan (€)",
+        "C7": "Actual (€)",
+        "D7": "Difference (€)",
+        "E7": "Status",
+        "A8": "Loan payment",
+        "B8": "=Settings!B2",
+        "C8": "=Loan!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"On plan\"; IF(C8<=B8*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A9": "Utilities",
+        "B9": "=Settings!B3",
+        "C9": "214,15",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"On plan\"; IF(C9<=B9*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A10": "Food",
+        "B10": "=Settings!B4",
+        "C10": "701,45",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"On plan\"; IF(C10<=B10*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A11": "Transport",
+        "B11": "=Settings!B5",
+        "C11": "176,90",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"On plan\"; IF(C11<=B11*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A12": "Kids and school",
+        "B12": "=Settings!B6",
+        "C12": "348,60",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"On plan\"; IF(C12<=B12*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A13": "Health",
+        "B13": "=Settings!B7",
+        "C13": "38",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"On plan\"; IF(C13<=B13*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A14": "Fun and going out",
+        "B14": "=Settings!B8",
+        "C14": "187,25",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"On plan\"; IF(C14<=B14*(1+Settings!B12/100); \"Slightly over\"; \"Over budget\"))",
+        "A15": "Total expenses",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Savings (€)",
+        "B17": "=B5-C15",
+        "A18": "Savings rate (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Savings goal",
+        "B19": "=IF(B17>=Settings!B11; \"Reached\"; \"Not reached\")",
+        "A20": "Largest expense (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-4",
+      "name": "Settings",
+      "title": "Monthly plan and goals",
+      "note": "The monthly plan is entered once and used by every month. Change the yellow cells; the blue one comes from Loan.",
+      "cells": {
+        "A1": "Category",
+        "B1": "Monthly plan (€)",
+        "A2": "Loan payment",
+        "B2": "=Loan!B8",
+        "A3": "Utilities",
+        "B3": "240",
+        "A4": "Food",
+        "B4": "650",
+        "A5": "Transport",
+        "B5": "180",
+        "A6": "Kids and school",
+        "B6": "220",
+        "A7": "Health",
+        "B7": "60",
+        "A8": "Fun and going out",
+        "B8": "150",
+        "A9": "Total plan",
+        "B9": "=SUM(B2:B8)",
+        "A11": "Savings goal (€ per month)",
+        "B11": "1200",
+        "A12": "Allowed overrun (%)",
+        "B12": "5",
+        "C1": "Note",
+        "C2": "Calculated in the Loan sheet",
+        "C3": "Electricity, water, gas and internet",
+        "C5": "Fuel and public transport",
+        "C11": "Minimum savings per month",
+        "C12": "How far an expense may exceed the plan before it is marked \"Over budget\""
+      },
+      "widths": {
+        "A": 200,
+        "B": 140
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "A8": {
+          "bb": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A9": {
+          "b": 1,
+          "bg": 5
+        },
+        "B9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 3
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1
+        },
+        "B5": {
+          "d": 1,
+          "bg": 1
+        },
+        "B6": {
+          "d": 1,
+          "bg": 1
+        },
+        "B7": {
+          "d": 1,
+          "bg": 1
+        },
+        "B11": {
+          "d": 1,
+          "bg": 1
+        },
+        "B12": {
+          "bg": 1
+        },
+        "C2": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "C5": {
+          "fs": 11
+        },
+        "C6": {
+          "fs": 11
+        },
+        "C7": {
+          "fs": 11
+        },
+        "C8": {
+          "fs": 11
+        },
+        "C9": {
+          "fs": 11
+        },
+        "C10": {
+          "fs": 11
+        },
+        "C11": {
+          "fs": 11
+        },
+        "C12": {
+          "fs": 11
+        }
+      }
+    },
+    {
+      "id": "demo-5",
+      "name": "Loan",
+      "title": "Home loan calculation",
+      "note": "A made-up example with equal monthly payments.",
+      "cells": {
+        "A1": "Item",
+        "B1": "Value",
+        "A2": "Loan amount (€)",
+        "B2": "60000",
+        "A3": "Annual interest (%)",
+        "B3": "3,4",
+        "A4": "Term (years)",
+        "B4": "15",
+        "A6": "Number of payments",
+        "B6": "=B4*12",
+        "A7": "Monthly interest",
+        "B7": "=B3/100/12",
+        "A8": "Monthly payment (€)",
+        "B8": "=ROUND(B2*B7/(1-POWER(1+B7; -B6)); 2)",
+        "A9": "Total to repay (€)",
+        "B9": "=ROUND(B8*B6; 2)",
+        "A10": "Of which interest (€)",
+        "B10": "=ROUND(B9-B2; 2)",
+        "C1": "Explanation",
+        "C2": "Change the yellow cells and look at Overview",
+        "C8": "Goes to Settings, and from there to every month"
+      },
+      "widths": {
+        "A": 200,
+        "B": 130
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "bg": 1,
+          "d": 1
+        },
+        "B3": {
+          "bg": 1
+        },
+        "B4": {
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "b": 1,
+          "fs": 18,
+          "bg": 2
+        },
+        "B9": {
+          "d": 1
+        },
+        "B10": {
+          "d": 1
+        },
+        "A8": {
+          "b": 1,
+          "fs": 18,
+          "bg": 2
+        },
+        "C2": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "C5": {
+          "fs": 11
+        },
+        "C6": {
+          "fs": 11
+        },
+        "C7": {
+          "fs": 11
+        },
+        "C8": {
+          "fs": 11
+        }
+      }
+    },
+    {
+      "id": "demo-6",
+      "name": "Features",
+      "title": "Formatting features",
+      "note": "Click a cell in column B and the toolbar shows which buttons are on.",
+      "cells": {
+        "A1": "Feature",
+        "B1": "Example",
+        "C1": "How",
+        "A2": "Bold",
+        "B2": "Important",
+        "C2": "The B button or Ctrl+B",
+        "A3": "Size 11",
+        "B3": "Small note",
+        "C3": "The size list on the toolbar",
+        "A4": "Size 14",
+        "B4": "Regular",
+        "A5": "Size 18",
+        "B5": "Subheading",
+        "A6": "Size 24",
+        "B6": "Heading",
+        "A7": "Align left",
+        "B7": "Left",
+        "C7": "The three buttons with stripes",
+        "A8": "Align centre",
+        "B8": "Centre",
+        "A9": "Align right",
+        "B9": "Right",
+        "A10": "Yellow background",
+        "B10": "Typed in",
+        "C10": "The coloured buttons; ∅ removes the colour",
+        "A11": "Green background",
+        "B11": "Result",
+        "A12": "Blue background",
+        "B12": "From another sheet",
+        "A13": "Red background",
+        "B13": "Expense",
+        "A14": "Grey background",
+        "B14": "Header",
+        "A15": "Unformatted number",
+        "B15": "1234,5",
+        "C15": "Shows as many decimals as there are",
+        "A16": "Two decimals",
+        "B16": "1234,5",
+        "C16": "The ,00 button changes only the display",
+        "A17": "All together",
+        "B17": "=Overview!D9",
+        "C17": "A formula from another sheet with five formats",
+        "A19": "Lines",
+        "A20": "Line below",
+        "B20": "Example",
+        "A22": "Line on the left",
+        "B22": "Example",
+        "A24": "Outer frame",
+        "B24": "Example",
+        "A27": "A small table with a calculation",
+        "A28": "Item",
+        "B28": "Quantity",
+        "C28": "Price (€)",
+        "D28": "Amount (€)",
+        "A29": "Notebook",
+        "B29": "5",
+        "C29": "1,90",
+        "D29": "=B29*C29",
+        "A30": "Pencil",
+        "B30": "12",
+        "C30": "0,75",
+        "D30": "=B30*C30",
+        "A31": "Backpack",
+        "B31": "1",
+        "C31": "39,90",
+        "D31": "=B31*C31",
+        "A32": "Total",
+        "B32": "=SUM(B29:B31)",
+        "D32": "=SUM(D29:D31)",
+        "A34": "This long text sits only in cell A, but you can see all of it because the cells to its right are empty."
+      },
+      "widths": {
+        "A": 190,
+        "B": 170,
+        "C": 110,
+        "D": 110
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "D1": {
+          "b": 1,
+          "bg": 5
+        },
+        "E1": {
+          "b": 1,
+          "bg": 5
+        },
+        "F1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "b": 1
+        },
+        "C2": {
+          "fs": 11
+        },
+        "B3": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "B5": {
+          "fs": 18
+        },
+        "C5": {
+          "fs": 11
+        },
+        "B6": {
+          "fs": 24
+        },
+        "C6": {
+          "fs": 11
+        },
+        "B7": {
+          "al": "l"
+        },
+        "C7": {
+          "fs": 11
+        },
+        "B8": {
+          "al": "c"
+        },
+        "C8": {
+          "fs": 11
+        },
+        "B9": {
+          "al": "r"
+        },
+        "C9": {
+          "fs": 11
+        },
+        "B10": {
+          "bg": 1
+        },
+        "C10": {
+          "fs": 11
+        },
+        "B11": {
+          "bg": 2
+        },
+        "C11": {
+          "fs": 11
+        },
+        "B12": {
+          "bg": 3
+        },
+        "C12": {
+          "fs": 11
+        },
+        "B13": {
+          "bg": 4
+        },
+        "C13": {
+          "fs": 11
+        },
+        "B14": {
+          "bg": 5
+        },
+        "C14": {
+          "fs": 11
+        },
+        "C15": {
+          "fs": 11
+        },
+        "B16": {
+          "d": 1
+        },
+        "C16": {
+          "fs": 11
+        },
+        "B17": {
+          "b": 1,
+          "fs": 18,
+          "al": "c",
+          "bg": 2,
+          "d": 1
+        },
+        "C17": {
+          "fs": 11
+        },
+        "A19": {
+          "b": 1,
+          "fs": 18
+        },
+        "B20": {
+          "al": "c",
+          "bb": 1
+        },
+        "B22": {
+          "al": "c"
+        },
+        "A22": {
+          "br": 1
+        },
+        "B24": {
+          "al": "c",
+          "bb": 1,
+          "br": 1
+        },
+        "B23": {
+          "bb": 1
+        },
+        "A24": {
+          "br": 1
+        },
+        "A27": {
+          "b": 1,
+          "fs": 18
+        },
+        "A28": {
+          "b": 1,
+          "bg": 5
+        },
+        "B28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "B29": {
+          "bg": 1
+        },
+        "C29": {
+          "bg": 1,
+          "d": 1
+        },
+        "D29": {
+          "d": 1
+        },
+        "B30": {
+          "bg": 1
+        },
+        "C30": {
+          "bg": 1,
+          "d": 1
+        },
+        "D30": {
+          "d": 1
+        },
+        "B31": {
+          "bg": 1,
+          "bb": 1
+        },
+        "C31": {
+          "bg": 1,
+          "d": 1,
+          "bb": 1
+        },
+        "D31": {
+          "d": 1,
+          "bb": 1
+        },
+        "A32": {
+          "b": 1,
+          "bg": 5
+        },
+        "B32": {
+          "b": 1,
+          "bg": 5
+        },
+        "C32": {
+          "b": 1,
+          "bg": 5
+        },
+        "D32": {
+          "b": 1,
+          "bg": 5,
+          "d": 1
+        },
+        "A31": {
+          "bb": 1
+        }
+      }
+    }
+  ]
+}

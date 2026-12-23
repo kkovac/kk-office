@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="hr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tablica</title>
+<style>
+  :root {
+    --bg: #F0EEE6;
+    --surface: #FAF9F5;
+    --side: var(--bg);
+    --side-on: #FAF9F5;
+    --side-line: #DAD5C6;
+    --text: #191919;
+    --muted: #5E5D59;
+    --line: #E1DED3;
+    --head: #E8E6DC;
+    --head-active: #DCD8C9;
+    --accent: #C4612F;
+    --accent-soft: rgba(196, 97, 47, .10);
+    --shadow: 0 1px 2px rgba(25, 25, 25, .06), 0 4px 16px rgba(25, 25, 25, .05);
+    --serif: 'Copernicus', 'Tiempos Headline', Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    --bg1: #FBEDB9;
+    --bg2: #D9EBCF;
+    --bg3: #D3E4F2;
+    --bg4: #F7D8CD;
+    --bg5: #E4E0D4;
+    --row-h: 28px;
+    --rh-w: 48px;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1F1E1D;
+    --surface: #262624;
+    --side: var(--bg);
+    --bg1: #4D4220;
+    --bg2: #2F4731;
+    --bg3: #2A4257;
+    --bg4: #583328;
+    --bg5: #403E39;
+    --side-on: #3B3A37;
+    --side-line: #363532;
+    --text: #ECEAE3;
+    --muted: #A3A199;
+    --line: #363532;
+    --head: #2D2C2A;
+    --head-active: #3B3A37;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, .14);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    display: flex;
+    transition: background .2s, color .2s;
+  }
+  main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px 6px;
+    gap: 6px;
+  }
+
+  main > :not(#wrap) { flex-shrink: 0; }   /* na niskom ekranu smanjuje se samo mreža */
+
+  /* ---------- Izbornik sheetova ---------- */
+  #side {
+    width: 230px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 12px 16px;
+    border-right: 1px solid var(--side-line);
+    background: var(--side);
+  }
+  .book { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  #logo { flex-shrink: 0; }
+  #bookName {
+    min-width: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #sheetList { list-style: none; overflow-y: auto; min-height: 0; }
+  #sheetList li { display: flex; align-items: center; border-radius: 8px; margin-bottom: 2px; }
+  #sheetList li:hover { background: var(--accent-soft); }
+  #sheetList li.on { background: var(--side-on); }
+  #sheetList button { border-color: transparent; background: transparent; }
+  #sheetList .open {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 6px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #sheetList li.on .open { color: var(--accent); font-weight: 600; }
+  #sheetList .open span { display: block; overflow: hidden; text-overflow: ellipsis; }
+  #sheetList .open .sub { font-size: 11px; font-weight: 400; color: var(--muted); }
+  #sheetList .tool { padding: 2px 6px; color: var(--muted); opacity: 0; }
+  #sheetList li:hover .tool, #sheetList li.on .tool, #sheetList .tool:focus-visible { opacity: 1; }
+  #sheetList .tool:hover { color: var(--accent); }
+  #sheetList input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 6px 7px;
+    outline: none;
+  }
+  #sideMsg { color: var(--accent); font-size: 12px; line-height: 1.4; padding: 0 8px; }
+  #sideMsg:empty { display: none; }
+  #sheetName { color: var(--accent); font-size: 13px; font-weight: 600; flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #btnSide { padding: 6px 11px; flex-shrink: 0; }
+  #shade { display: none; }
+  body.side-closed #side { display: none; }
+
+  /* ---------- Zaglavlje ---------- */
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .heading { position: relative; flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 10px; }
+  #title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 26px;
+    outline: none;
+    border-radius: 6px;
+    padding: 3px 6px;
+    min-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #title:hover { background: var(--accent-soft); }
+  /* pri uređivanju lebdi iznad stranice, da se tablica ne pomiče */
+  #title:focus {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+  }
+  #title:focus + #sheetName { visibility: hidden; }
+  #title:empty::before { content: attr(data-ph); color: var(--muted); }
+
+  .actions { position: relative; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .actions > button { height: 32px; min-width: 32px; padding: 0 8px; font-size: 15px; }
+  #btnFmt { display: none; }
+  /* svi gumbi vidljivi; na užem ekranu ih ⋮ otvara kao red ispod naslova */
+  #btnMenu { display: none; }
+  #menu { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  #menu i { width: 1px; height: 20px; background: var(--line); }
+  #menu button { display: flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 7px; }
+  #menu svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #menu b { font-size: 12px; font-weight: 600; line-height: 16px; }
+  #menu span, #menu .grid { display: none; }
+  #menu #btnClear:hover { background: var(--bg4); }
+  [data-theme="dark"] #btnTheme .moon, html:not([data-theme="dark"]) #btnTheme .sun { display: none; }
+  .status { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  /* ---------- Napomena ---------- */
+  .note-row { position: relative; height: 28px; }
+  #note {
+    display: block;
+    width: 100%;
+    height: 28px;
+    resize: none;
+    overflow: hidden;
+    white-space: pre;
+    font: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 3px 6px;
+    outline: none;
+  }
+  #note:hover { background: var(--accent-soft); }
+  .long #note:not(:focus) { -webkit-mask-image: linear-gradient(to left, transparent 24px, #000 80px); mask-image: linear-gradient(to left, transparent 24px, #000 80px); }
+  .note-row::after { content: '▾'; position: absolute; right: 6px; top: 4px; color: var(--muted); pointer-events: none; display: none; }
+  .note-row.long:not(:focus-within)::after { display: block; }
+  /* otvorena napomena lebdi iznad tablice */
+  #note:focus {
+    position: absolute;
+    z-index: 9;
+    max-height: 45vh;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    background: var(--surface);
+    border-color: var(--accent);
+    color: var(--text);
+    box-shadow: var(--shadow);
+  }
+  #note::placeholder { color: var(--muted); opacity: .7; }
+
+  /* ---------- Traka formule ---------- */
+  .fbar {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  #nameBox {
+    width: 72px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    border-right: 1px solid var(--line);
+    background: var(--head);
+  }
+  .fx {
+    padding: 0 10px;
+    display: flex; align-items: center;
+    font-family: var(--serif);
+    font-style: italic;
+    color: var(--muted);
+    border-right: 1px solid var(--line);
+  }
+  #fbar {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 13px;
+    min-width: 0;
+    padding: 6px 10px;
+  }
+
+  /* ---------- Mreža ---------- */
+  #wrap {
+    position: relative;
+    flex: 1;
+    min-height: 200px;
+    overflow: auto;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    outline: none;
+  }
+  #wrap:focus-visible { border-color: var(--accent); }
+  table {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    user-select: none;
+    touch-action: manipulation;
+  }
+  th, td {
+    height: var(--row-h);
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  th { overflow: hidden; }
+  td {
+    padding: 0 8px;
+    font-variant-numeric: tabular-nums;
+    cursor: cell;
+    position: relative;
+  }
+  /* tekst ćelije; kod prelijevanja je širi od ćelije, a klik prolazi kroz njega */
+  td span { display: block; overflow: hidden; line-height: 1.35; pointer-events: none; }
+  td.spill { z-index: 1; }
+  td.cov { border-right-color: transparent; }
+  td.bg1 { background-color: var(--bg1); }
+  td.bg2 { background-color: var(--bg2); }
+  td.bg3 { background-color: var(--bg3); }
+  td.bg4 { background-color: var(--bg4); }
+  td.bg5 { background-color: var(--bg5); }
+  td.num { text-align: right; }
+  td.bool { text-align: center; }
+  td.err { color: var(--accent); font-weight: 600; text-align: center; font-size: 12px; }
+  td.formula::after {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    border-top: 6px solid var(--accent);
+    border-right: 6px solid transparent;
+    opacity: .45;
+  }
+  td.active {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  td.active, td.insel { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); }
+  .rz { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; touch-action: none; }
+  .rz:hover, .rz.on { background: var(--accent); }
+  /* ručica za širenje odabira prstom */
+  #handle {
+    display: none;
+    position: absolute;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border: 3px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
+    touch-action: none;
+  }
+
+  /* ---------- Traka za formatiranje ---------- */
+  #fmtbar { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 0 2px; scrollbar-width: thin; }
+  #fmtbar > * { flex-shrink: 0; }
+  #fmtbar button, #fmtbar select {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+  }
+  #fmtbar select { font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+  #fmtbar button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+  #fmtbar i { width: 1px; height: 20px; background: var(--line); margin: 0 5px; }
+  #fmtbar svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+  #fmtbar svg .dim { opacity: .3; stroke-width: 1; }
+  #fmtbar .sw { min-width: 24px; width: 24px; height: 24px; padding: 0; }
+  th {
+    position: sticky;
+    background: var(--head);
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 12px;
+    text-align: center;
+    z-index: 2;
+  }
+  thead th { top: 0; }
+  tbody th { left: 0; width: var(--rh-w); min-width: var(--rh-w); }
+  thead th.corner { left: 0; z-index: 3; width: var(--rh-w); }
+  th.hl { background: var(--head-active); color: var(--accent); font-weight: 700; }
+
+  #editor {
+    position: absolute;
+    display: none;
+    z-index: 5;
+    border: 2px solid var(--accent);
+    outline: none;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    padding: 0 6px;
+    box-shadow: 0 4px 14px rgba(0,0,0,.15);
+  }
+  #editor.formula { font-family: var(--mono); font-size: 13px; }
+
+  footer {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+  #cellInfo { font-family: var(--mono); }
+
+  /* ---------- Popup ---------- */
+  dialog {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, .3);
+  }
+  dialog::backdrop { background: rgba(25, 25, 25, .45); }
+  dialog form { padding: 22px 24px 18px; }
+  dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  dialog p { line-height: 1.5; overflow-wrap: anywhere; }
+  #askWarn { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--accent-soft); border: 1px solid var(--accent); }
+  #askWarn:empty { display: none; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .dlg-actions button { padding: 8px 16px; }
+  button.danger { background: #B3361E; border-color: #B3361E; color: #fff; }
+  button.danger:hover { background: #97290F; }
+  #help { width: min(620px, calc(100vw - 32px)); }
+  html[lang="hr"] .en, html[lang="en"] .hr { display: none; }
+  #help h3 { font-size: 13px; color: var(--accent); margin: 16px 0 4px; }
+  #help ul { padding-left: 18px; line-height: 1.6; }
+  #help code { font-family: var(--mono); font-size: 12.5px; background: var(--head); border-radius: 4px; padding: 1px 5px; }
+
+  @media (hover: none) {
+    #handle.on { display: block; }
+    .rz { width: 16px; }
+    #fmtbar button, #fmtbar select { height: 36px; min-width: 36px; }
+    #fmtbar { padding-bottom: 8px; }
+    #fmtbar .sw { width: 30px; min-width: 30px; height: 30px; }
+    #sheetList .tool { opacity: 1; padding: 8px 10px; }
+  }
+  @media (max-width: 1100px) {
+    .bar { flex-wrap: wrap; }
+    #btnMenu { display: block; }
+    #menu { flex: 0 0 100%; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    #menu:not(.open), #menu i { display: none; }
+    #menu button { flex-direction: column; gap: 3px; height: 48px; min-width: 0; padding: 0; border-color: transparent; background: transparent; }
+    #menu button:hover, #menu button:focus-visible { background: var(--accent-soft); }
+    #menu span { display: block; font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+    #menu .grid { display: block; }
+    #menu #btnCsv b { font-size: 10.5px; font-weight: 400; line-height: 13px; }
+    #btnMenu[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  }
+  @media (max-width: 800px) {
+    body { height: 100dvh; }
+    main { padding: 8px; overflow-y: auto; }
+    .bar { gap: 6px; }
+    .heading { gap: 6px; }
+    #title { font-size: 18px; }
+    #btnSide { height: 36px; }
+    .actions > button { height: 36px; min-width: 36px; }
+    #btnFmt { display: block; }
+    body:not(.fmt-open) #fmtbar { display: none; }
+    /* ispod 16px iPhone sam zumira stranicu pri unosu */
+    #note, #fbar, #editor, #editor.formula, #sheetList input { font-size: 16px; }
+    #side {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      width: min(300px, 84vw);
+      box-shadow: 0 0 40px rgba(0, 0, 0, .3);
+      transform: translateX(-110%);
+      visibility: hidden;
+      transition: transform .2s, visibility .2s;
+    }
+    body.side-closed #side { display: flex; }
+    body.side-open #side { transform: none; visibility: visible; }
+    body.side-open #shade { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(25, 25, 25, .45); }
+    #sheetList .open { padding: 10px 8px; }
+  }
+
+  /* ---------- Ispis ---------- */
+  #print { display: none; }
+  @media print {
+    html, html[data-theme] { height: auto; color-scheme: light; background: #fff; }
+    body { height: auto; }
+    body { display: block; background: #fff; }
+    body > :not(#print) { display: none !important; }
+    #print {
+      display: block;
+      /* uvijek svijetle boje, i kad je tema tamna */
+      --text: #191919; --accent: #C4612F;
+      --bg1: #FBEDB9; --bg2: #D9EBCF; --bg3: #D3E4F2; --bg4: #F7D8CD; --bg5: #E4E0D4;
+      color: var(--text);
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    #print h1 { font-family: var(--serif); font-weight: 400; font-size: 24px; margin-bottom: 6px; overflow-wrap: anywhere; }
+    #print p { color: #5E5D59; line-height: 1.5; margin-bottom: 14px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #print tr { break-inside: avoid; }
+    #print td { border: 0; }
+    #print td::after { display: none; }
+  }
+</style>
+<style id="pageStyle"></style>
+</head>
+<body>
+
+<nav id="side" aria-label="Sheetovi">
+  <div class="book">
+    <!-- Logo; ista slika je i ikona stranice (postavlja je skripta) -->
+    <svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#C4612F"/>
+      <rect x="6" y="6" width="20" height="20" rx="2.5" fill="#FAF9F5"/>
+      <rect x="12.5" y="12.5" width="6.75" height="6.75" fill="#E8935F"/>
+      <path d="M6 12.5h20M12.5 6v20M6 19.25h20M19.25 6v20" stroke="#C4612F" stroke-width="1.6" fill="none"/>
+    </svg>
+    <div id="bookName"></div>
+  </div>
+  <ul id="sheetList"></ul>
+  <div id="sideMsg" role="alert"></div>
+  <button id="btnNew" title="Dodaj novi sheet">+ Novi</button>
+</nav>
+<div id="shade"></div>
+
+<main>
+<header class="bar">
+  <button id="btnSide" aria-controls="side" aria-label="Izbornik sheetova" title="Sakrij ili prikaži izbornik">☰</button>
+  <div class="heading">
+    <h1 id="title" data-ph="Bez naslova" contenteditable="true" spellcheck="false"></h1>
+    <div id="sheetName" title="Ime sheeta za formule"></div>
+  </div>
+  <span class="status" id="status" role="status"></span>
+  <div class="actions">
+    <button id="btnUndo" title="Poništi (Ctrl+Z)" aria-label="Poništi" disabled>↶</button>
+    <button id="btnRedo" title="Vrati (Ctrl+Y)" aria-label="Vrati" disabled>↷</button>
+    <button id="btnFmt" title="Formatiranje" aria-label="Formatiranje" aria-expanded="false">Aa</button>
+    <button id="btnMenu" title="Izvoz, uvoz, ispis i ostalo" aria-label="Izvoz, uvoz, ispis i ostalo" aria-controls="menu" aria-expanded="false">⋮</button>
+    <input type="file" id="fileInput" accept=".json,application/json" hidden>
+  </div>
+  <div id="menu" role="toolbar" aria-label="Naredbe">
+    <i></i>
+    <button id="btnExport" title="Izvoz: preuzmi sve sheetove s formulama (JSON)" aria-label="Izvoz: preuzmi sve sheetove s formulama (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M5 7l3 3 3-3M2.5 11v2.5h11V11"/></svg><span>Izvoz</span></button>
+    <button id="btnImport" title="Uvoz: učitaj JSON (zamjenjuje sve sheetove)" aria-label="Uvoz: učitaj JSON (zamjenjuje sve sheetove)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 10V2M5 5l3-3 3 3M2.5 11v2.5h11V11"/></svg><span>Uvoz</span></button>
+    <i></i>
+    <button id="btnPrint" title="Ispis: pregled aktivnog sheeta (Ctrl+P)" aria-label="Ispis: pregled aktivnog sheeta (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Ispis</span></button>
+    <button id="btnCsv" title="Izvoz podataka: preuzmi rezultate aktivnog sheeta, bez formula (CSV)" aria-label="Izvoz podataka: preuzmi rezultate aktivnog sheeta, bez formula (CSV)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M2.5 2.5h11v11h-11zM2.5 6h11M2.5 9.75h11M6.5 2.5v11"/></svg><b>CSV</b></button>
+    <i></i>
+    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Tema</span></button>
+    <button id="btnLang"><b></b><span>Jezik</span></button>
+    <i></i>
+    <button id="btnClear" title="Očisti: obriši sve ćelije aktivnog sheeta" aria-label="Očisti: obriši sve ćelije aktivnog sheeta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2h4v2M4 4l.7 10h6.6L12 4M6.7 6.8v4.5M9.3 6.8v4.5"/></svg><span>Očisti</span></button>
+    <i></i>
+    <button id="btnHelp" title="Pomoć: kratke upute" aria-label="Pomoć: kratke upute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Pomoć</span></button>
+  </div>
+</header>
+
+<div class="note-row">
+  <textarea id="note" rows="1" aria-label="Napomena" placeholder="Napomena…"></textarea>
+</div>
+
+<div id="fmtbar" role="toolbar" aria-label="Formatiranje">
+  <button data-f="b" title="Podebljano (Ctrl+B)"><b>B</b></button>
+  <select id="fSize" title="Veličina slova" aria-label="Veličina slova"><option>11</option><option selected>14</option><option>18</option><option>24</option></select>
+  <button data-f="d" title="Dvije decimale">,00</button>
+  <i></i>
+  <button data-al="l" title="Poravnaj lijevo" aria-label="Poravnaj lijevo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h7M2 13h10"/></svg></button>
+  <button data-al="c" title="Poravnaj u sredinu" aria-label="Poravnaj u sredinu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4.5 8h7M3 13h10"/></svg></button>
+  <button data-al="r" title="Poravnaj desno" aria-label="Poravnaj desno"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M7 8h7M4 13h10"/></svg></button>
+  <i></i>
+  <button class="sw" data-bg="0" title="Pozadina: bez boje" aria-label="Pozadina: bez boje">∅</button>
+  <button class="sw" data-bg="1" title="Pozadina: žuta" aria-label="Pozadina: žuta" style="background:var(--bg1)"></button>
+  <button class="sw" data-bg="2" title="Pozadina: zelena" aria-label="Pozadina: zelena" style="background:var(--bg2)"></button>
+  <button class="sw" data-bg="3" title="Pozadina: plava" aria-label="Pozadina: plava" style="background:var(--bg3)"></button>
+  <button class="sw" data-bg="4" title="Pozadina: crvena" aria-label="Pozadina: crvena" style="background:var(--bg4)"></button>
+  <button class="sw" data-bg="5" title="Pozadina: siva" aria-label="Pozadina: siva" style="background:var(--bg5)"></button>
+  <i></i>
+  <button data-br="top" title="Crta gore" aria-label="Crta gore"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12"/></svg></button>
+  <button data-br="bottom" title="Crta dolje" aria-label="Crta dolje"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 14h12"/></svg></button>
+  <button data-br="left" title="Crta lijevo" aria-label="Crta lijevo"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2v12"/></svg></button>
+  <button data-br="right" title="Crta desno" aria-label="Crta desno"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M14 2v12"/></svg></button>
+  <button data-br="all" title="Sve crte" aria-label="Sve crte"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12M8 2v12M2 8h12"/></svg></button>
+  <button data-br="outer" title="Vanjski okvir" aria-label="Vanjski okvir"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12"/></svg></button>
+  <button data-br="none" title="Bez ruba" aria-label="Bez ruba"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d=""/></svg></button>
+  <i></i>
+  <button data-f="clear" title="Očisti format odabranih ćelija" aria-label="Očisti format odabranih ćelija"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
+</div>
+
+<div class="fbar">
+  <div id="nameBox">A1</div>
+  <div class="fx">fx</div>
+  <input id="fbar" spellcheck="false" autocomplete="off" placeholder="Unesite vrijednost ili formulu, npr. =SUM(A1:A5)">
+</div>
+
+<div id="wrap" tabindex="0">
+  <table id="grid"></table>
+  <div id="handle"></div>
+  <input id="editor" spellcheck="false" autocomplete="off">
+</div>
+
+<footer>
+  <span id="cellInfo"></span>
+</footer>
+</main>
+
+<div id="print"></div>
+
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText askWarn">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <p id="askWarn"></p>
+    <div class="dlg-actions">
+      <button id="askNo" value="">Odustani</button>
+      <button id="askYes" value="yes"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog">
+    <h2 id="helpTitle">Kratke upute</h2>
+    <div class="hr">
+    <h3>Sheetovi</h3>
+    <ul>
+      <li><b>☰</b> skriva i prikazuje popis sheetova. Naredbe su ikone gore desno: zadržite miš na ikoni i piše što radi. Na mobitelu i u užem prozoru otvara ih <b>⋮</b>.</li>
+      <li>Klik otvara sheet, <b>+ Novi</b> dodaje, <b>✎</b> (ili dvoklik) mijenja ime, <b>×</b> briše.</li>
+      <li>U izborniku je naslov, a ispod njega ime za formule. U imenu su dopuštena slova, brojke i _, bez razmaka.</li>
+    </ul>
+    <h3>Ćelije</h3>
+    <ul>
+      <li>Počnite tipkati ili pritisnite <kbd>Enter</kbd> ili <kbd>F2</kbd>. <kbd>Tab</kbd> ide desno, <kbd>Esc</kbd> odustaje, <kbd>Del</kbd> briše.</li>
+      <li><kbd>Ctrl+Z</kbd> poništava, <kbd>Ctrl+Y</kbd> vraća (ili <b>↶ ↷</b>). Vrijedi i za brisanje sheeta i uvoz, do zatvaranja stranice.</li>
+      <li>Na mobitelu: prvi dodir odabire ćeliju, drugi je otvara za uređivanje.</li>
+      <li><kbd>Ctrl+C</kbd> kopira ćeliju. <kbd>Ctrl+V</kbd> lijepi i više ćelija iz Excela.</li>
+      <li>Više ćelija: povucite mišem, <kbd>Shift</kbd>+strelice ili klik na zaglavlje stupca ili reda. Na mobitelu povucite okruglu ručicu.</li>
+      <li>Širina stupca: povucite desni rub zaglavlja. Dvoklik na rub prilagođava širinu sadržaju.</li>
+      <li><code>####</code> znači da je stupac preuzak za broj.</li>
+    </ul>
+    <h3>Formatiranje</h3>
+    <ul>
+      <li>Odaberite ćelije pa kliknite na traku: podebljano, veličina, poravnanje, boja, crte. Na mobitelu traku otvara <b>Aa</b>.</li>
+      <li><b>,00</b> prikazuje dvije decimale, a vrijednost ostaje ista.</li>
+      <li>Kopiranje prenosi sadržaj, ne i format.</li>
+    </ul>
+    <h3>Formule</h3>
+    <ul>
+      <li>Počinju znakom =, npr. <code>=SUM(B2:B5)</code> ili <code>=IF(B7&gt;1000; "Previše"; "U redu")</code></li>
+      <li>Decimalni broj u formuli piše se s točkom: <code>=B2*1.25</code></li>
+      <li>Drugi sheet: <code>=Siječanj!B7</code> ili <code>=SUM(Siječanj!B2:B5)</code></li>
+      <li>Funkcije: SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, SQRT, POWER, MOD, IF, AND, OR, NOT, CONCAT, LEN, UPPER, LOWER, PI.</li>
+      <li>Dok pišete formulu, klik na ćeliju umeće njezinu adresu.</li>
+      <li><code>#REF!</code> sheet ili ćelija ne postoji, <code>#CIRC!</code> formula ovisi sama o sebi, <code>#NAME?</code> nepoznata funkcija.</li>
+    </ul>
+    <h3>Spremanje i kopije</h3>
+    <ul>
+      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>.</li>
+      <li><b>Izvoz</b> sprema sve sheetove s formulama. <b>Uvoz</b> ih vraća i zamjenjuje sve postojeće.</li>
+      <li><b>CSV</b> sprema rezultate aktivnog sheeta za Excel.</li>
+      <li><b>Ispis</b> (<kbd>Ctrl+P</kbd>) otvara pregled aktivnog sheeta, a iz njega možete spremiti i PDF.</li>
+      <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
+    </ul>
+    </div>
+    <div class="en">
+    <h3>Sheets</h3>
+    <ul>
+      <li><b>☰</b> hides and shows the list of sheets. The commands are icons at the top right: hold the mouse over one to see what it does. On a phone or in a narrow window, <b>⋮</b> opens them.</li>
+      <li>Click a sheet to open it. <b>+ New</b> adds one, <b>✎</b> (or a double click) renames it, <b>×</b> deletes it.</li>
+      <li>The list shows the title, with the name used in formulas below it. Names may contain letters, digits and _, but no spaces.</li>
+    </ul>
+    <h3>Cells</h3>
+    <ul>
+      <li>Start typing, or press <kbd>Enter</kbd> or <kbd>F2</kbd>. <kbd>Tab</kbd> moves right, <kbd>Esc</kbd> cancels, <kbd>Del</kbd> clears.</li>
+      <li><kbd>Ctrl+Z</kbd> undoes, <kbd>Ctrl+Y</kbd> redoes (or <b>↶ ↷</b>). This also covers deleting a sheet and importing, until you close the page.</li>
+      <li>On a phone: the first tap selects a cell, the second opens it for editing.</li>
+      <li><kbd>Ctrl+C</kbd> copies. <kbd>Ctrl+V</kbd> pastes, including several cells from Excel.</li>
+      <li>Several cells: drag with the mouse, use <kbd>Shift</kbd>+arrows, or click a column or row header. On a phone, drag the round handle.</li>
+      <li>Column width: drag the right edge of the header. Double-click the edge to fit the content.</li>
+      <li>Numbers are shown as 1.234,50. Type decimals with a comma or a point, without a thousands separator.</li>
+      <li><code>####</code> means the column is too narrow for the number.</li>
+    </ul>
+    <h3>Formatting</h3>
+    <ul>
+      <li>Select cells, then use the toolbar: bold, size, alignment, colour, lines. On a phone, <b>Aa</b> opens the toolbar.</li>
+      <li><b>,00</b> shows two decimals; the value stays the same.</li>
+      <li>Copying carries the content, not the formatting.</li>
+    </ul>
+    <h3>Formulas</h3>
+    <ul>
+      <li>They start with =, e.g. <code>=SUM(B2:B5)</code> or <code>=IF(B7&gt;1000; "Too much"; "OK")</code></li>
+      <li>Inside a formula, write decimals with a point: <code>=B2*1.25</code></li>
+      <li>Another sheet: <code>=January!B7</code> or <code>=SUM(January!B2:B5)</code></li>
+      <li>Functions: SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, SQRT, POWER, MOD, IF, AND, OR, NOT, CONCAT, LEN, UPPER, LOWER, PI.</li>
+      <li>While you type a formula, clicking a cell inserts its address.</li>
+      <li><code>#REF!</code> the sheet or cell does not exist, <code>#CIRC!</code> the formula depends on itself, <code>#NAME?</code> unknown function.</li>
+    </ul>
+    <h3>Saving and backups</h3>
+    <ul>
+      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time.</li>
+      <li><b>Export</b> saves all sheets with formulas and formatting. <b>Import</b> restores them and replaces everything you have.</li>
+      <li><b>CSV</b> saves the results of the active sheet for Excel.</li>
+      <li><b>Print</b> (<kbd>Ctrl+P</kbd>) opens a preview of the active sheet, where you can also save a PDF.</li>
+      <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
+    </ul>
+    </div>
+    <div class="dlg-actions"><button class="primary" autofocus>Zatvori</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  const COLS = 26, ROWS = 100;
+
+  // Baza se zove po HTML datoteci: budzet.html -> "sheet:budzet"
+  const BOOK = (() => {
+    let f = location.pathname.split('/').pop();
+    try { f = decodeURIComponent(f); } catch (e) { /* ostavi kako jest */ }
+    return f.replace(/\.html?$/i, '').normalize('NFC') || 'index';
+  })();
+  const DB_NAME = 'sheet:' + BOOK.toLowerCase();
+
+  const $ = id => document.getElementById(id);
+  const titleEl = $('title'), noteEl = $('note'), fbar = $('fbar'), nameBox = $('nameBox');
+  const wrap = $('wrap'), grid = $('grid'), editor = $('editor'), statusEl = $('status');
+  const cellInfo = $('cellInfo');
+
+  const colName = c => String.fromCharCode(65 + c);
+  const cellId = (c, r) => colName(c) + (r + 1);
+
+  // =====================================================================
+  //  JEZIK: hrvatski tekst je ujedno i ključ prijevoda. Pomoć je u HTML-u na oba jezika.
+  // =====================================================================
+  const EN = {
+    'Sheetovi': 'Sheets',
+    'Dodaj novi sheet': 'Add a new sheet',
+    '+ Novi': '+ New',
+    'Izbornik sheetova': 'Sheet list',
+    'Sakrij ili prikaži izbornik': 'Hide or show the sheet list',
+    'Ime sheeta za formule': 'Sheet name used in formulas',
+    'Poništi (Ctrl+Z)': 'Undo (Ctrl+Z)',
+    'Poništi': 'Undo',
+    'Vrati (Ctrl+Y)': 'Redo (Ctrl+Y)',
+    'Vrati': 'Redo',
+    'Formatiranje': 'Formatting',
+    'Izvoz, uvoz, ispis i ostalo': 'Export, import, print and more',
+    'Naredbe': 'Commands',
+    'Izvoz: preuzmi sve sheetove s formulama (JSON)': 'Export: download all sheets with formulas (JSON)',
+    'Izvoz': 'Export',
+    'Uvoz: učitaj JSON (zamjenjuje sve sheetove)': 'Import: load JSON (replaces all sheets)',
+    'Uvoz': 'Import',
+    'Ispis: pregled aktivnog sheeta (Ctrl+P)': 'Print: preview of the active sheet (Ctrl+P)',
+    'Ispis': 'Print',
+    'Izvoz podataka: preuzmi rezultate aktivnog sheeta, bez formula (CSV)': 'Export data: download the results of the active sheet, without formulas (CSV)',
+    'Tema': 'Theme',
+    'Jezik': 'Lang',
+    'Očisti: obriši sve ćelije aktivnog sheeta': 'Clear: delete all cells of the active sheet',
+    'Očisti': 'Clear',
+    'Pomoć: kratke upute': 'Help: quick guide',
+    'Pomoć': 'Help',
+    'Napomena': 'Note',
+    'Napomena…': 'Note…',
+    'Bez naslova': 'Untitled',
+    'Podebljano (Ctrl+B)': 'Bold (Ctrl+B)',
+    'Veličina slova': 'Font size',
+    'Dvije decimale': 'Two decimals',
+    'Poravnaj lijevo': 'Align left',
+    'Poravnaj u sredinu': 'Align centre',
+    'Poravnaj desno': 'Align right',
+    'Pozadina: bez boje': 'Background: none',
+    'Pozadina: žuta': 'Background: yellow',
+    'Pozadina: zelena': 'Background: green',
+    'Pozadina: plava': 'Background: blue',
+    'Pozadina: crvena': 'Background: red',
+    'Pozadina: siva': 'Background: grey',
+    'Crta gore': 'Line above',
+    'Crta dolje': 'Line below',
+    'Crta lijevo': 'Line on the left',
+    'Crta desno': 'Line on the right',
+    'Sve crte': 'All lines',
+    'Vanjski okvir': 'Outer frame',
+    'Bez ruba': 'No lines',
+    'Očisti format odabranih ćelija': 'Clear formatting of the selected cells',
+    'Unesite vrijednost ili formulu, npr. =SUM(A1:A5)': 'Enter a value or formula, e.g. =SUM(A1:A5)',
+    'Zatvori': 'Close',
+    'Odustani': 'Cancel',
+    'U redu': 'OK',
+    'prazno': 'empty',
+    'greška': 'error',
+    'broj': 'number',
+    'logička': 'logical',
+    'tekst': 'text',
+    'Prebaci na svijetlu temu': 'Switch to light theme',
+    'Prebaci na tamnu temu': 'Switch to dark theme',
+    'Baza nije dostupna, promjene se ne spremaju!': 'Database unavailable, changes are not being saved!',
+    'Spremanje…': 'Saving…',
+    'Greška pri spremanju': 'Saving failed',
+    'Spremljeno {0}': 'Saved {0}',
+    'Učitano iz baze': 'Loaded',
+    'Promijeni ime sheeta {0}': 'Rename sheet {0}',
+    'Obriši sheet {0}': 'Delete sheet {0}',
+    'Obrisati sheet "{0}"?': 'Delete sheet "{0}"?',
+    'Popunjenih ćelija: {0}.': 'Filled cells: {0}.',
+    'Sheet nema popunjenih ćelija.': 'The sheet has no filled cells.',
+    'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.': 'You can bring it back with Ctrl+Z until you close the page.',
+    'Koriste ga formule u: {0}. Pokazivat će #REF!.': 'Used by formulas in: {0}. They will show #REF!.',
+    'Obriši': 'Delete',
+    'Ime mora početi slovom i smije imati samo slova, brojke i _ (bez razmaka).': 'The name must start with a letter and may contain only letters, digits and _ (no spaces).',
+    'Sheet "{0}" već postoji.': 'Sheet "{0}" already exists.',
+    'Ime sheeta': 'Sheet name',
+    'Datoteka nije izvoz tablice.': 'This file is not a sheet export.',
+    'Datoteka nema nijedan sheet.': 'The file contains no sheets.',
+    'Sheet br. {0} u datoteci nije ispravan.': 'Sheet no. {0} in the file is not valid.',
+    'Ime "{0}" pojavljuje se dvaput.': 'The name "{0}" appears twice.',
+    'Uvoz nije uspio': 'Import failed',
+    'Datoteka nije ispravan JSON.': 'The file is not valid JSON.',
+    'Zamijeniti sve sheetove?': 'Replace all sheets?',
+    'Datoteka "{0}" (sheetova: {1}) zamijenit će sve postojeće (sheetova: {2}).': 'The file "{0}" (sheets: {1}) will replace everything you have (sheets: {2}).',
+    'Zamijeni sve': 'Replace all',
+    'Očistiti sheet "{0}"?': 'Clear sheet "{0}"?',
+    'Briše se sadržaj svih ćelija. Naslov, napomena i formatiranje ostaju.': 'The content of all cells will be cleared. Title, note and formatting stay.',
+  };
+  const CAN_UNDO = 'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.';
+  let lang = 'hr';
+  function T(text, ...args) {
+    const out = lang === 'en' && EN[text] || text;
+    return out.replace(/\{(\d)\}/g, (m, i) => args[i]);
+  }
+  // stalni tekstovi iz HTML-a: [element, atribut ili null za sadržaj, hrvatski tekst]
+  const fixedTexts = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    for (const a of ['title', 'aria-label', 'placeholder', 'data-ph']) if (EN[el.getAttribute(a)]) fixedTexts.push([el, a, el.getAttribute(a)]);
+    if (!el.children.length && EN[el.textContent] && !el.closest('.hr, .en')) fixedTexts.push([el, null, el.textContent]);
+  }
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    for (const [el, a, text] of fixedTexts) { if (a) el.setAttribute(a, T(text)); else el.textContent = T(text); }
+    const btnLang = $('btnLang');
+    btnLang.querySelector('b').textContent = l === 'hr' ? 'EN' : 'HR';
+    btnLang.title = l === 'hr' ? 'Switch to English' : 'Prebaci na hrvatski';
+    btnLang.setAttribute('aria-label', btnLang.title);
+    applyTheme(document.documentElement.dataset.theme);
+  }
+  $('btnLang').addEventListener('click', () => {
+    applyLang(lang === 'hr' ? 'en' : 'hr');
+    renderSide();
+    updateInfo();
+    settingsDirty = true;
+    schedule();
+  });
+
+  // ---------- Stanje ----------
+  const NAME_RE = /^\p{L}[\p{L}\p{N}_]*$/u;
+  const nameKey = n => n.normalize('NFC').toLowerCase();
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const makeSheet = (name, order) => ({ id: newId(), name, title: '', note: '', cells: {}, widths: {}, fmt: {}, order });
+
+  let sheets = [makeSheet('Sheet1', 0)];
+  let state = sheets[0];        // aktivni sheet
+  let theme = null;
+  let allValues = new Map();    // id sheeta -> izračunate vrijednosti
+  let values = {};              // vrijednosti aktivnog sheeta
+  const sel = { c: 0, r: 0 };   // aktivna ćelija
+  const end = { c: 0, r: 0 };   // suprotni kut odabira
+  let editing = false, quickEdit = false;
+
+  // =====================================================================
+  //  FORMULE: tokenizer, parser, evaluator (bez eval)
+  // =====================================================================
+  class Err { constructor(code) { this.code = code; } }
+  const E = code => new Err(code);
+
+  const TOK = /\s*(?:(?:(\p{L}[\p{L}\p{N}_]*)!(\$?[A-Za-z]{1,3}\$?\d+))|(\d+(?:\.\d*)?(?:[eE][+-]?\d+)?|\.\d+(?:[eE][+-]?\d+)?)|"((?:[^"]|"")*)"|(\$?[A-Za-z]{1,3}\$?\d+)|([A-Za-z_][A-Za-z0-9_.]*)|(<=|>=|<>|[-+*\/^&=<>():;,]))/uy;
+
+  function tokenize(s) {
+    const out = [];
+    let i = 0;
+    while (i < s.length) {
+      if (s.slice(i).trim() === '') break;
+      TOK.lastIndex = i;
+      const m = TOK.exec(s);
+      if (!m) throw E('#ERR');
+      i = TOK.lastIndex;
+      if (m[1] !== undefined) out.push({ k: 'ref', s: nameKey(m[1]), v: m[2].replace(/\$/g, '').toUpperCase() });
+      else if (m[3] !== undefined) out.push({ k: 'num', v: parseFloat(m[3]) });
+      else if (m[4] !== undefined) out.push({ k: 'str', v: m[4].replace(/""/g, '"') });
+      else if (m[5] !== undefined) {
+        // npr. LOG10( bi bio funkcija, ne referenca
+        if (/^\s*\(/.test(s.slice(i))) out.push({ k: 'id', v: m[5].toUpperCase() });
+        else out.push({ k: 'ref', s: null, v: m[5].replace(/\$/g, '').toUpperCase() });
+      }
+      else if (m[6] !== undefined) out.push({ k: 'id', v: m[6].toUpperCase() });
+      else out.push({ k: 'op', v: m[7] });
+    }
+    return out;
+  }
+
+  function parseRef(s) {
+    const m = /^([A-Z]+)(\d+)$/.exec(s);
+    let c = 0;
+    for (const ch of m[1]) c = c * 26 + (ch.charCodeAt(0) - 64);
+    return { c: c - 1, r: parseInt(m[2], 10) - 1 };
+  }
+
+  function parse(src) {
+    const t = tokenize(src.normalize('NFC'));
+    let p = 0;
+    const peek = () => t[p];
+    const isOp = v => t[p] && t[p].k === 'op' && t[p].v === v;
+    const expect = v => { if (!isOp(v)) throw E('#ERR'); p++; };
+
+    function expr() { return comparison(); }
+    function comparison() {
+      let a = concat();
+      while (peek() && peek().k === 'op' && ['=', '<>', '<', '>', '<=', '>='].includes(peek().v)) {
+        const op = t[p++].v; a = { t: 'bin', op, a, b: concat() };
+      }
+      return a;
+    }
+    function concat() {
+      let a = additive();
+      while (isOp('&')) { p++; a = { t: 'bin', op: '&', a, b: additive() }; }
+      return a;
+    }
+    function additive() {
+      let a = term();
+      while (isOp('+') || isOp('-')) { const op = t[p++].v; a = { t: 'bin', op, a, b: term() }; }
+      return a;
+    }
+    function term() {
+      let a = power();
+      while (isOp('*') || isOp('/')) { const op = t[p++].v; a = { t: 'bin', op, a, b: power() }; }
+      return a;
+    }
+    function power() {
+      const a = unary();
+      if (isOp('^')) { p++; return { t: 'bin', op: '^', a, b: power() }; }
+      return a;
+    }
+    function unary() {
+      if (isOp('-')) { p++; return { t: 'neg', a: unary() }; }
+      if (isOp('+')) { p++; return unary(); }
+      return primary();
+    }
+    function primary() {
+      const tk = t[p++];
+      if (!tk) throw E('#ERR');
+      if (tk.k === 'num') return { t: 'val', v: tk.v };
+      if (tk.k === 'str') return { t: 'val', v: tk.v };
+      if (tk.k === 'ref') {
+        const a = parseRef(tk.v);
+        if (isOp(':')) {
+          p++;
+          const tk2 = t[p++];
+          if (!tk2 || tk2.k !== 'ref' || (tk2.s !== null && tk2.s !== tk.s)) throw E('#ERR');
+          const b = parseRef(tk2.v);
+          return { t: 'range', s: tk.s, c1: Math.min(a.c, b.c), r1: Math.min(a.r, b.r), c2: Math.max(a.c, b.c), r2: Math.max(a.r, b.r) };
+        }
+        return { t: 'ref', s: tk.s, c: a.c, r: a.r };
+      }
+      if (tk.k === 'id') {
+        if (isOp('(')) {
+          p++;
+          const args = [];
+          if (!isOp(')')) {
+            args.push(expr());
+            while (isOp(';') || isOp(',')) { p++; args.push(expr()); }
+          }
+          expect(')');
+          return { t: 'fn', name: tk.v, args };
+        }
+        if (tk.v === 'TRUE') return { t: 'val', v: true };
+        if (tk.v === 'FALSE') return { t: 'val', v: false };
+        throw E('#NAME?');
+      }
+      if (tk.k === 'op' && tk.v === '(') { const e = expr(); expect(')'); return e; }
+      throw E('#ERR');
+    }
+
+    const ast = expr();
+    if (p < t.length) throw E('#ERR');
+    return ast;
+  }
+
+  const astCache = new Map();
+  function getAst(src) {
+    if (!astCache.has(src)) {
+      try { astCache.set(src, parse(src)); }
+      catch (e) { astCache.set(src, e instanceof Err ? e : E('#ERR')); }
+    }
+    return astCache.get(src);
+  }
+
+  // --- pretvorbe ---
+  function toNum(v) {
+    if (v === null || v === undefined || v === '') return 0;
+    if (typeof v === 'number') return v;
+    if (typeof v === 'boolean') return v ? 1 : 0;
+    const n = literalNumber(v);
+    if (n !== null) return n;
+    throw E('#VALUE!');
+  }
+  function toStr(v) {
+    if (v === null || v === undefined) return '';
+    if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+    if (typeof v === 'number') return String(+v.toPrecision(15));
+    return String(v);
+  }
+  function toBool(v) {
+    if (typeof v === 'boolean') return v;
+    if (v === null || v === undefined) return false;
+    if (typeof v === 'number') return v !== 0;
+    const s = String(v).toUpperCase();
+    if (s === 'TRUE') return true;
+    if (s === 'FALSE') return false;
+    throw E('#VALUE!');
+  }
+  function literalNumber(s) {
+    if (typeof s !== 'string') return null;
+    const t = s.trim();
+    if (!/^[+-]?(\d+([.,]\d*)?|[.,]\d+)([eE][+-]?\d+)?$/.test(t)) return null;
+    return parseFloat(t.replace(',', '.'));
+  }
+
+  // --- evaluacija ---
+  let cache = new Map(), visiting = new Set();
+  let byName = new Map();   // ime (mala slova) -> sheet
+  let curSheet = null;      // sheet čija se formula upravo računa
+
+  function refSheet(s) {
+    const sh = s === null ? curSheet : byName.get(s);
+    if (!sh) throw E('#REF!');
+    return sh;
+  }
+  function inBounds(c, r) { return c >= 0 && c < COLS && r >= 0 && r < ROWS; }
+
+  function refValue(sh, c, r) {
+    if (!inBounds(c, r)) throw E('#REF!');
+    const v = evalCell(sh, cellId(c, r));
+    if (v instanceof Err) throw v;
+    return v;
+  }
+
+  function rangeValues(n) {
+    if (!inBounds(n.c1, n.r1) || !inBounds(n.c2, n.r2)) throw E('#REF!');
+    const sh = refSheet(n.s);
+    const out = [];
+    for (let r = n.r1; r <= n.r2; r++)
+      for (let c = n.c1; c <= n.c2; c++) out.push(refValue(sh, c, r));
+    return out;
+  }
+
+  // Skuplja brojeve: iz raspona/referenci samo stvarne brojeve, izravne argumente pretvara
+  function nums(args) {
+    const out = [];
+    for (const a of args) {
+      if (a.t === 'range') { for (const v of rangeValues(a)) if (typeof v === 'number') out.push(v); }
+      else if (a.t === 'ref') { const v = ev(a); if (typeof v === 'number') out.push(v); }
+      else out.push(toNum(ev(a)));
+    }
+    return out;
+  }
+  function flat(args) {
+    const out = [];
+    for (const a of args) {
+      if (a.t === 'range') out.push(...rangeValues(a));
+      else out.push(ev(a));
+    }
+    return out;
+  }
+  const argc = (args, min, max = min) => { if (args.length < min || args.length > max) throw E('#ERR'); };
+
+  const FUNCS = {
+    SUM: a => nums(a).reduce((s, x) => s + x, 0),
+    AVERAGE: a => { const n = nums(a); if (!n.length) throw E('#DIV/0!'); return n.reduce((s, x) => s + x, 0) / n.length; },
+    MIN: a => { const n = nums(a); return n.length ? Math.min(...n) : 0; },
+    MAX: a => { const n = nums(a); return n.length ? Math.max(...n) : 0; },
+    COUNT: a => flat(a).filter(v => typeof v === 'number').length,
+    COUNTA: a => flat(a).filter(v => v !== null && v !== '').length,
+    ROUND: a => {
+      argc(a, 1, 2);
+      const x = toNum(ev(a[0])), d = a[1] ? Math.trunc(toNum(ev(a[1]))) : 0;
+      const f = Math.pow(10, d);
+      return Math.sign(x) * Math.round(Math.abs(x) * f + 1e-9) / f;
+    },
+    ABS: a => { argc(a, 1); return Math.abs(toNum(ev(a[0]))); },
+    SQRT: a => { argc(a, 1); const x = toNum(ev(a[0])); if (x < 0) throw E('#NUM!'); return Math.sqrt(x); },
+    POWER: a => { argc(a, 2); return Math.pow(toNum(ev(a[0])), toNum(ev(a[1]))); },
+    MOD: a => {
+      argc(a, 2);
+      const x = toNum(ev(a[0])), y = toNum(ev(a[1]));
+      if (y === 0) throw E('#DIV/0!');
+      return x - y * Math.floor(x / y);
+    },
+    PI: a => { argc(a, 0); return Math.PI; },
+    IF: a => {
+      argc(a, 2, 3);
+      return toBool(ev(a[0])) ? ev(a[1]) : (a[2] ? ev(a[2]) : false);
+    },
+    AND: a => { const v = flat(a).filter(x => x !== null); if (!v.length) throw E('#VALUE!'); return v.every(toBool); },
+    OR: a => { const v = flat(a).filter(x => x !== null); if (!v.length) throw E('#VALUE!'); return v.some(toBool); },
+    NOT: a => { argc(a, 1); return !toBool(ev(a[0])); },
+    CONCAT: a => flat(a).map(toStr).join(''),
+    LEN: a => { argc(a, 1); return toStr(ev(a[0])).length; },
+    UPPER: a => { argc(a, 1); return toStr(ev(a[0])).toUpperCase(); },
+    LOWER: a => { argc(a, 1); return toStr(ev(a[0])).toLowerCase(); },
+  };
+  FUNCS.AVG = FUNCS.AVERAGE;
+  FUNCS.CONCATENATE = FUNCS.CONCAT;
+
+  function compare(x, y) {
+    if (x === null) x = typeof y === 'string' ? '' : 0;
+    if (y === null) y = typeof x === 'string' ? '' : 0;
+    if (typeof x === 'boolean') x = x ? 1 : 0;
+    if (typeof y === 'boolean') y = y ? 1 : 0;
+    if (typeof x === 'number' && typeof y === 'number') return x < y ? -1 : x > y ? 1 : 0;
+    const a = toStr(x).toLowerCase(), b = toStr(y).toLowerCase();
+    return a < b ? -1 : a > b ? 1 : 0;
+  }
+
+  function ev(n) {
+    switch (n.t) {
+      case 'val': return n.v;
+      case 'ref': return refValue(refSheet(n.s), n.c, n.r);
+      case 'range': throw E('#VALUE!');
+      case 'neg': return -toNum(ev(n.a));
+      case 'fn': {
+        const f = FUNCS[n.name];
+        if (!f) throw E('#NAME?');
+        return f(n.args);
+      }
+      case 'bin': {
+        const x = ev(n.a), y = ev(n.b);
+        switch (n.op) {
+          case '+': return toNum(x) + toNum(y);
+          case '-': return toNum(x) - toNum(y);
+          case '*': return toNum(x) * toNum(y);
+          case '/': { const d = toNum(y); if (d === 0) throw E('#DIV/0!'); return toNum(x) / d; }
+          case '^': return Math.pow(toNum(x), toNum(y));
+          case '&': return toStr(x) + toStr(y);
+          case '=': return compare(x, y) === 0;
+          case '<>': return compare(x, y) !== 0;
+          case '<': return compare(x, y) < 0;
+          case '>': return compare(x, y) > 0;
+          case '<=': return compare(x, y) <= 0;
+          case '>=': return compare(x, y) >= 0;
+        }
+      }
+    }
+    throw E('#ERR');
+  }
+
+  function evalCell(sh, id) {
+    const key = sh.id + '!' + id;
+    if (cache.has(key)) return cache.get(key);
+    const raw = sh.cells[id];
+    if (raw === undefined || raw === '') return null;
+    let v;
+    if (raw[0] !== '=') {
+      const n = literalNumber(raw);
+      v = n !== null ? n : raw;
+      cache.set(key, v);
+      return v;
+    }
+    if (visiting.has(key)) throw E('#CIRC!');
+    visiting.add(key);
+    const prev = curSheet;
+    curSheet = sh;
+    try {
+      const ast = getAst(raw.slice(1));
+      if (ast instanceof Err) throw ast;
+      v = ev(ast);
+      if (v === null) v = 0;
+      if (typeof v === 'number' && !Number.isFinite(v)) v = E('#NUM!');
+    } catch (e) {
+      v = e instanceof Err ? e : E('#ERR');
+    }
+    curSheet = prev;
+    visiting.delete(key);
+    cache.set(key, v);
+    return v;
+  }
+
+  // Računa sve sheetove, jer formule mogu čitati jedan iz drugoga
+  function recalc() {
+    cache = new Map(); visiting = new Set(); allValues = new Map();
+    byName = new Map(sheets.map(sh => [nameKey(sh.name), sh]));
+    for (const sh of sheets) {
+      const out = {};
+      for (const id of Object.keys(sh.cells)) {
+        try { out[id] = evalCell(sh, id); } catch (e) { out[id] = e instanceof Err ? e : E('#ERR'); }
+      }
+      allValues.set(sh.id, out);
+    }
+    values = allValues.get(state.id) || {};
+  }
+
+  // Reference na sheetove u formuli; tekst u navodnicima se preskače
+  const SHEET_REF = /"(?:[^"]|"")*"|(\p{L}[\p{L}\p{N}_]*)!/gu;
+  function refNames(raw) {
+    const out = new Set();
+    if (raw[0] === '=') for (const m of raw.normalize('NFC').matchAll(SHEET_REF)) if (m[1]) out.add(nameKey(m[1]));
+    return out;
+  }
+
+  // =====================================================================
+  //  PRIKAZ
+  // =====================================================================
+  const nf = new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 10 });
+  const nf2 = new Intl.NumberFormat('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  function display(v, dec) {
+    if (v === null || v === undefined) return '';
+    if (v instanceof Err) return v.code;
+    if (typeof v === 'boolean') return v ? 'TRUE' : 'FALSE';
+    if (typeof v === 'number') return (dec ? nf2 : nf).format(+v.toPrecision(15));
+    return v;
+  }
+
+  const tds = [];   // tds[r][c]
+  const colHeads = [], rowHeads = [], colEls = [];
+
+  function buildGrid() {
+    const cg = document.createElement('colgroup');
+    cg.appendChild(document.createElement('col')).style.width = HEAD_W + 'px';
+    for (let c = 0; c < COLS; c++) colEls.push(cg.appendChild(document.createElement('col')));
+    const thead = document.createElement('thead');
+    const hr = document.createElement('tr');
+    const corner = document.createElement('th');
+    corner.className = 'corner';
+    hr.appendChild(corner);
+    for (let c = 0; c < COLS; c++) {
+      const th = document.createElement('th');
+      th.textContent = colName(c);
+      const rz = document.createElement('div');
+      rz.className = 'rz';
+      rz.dataset.c = c;
+      th.appendChild(rz);
+      colHeads.push(th);
+      hr.appendChild(th);
+    }
+    thead.appendChild(hr);
+
+    const tbody = document.createElement('tbody');
+    for (let r = 0; r < ROWS; r++) {
+      const tr = document.createElement('tr');
+      const th = document.createElement('th');
+      th.textContent = r + 1;
+      rowHeads.push(th);
+      tr.appendChild(th);
+      tds.push([]);
+      for (let c = 0; c < COLS; c++) {
+        const td = document.createElement('td');
+        td.dataset.c = c; td.dataset.r = r;
+        td.appendChild(document.createElement('span'));
+        tds[r].push(td);
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+    }
+    grid.append(cg, thead, tbody);
+    applyWidths();
+  }
+
+  // ---------- širine stupaca ----------
+  const HEAD_W = 48, DEF_W = 112, MIN_W = 40, MAX_W = 600;
+  const clampW = w => Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
+  const colW = c => state.widths[colName(c)] || DEF_W;
+  function applyWidths() {
+    let sum = HEAD_W;
+    for (let c = 0; c < COLS; c++) { colEls[c].style.width = colW(c) + 'px'; sum += colW(c); }
+    grid.style.width = sum + 'px';
+  }
+
+  // ---------- mjerenje i prelijevanje teksta ----------
+  const meter = document.createElement('canvas').getContext('2d');
+  const family = getComputedStyle(document.body).fontFamily;
+  const PAD = 17;   // razmak lijevo i desno + crta
+  function textW(id) {
+    const f = state.fmt[id] || {}, v = values[id];
+    const fs = f.fs || (v instanceof Err ? 12 : 14);
+    meter.font = `${f.b || v instanceof Err ? 700 : 400} ${fs}px ${family}`;
+    return Math.ceil(meter.measureText(display(v, f.d)).width) + 1;
+  }
+  // Predug tekst prelazi preko praznih ćelija zdesna; preširok broj postaje ####
+  function layoutRow(r) {
+    for (let c = 0; c < COLS; c++) {
+      const td = tds[r][c];
+      td.classList.remove('spill', 'cov');
+      td.firstChild.style.width = '';
+    }
+    for (let c = 0; c < COLS; c++) {
+      const id = cellId(c, r), v = values[id];
+      if (v === undefined || v === null || v === '') continue;
+      const need = textW(id) + PAD;
+      let have = colW(c);
+      if (need <= have) continue;
+      const td = tds[r][c], al = (state.fmt[id] || {}).al;
+      if (typeof v === 'number') { td.firstChild.textContent = '####'; td.title = display(v); continue; }
+      if (typeof v !== 'string' || al === 'c' || al === 'r') continue;
+      let k = c + 1;
+      while (k < COLS && have < need && !state.cells[cellId(k, r)]) { have += colW(k); k++; }
+      if (k === c + 1) continue;
+      td.classList.add('spill');
+      td.firstChild.style.width = (Math.min(have, need) - PAD) + 'px';
+      for (let i = c; i < k - 1; i++) tds[r][i].classList.add('cov');
+    }
+  }
+
+  let rendered = new Set();
+  function render() {
+    const next = new Set([...Object.keys(state.cells), ...Object.keys(state.fmt)]);
+    const rows = new Set();
+    for (const id of new Set([...rendered, ...next])) {
+      paint(id);
+      rows.add(parseRef(id).r);
+    }
+    for (const r of rows) if (r < ROWS) layoutRow(r);
+    rendered = next;
+    updateInfo();
+    placeHandle();
+  }
+  function paint(id) {
+    const { c, r } = parseRef(id);
+    if (!inBounds(c, r)) return;
+    const td = tds[r][c], span = td.firstChild;
+    const v = values[id];
+    const raw = state.cells[id];
+    const f = state.fmt[id] || {};
+    span.textContent = display(v === undefined ? null : v, f.d);
+    td.className = '';
+    if (c === sel.c && r === sel.r) td.classList.add('active');
+    if (isRange() && inRange(c, r)) td.classList.add('insel');
+    if (v instanceof Err) td.classList.add('err');
+    else if (typeof v === 'number') td.classList.add('num');
+    else if (typeof v === 'boolean') td.classList.add('bool');
+    if (raw && raw[0] === '=') td.classList.add('formula');
+    if (f.bg) td.classList.add('bg' + f.bg);
+    td.title = raw && raw[0] === '=' ? raw : '';
+    span.style.fontWeight = f.b ? '700' : '';
+    span.style.fontSize = f.fs ? f.fs + 'px' : '';
+    td.style.textAlign = { l: 'left', c: 'center', r: 'right' }[f.al] || '';
+    const line = '1px solid var(--text)';
+    td.style.borderRight = f.br ? line : '';
+    td.style.borderBottom = f.bb ? line : '';
+    td.style.borderTop = f.bt ? line : '';
+    td.style.borderLeft = f.bl ? line : '';
+  }
+
+  function updateInfo() {
+    const id = cellId(sel.c, sel.r);
+    const v = values[id];
+    let type = T('prazno');
+    if (v instanceof Err) type = T('greška');
+    else if (typeof v === 'number') type = T('broj');
+    else if (typeof v === 'boolean') type = T('logička');
+    else if (typeof v === 'string') type = T('tekst');
+    cellInfo.textContent = `${id}: ${type}`;
+  }
+
+  // =====================================================================
+  //  ODABIR I UREĐIVANJE
+  // =====================================================================
+  const isRange = () => end.c !== sel.c || end.r !== sel.r;
+  const box = () => ({
+    c1: Math.min(sel.c, end.c), r1: Math.min(sel.r, end.r),
+    c2: Math.max(sel.c, end.c), r2: Math.max(sel.r, end.r),
+  });
+  function inRange(c, r) { const b = box(); return c >= b.c1 && c <= b.c2 && r >= b.r1 && r <= b.r2; }
+  function eachSelected(fn) {
+    const b = box();
+    for (let r = b.r1; r <= b.r2; r++) for (let c = b.c1; c <= b.c2; c++) fn(c, r, cellId(c, r));
+  }
+
+  let marked = [];
+  function paintRange() {
+    for (const el of marked) el.classList.remove('insel', 'hl');
+    marked = [];
+    const b = box();
+    if (isRange()) eachSelected((c, r) => { tds[r][c].classList.add('insel'); marked.push(tds[r][c]); });
+    for (let c = b.c1; c <= b.c2; c++) { colHeads[c].classList.add('hl'); marked.push(colHeads[c]); }
+    for (let r = b.r1; r <= b.r2; r++) { rowHeads[r].classList.add('hl'); marked.push(rowHeads[r]); }
+    nameBox.textContent = cellId(b.c1, b.r1) + (isRange() ? ':' + cellId(b.c2, b.r2) : '');
+    placeHandle();
+  }
+  function extendTo(c, r, scroll = true) {
+    c = Math.max(0, Math.min(COLS - 1, c));
+    r = Math.max(0, Math.min(ROWS - 1, r));
+    if (c === end.c && r === end.r) return;
+    end.c = c; end.r = r;
+    paintRange();
+    if (scroll) ensureVisible(tds[r][c]);
+  }
+  const handle = $('handle');
+  function placeHandle() {
+    const b = box(), td = tds[b.r2][b.c2];
+    handle.classList.toggle('on', !editing);
+    handle.style.left = (td.offsetLeft + td.offsetWidth) + 'px';
+    handle.style.top = (td.offsetTop + td.offsetHeight) + 'px';
+  }
+
+  function select(c, r, scroll = true) {
+    c = Math.max(0, Math.min(COLS - 1, c));
+    r = Math.max(0, Math.min(ROWS - 1, r));
+    tds[sel.r][sel.c].classList.remove('active');
+    sel.c = end.c = c; sel.r = end.r = r;
+    const td = tds[r][c];
+    td.classList.add('active');
+    paintRange();
+    const id = cellId(c, r);
+    if (document.activeElement !== fbar) fbar.value = state.cells[id] || '';
+    if (scroll) ensureVisible(td);
+    updateInfo();
+    syncBar();
+  }
+  const move = (dc, dr) => select(sel.c + dc, sel.r + dr);
+
+  function ensureVisible(td) {
+    const hh = grid.tHead.offsetHeight, rw = rowHeads[0].offsetWidth;
+    const top = td.offsetTop, left = td.offsetLeft;
+    if (top - hh < wrap.scrollTop) wrap.scrollTop = top - hh;
+    else if (top + td.offsetHeight > wrap.scrollTop + wrap.clientHeight) wrap.scrollTop = top + td.offsetHeight - wrap.clientHeight;
+    if (left - rw < wrap.scrollLeft) wrap.scrollLeft = left - rw;
+    else if (left + td.offsetWidth > wrap.scrollLeft + wrap.clientWidth) wrap.scrollLeft = left + td.offsetWidth - wrap.clientWidth;
+  }
+
+  function setCell(id, val, opts = {}) {
+    if (val === '' || val === undefined || val === null) delete state.cells[id];
+    else state.cells[id] = val;
+    if (!opts.batch) { recalc(); render(); save(); }
+  }
+
+  function clearSelected() {
+    eachSelected((c, r, id) => setCell(id, '', { batch: true }));
+    recalc(); render(); save();
+    fbar.value = '';
+  }
+  function selectedText() {
+    const b = box();
+    // kod cijelog stupca ne kopiraj prazne redove na dnu
+    if (b.r2 === ROWS - 1) while (b.r2 > b.r1 && tds[b.r2].slice(b.c1, b.c2 + 1).every((_, i) => !state.cells[cellId(b.c1 + i, b.r2)])) b.r2--;
+    const lines = [];
+    for (let r = b.r1; r <= b.r2; r++) {
+      const row = [];
+      for (let c = b.c1; c <= b.c2; c++) row.push(state.cells[cellId(c, r)] || '');
+      lines.push(row.join('\t'));
+    }
+    return lines.join('\n');
+  }
+
+  function sizeEditor() {
+    const td = tds[sel.r][sel.c];
+    editor.classList.toggle('formula', editor.value.startsWith('='));
+    const w = Math.max(td.offsetWidth + 1, Math.min(520, editor.value.length * 8 + 24));
+    editor.style.width = w + 'px';
+  }
+
+  function startEdit(initial, quick = false) {
+    const td = tds[sel.r][sel.c];
+    ensureVisible(td);
+    editing = true;
+    placeHandle();
+    quickEdit = quick;
+    editor.value = initial !== null ? initial : (state.cells[cellId(sel.c, sel.r)] || '');
+    editor.style.left = (td.offsetLeft - 1) + 'px';
+    editor.style.top = (td.offsetTop - 1) + 'px';
+    editor.style.height = (td.offsetHeight + 1) + 'px';
+    editor.style.display = 'block';
+    sizeEditor();
+    fbar.value = editor.value;
+    editor.focus({ preventScroll: true });
+    const n = editor.value.length;
+    editor.setSelectionRange(n, n);
+  }
+
+  function endEdit(commit, focusGrid = true) {
+    if (!editing) return;
+    editing = false;
+    editor.style.display = 'none';
+    placeHandle();
+    const id = cellId(sel.c, sel.r);
+    if (commit && editor.value !== (state.cells[id] || '')) setCell(id, editor.value);
+    fbar.value = state.cells[id] || '';
+    if (focusGrid) wrap.focus({ preventScroll: true });
+  }
+
+  // --- tipkovnica na mreži ---
+  wrap.addEventListener('keydown', e => {
+    if (e.target !== wrap) return;
+    const ctrl = e.ctrlKey || e.metaKey;
+    if (ctrl && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'b') { e.preventDefault(); toggleFmt('b'); return; }
+    if (ctrl && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'a') { e.preventDefault(); select(0, 0, false); extendTo(COLS - 1, ROWS - 1, false); return; }
+    const dir = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (e.shiftKey && dir) {
+      e.preventDefault();
+      const n = ctrl ? 999 : 1;
+      extendTo(end.c + dir[0] * n, end.r + dir[1] * n);
+      return;
+    }
+    switch (e.key) {
+      case 'ArrowUp':    e.preventDefault(); ctrl ? select(sel.c, 0) : move(0, -1); return;
+      case 'ArrowDown':  e.preventDefault(); ctrl ? select(sel.c, ROWS - 1) : move(0, 1); return;
+      case 'ArrowLeft':  e.preventDefault(); ctrl ? select(0, sel.r) : move(-1, 0); return;
+      case 'ArrowRight': e.preventDefault(); ctrl ? select(COLS - 1, sel.r) : move(1, 0); return;
+      case 'Tab':        e.preventDefault(); move(e.shiftKey ? -1 : 1, 0); return;
+      case 'PageDown':   e.preventDefault(); move(0, 20); return;
+      case 'PageUp':     e.preventDefault(); move(0, -20); return;
+      case 'Home':       e.preventDefault(); ctrl ? select(0, 0) : select(0, sel.r); return;
+      case 'End': {
+        e.preventDefault();
+        let lc = 0, lr = 0;
+        for (const id of Object.keys(state.cells)) {
+          const p = parseRef(id);
+          if (ctrl) { lc = Math.max(lc, p.c); lr = Math.max(lr, p.r); }
+          else if (p.r === sel.r) lc = Math.max(lc, p.c);
+        }
+        ctrl ? select(lc, lr) : select(lc, sel.r);
+        return;
+      }
+      case 'Enter':
+        e.preventDefault();
+        if (e.shiftKey) move(0, -1); else startEdit(null);
+        return;
+      case 'F2': e.preventDefault(); startEdit(null); return;
+      case 'Delete':
+      case 'Backspace':
+        e.preventDefault(); clearSelected(); return;
+      case 'Escape': return;
+    }
+    if (e.key.length === 1 && !ctrl && !e.altKey) {
+      e.preventDefault();
+      startEdit(e.key, true);
+    }
+  });
+
+  // --- tipkovnica u editoru ćelije ---
+  editor.addEventListener('keydown', e => {
+    switch (e.key) {
+      case 'Enter': e.preventDefault(); endEdit(true); move(0, e.shiftKey ? -1 : 1); return;
+      case 'Tab':   e.preventDefault(); endEdit(true); move(e.shiftKey ? -1 : 1, 0); return;
+      case 'Escape': e.preventDefault(); endEdit(false); return;
+    }
+    const arrows = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+    if (quickEdit && arrows[e.key] && !editor.value.startsWith('=')) {
+      e.preventDefault();
+      endEdit(true);
+      move(...arrows[e.key]);
+    }
+  });
+  editor.addEventListener('input', () => { fbar.value = editor.value; sizeEditor(); });
+  editor.addEventListener('blur', () => endEdit(true, false));
+
+  // --- traka formule ---
+  fbar.addEventListener('focus', () => { if (editing) endEdit(true, false); });
+  fbar.addEventListener('keydown', e => {
+    const id = cellId(sel.c, sel.r);
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      setCell(id, fbar.value);
+      wrap.focus({ preventScroll: true });
+      move(0, e.shiftKey ? -1 : 1);
+    } else if (e.key === 'Tab') {
+      e.preventDefault();
+      setCell(id, fbar.value);
+      wrap.focus({ preventScroll: true });
+      move(e.shiftKey ? -1 : 1, 0);
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      fbar.value = state.cells[id] || '';
+      wrap.focus({ preventScroll: true });
+    }
+  });
+  fbar.addEventListener('blur', () => {
+    const id = cellId(sel.c, sel.r);
+    if (fbar.value !== (state.cells[id] || '')) setCell(id, fbar.value);
+  });
+
+  // --- miš ---
+  function insertRef(input, id) {
+    input.setRangeText(id, input.selectionStart, input.selectionEnd, 'end');
+    input.dispatchEvent(new Event('input'));
+  }
+  grid.addEventListener('mousedown', e => {
+    const th = e.target.closest('th');
+    if (th) {
+      e.preventDefault();
+      if (e.target.closest('.rz')) return;
+      endEdit(true, false);
+      wrap.focus({ preventScroll: true });
+      const c = colHeads.indexOf(th), r = rowHeads.indexOf(th);
+      if (c >= 0) { select(c, 0, false); extendTo(c, ROWS - 1, false); }
+      else if (r >= 0) { select(0, r, false); extendTo(COLS - 1, r, false); }
+      else { select(0, 0, false); extendTo(COLS - 1, ROWS - 1, false); }
+      return;
+    }
+    const td = e.target.closest('td');
+    if (!td) return;
+    e.preventDefault();
+    const c = +td.dataset.c, r = +td.dataset.r;
+    const id = cellId(c, r);
+    // dok se piše formula, klik na ćeliju umeće referencu
+    if (editing && editor.value.startsWith('=') && !(c === sel.c && r === sel.r)) {
+      insertRef(editor, id); return;
+    }
+    if (document.activeElement === fbar && fbar.value.startsWith('=')) {
+      insertRef(fbar, id); return;
+    }
+    if (editing) endEdit(true, false);
+    // prvo fokus: traka formule mora spremiti unos u staru ćeliju prije promjene odabira
+    wrap.focus({ preventScroll: true });
+    if (e.button !== 0 && inRange(c, r)) return;
+    if (e.shiftKey) { extendTo(c, r); return; }
+    select(c, r);
+    dragging = e.button === 0;
+  });
+  let dragging = false;
+  grid.addEventListener('mouseover', e => {
+    if (!dragging) return;
+    if (!(e.buttons & 1)) { dragging = false; return; }
+    const td = e.target.closest('td');
+    if (td) extendTo(+td.dataset.c, +td.dataset.r);
+  });
+  window.addEventListener('mouseup', () => { dragging = false; });
+
+  // --- ručica za odabir prstom ---
+  handle.addEventListener('pointerdown', e => { e.preventDefault(); handle.setPointerCapture(e.pointerId); });
+  handle.addEventListener('pointermove', e => {
+    if (!handle.hasPointerCapture(e.pointerId)) return;
+    const td = document.elementsFromPoint(e.clientX, e.clientY).find(x => x.tagName === 'TD');
+    if (td) extendTo(+td.dataset.c, +td.dataset.r);
+  });
+
+  // --- širina stupca: povlačenje ruba, dvoklik za prilagodbu ---
+  let rzs = null;
+  function setWidth(c, w) {
+    state.widths[colName(c)] = clampW(w);
+    applyWidths();
+    render();
+  }
+  grid.addEventListener('pointerdown', e => {
+    const h = e.target.closest('.rz');
+    if (!h || e.button !== 0) return;
+    e.preventDefault();
+    endEdit(true, false);
+    const c = +h.dataset.c;
+    rzs = { h, c, x: e.clientX, w: colW(c), moved: false };
+    h.setPointerCapture(e.pointerId);
+    h.classList.add('on');
+  });
+  grid.addEventListener('pointermove', e => {
+    if (!rzs || (!rzs.moved && Math.abs(e.clientX - rzs.x) < 2)) return;
+    rzs.moved = true;
+    setWidth(rzs.c, rzs.w + e.clientX - rzs.x);
+  });
+  for (const t of ['pointerup', 'pointercancel']) grid.addEventListener(t, () => {
+    if (!rzs) return;
+    rzs.h.classList.remove('on');
+    if (rzs.moved) save();
+    rzs = null;
+  });
+  grid.addEventListener('dblclick', e => {
+    const h = e.target.closest('.rz');
+    if (!h) return;
+    const c = +h.dataset.c;
+    const need = Object.keys(state.cells).filter(id => { const q = parseRef(id); return q.c === c && inBounds(q.c, q.r); }).map(id => textW(id) + PAD);
+    setWidth(c, need.length ? Math.max(...need) + 2 : DEF_W);
+    save();
+  });
+  grid.addEventListener('dblclick', e => {
+    if (e.target.closest('td')) startEdit(null);
+  });
+
+  // --- dodir: drugi dodir na odabranu ćeliju otvara uređivanje ---
+  let tapSame = false;
+  grid.addEventListener('pointerdown', e => {
+    const td = e.target.closest('td');
+    tapSame = !!td && e.pointerType === 'touch' && !editing && document.activeElement !== fbar
+      && +td.dataset.c === sel.c && +td.dataset.r === sel.r;
+  });
+  grid.addEventListener('click', () => {
+    if (tapSame && !editing) startEdit(null);
+    tapSame = false;
+  });
+
+  // --- kopiraj / izreži / zalijepi ---
+  document.addEventListener('copy', e => {
+    if (document.activeElement !== wrap) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', selectedText());
+  });
+  document.addEventListener('cut', e => {
+    if (document.activeElement !== wrap) return;
+    e.preventDefault();
+    e.clipboardData.setData('text/plain', selectedText());
+    clearSelected();
+  });
+  document.addEventListener('paste', e => {
+    if (document.activeElement !== wrap) return;
+    e.preventDefault();
+    const text = e.clipboardData.getData('text/plain');
+    const lines = text.replace(/\r/g, '').split('\n');
+    if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    const rows = lines.map(l => l.split('\t'));
+    const b = box();
+    if (rows.length === 1 && rows[0].length === 1) {
+      // jedna vrijednost popunjava cijeli odabir
+      eachSelected((c, r, id) => setCell(id, rows[0][0].trim(), { batch: true }));
+    } else {
+      rows.forEach((row, dr) => row.forEach((val, dc) => {
+        const c = b.c1 + dc, r = b.r1 + dr;
+        if (inBounds(c, r)) setCell(cellId(c, r), val.trim(), { batch: true });
+      }));
+      select(b.c1, b.r1);
+      extendTo(b.c1 + Math.max(...rows.map(x => x.length)) - 1, b.r1 + rows.length - 1, false);
+    }
+    recalc(); render(); save();
+    fbar.value = state.cells[cellId(sel.c, sel.r)] || '';
+  });
+
+  // =====================================================================
+  //  FORMATIRANJE
+  //  fmt[id]: b podebljano, fs veličina, al poravnanje (l/c/r), bg boja 1-5, d dvije decimale,
+  //  br/bb rub desno/dolje. Zajednički rub ima samo jednog vlasnika (gore = dolje od ćelije iznad),
+  //  pa bt postoji samo u redu 1, a bl samo u stupcu A.
+  // =====================================================================
+  const SIZES = [11, 14, 18, 24];
+  const fmtbar = $('fmtbar'), fSize = $('fSize');
+  const activeFmt = () => state.fmt[cellId(sel.c, sel.r)] || {};
+
+  function editFmt(id, fn) {
+    const f = { ...state.fmt[id] };
+    fn(f);
+    for (const k of Object.keys(f)) if (!f[k]) delete f[k];
+    if (Object.keys(f).length) state.fmt[id] = f; else delete state.fmt[id];
+  }
+  function applyFmt(fn) {
+    eachSelected((c, r, id) => editFmt(id, fn));
+    fmtChanged();
+  }
+  function fmtChanged() { render(); syncBar(); save(); }
+  function toggleFmt(k) {
+    const on = activeFmt()[k] ? 0 : 1;
+    applyFmt(f => { f[k] = on; });
+  }
+
+  function setEdge(c, r, side, on) {
+    if (side === 't' && r > 0) { r--; side = 'b'; }
+    if (side === 'l' && c > 0) { c--; side = 'r'; }
+    editFmt(cellId(c, r), f => { f['b' + side] = on; });
+  }
+  function applyBorder(kind, done = true) {
+    const b = box();
+    eachSelected((c, r) => {
+      if (kind === 'all' || kind === 'none') for (const s of 'tblr') setEdge(c, r, s, kind === 'all' ? 1 : 0);
+      if (r === b.r1 && (kind === 'top' || kind === 'outer')) setEdge(c, r, 't', 1);
+      if (r === b.r2 && (kind === 'bottom' || kind === 'outer')) setEdge(c, r, 'b', 1);
+      if (c === b.c1 && (kind === 'left' || kind === 'outer')) setEdge(c, r, 'l', 1);
+      if (c === b.c2 && (kind === 'right' || kind === 'outer')) setEdge(c, r, 'r', 1);
+    });
+    if (done) fmtChanged();
+  }
+
+  function syncBar() {
+    const f = activeFmt();
+    fSize.value = String(f.fs || 14);
+    for (const x of fmtbar.querySelectorAll('button')) {
+      const d = x.dataset;
+      const on = d.f === 'b' || d.f === 'd' ? !!f[d.f] : d.al ? f.al === d.al : d.bg ? (f.bg || 0) === +d.bg : null;
+      if (on !== null) x.setAttribute('aria-pressed', String(on));
+    }
+  }
+
+  // klik na traku ne smije oduzeti fokus mreži
+  fmtbar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  fmtbar.addEventListener('click', e => {
+    const x = e.target.closest('button');
+    if (!x) return;
+    const d = x.dataset;
+    if (d.f === 'clear') { applyBorder('none', false); applyFmt(f => { for (const k of Object.keys(f)) delete f[k]; }); }
+    else if (d.f) toggleFmt(d.f);
+    else if (d.al) { const v = activeFmt().al === d.al ? '' : d.al; applyFmt(f => { f.al = v; }); }
+    else if (d.bg) applyFmt(f => { f.bg = +d.bg; });
+    else if (d.br) applyBorder(d.br);
+  });
+  fSize.addEventListener('change', () => {
+    const v = +fSize.value;
+    applyFmt(f => { f.fs = v === 14 ? 0 : v; });
+    wrap.focus({ preventScroll: true });
+  });
+
+  // Provjera podataka iz datoteke
+  function cleanLook(x) {
+    const widths = {}, fmt = {};
+    for (const [k, w] of Object.entries(x.widths || {})) if (/^[A-Z]$/.test(k) && Number.isFinite(w)) widths[k] = clampW(w);
+    for (const [id, f] of Object.entries(x.fmt || {})) {
+      if (!/^[A-Z][1-9]\d{0,2}$/.test(id) || !f || typeof f !== 'object') continue;
+      const { c, r } = parseRef(id), o = {};
+      if (!inBounds(c, r)) continue;
+      for (const k of ['b', 'd', 'br', 'bb']) if (f[k]) o[k] = 1;
+      if (f.bt && r === 0) o.bt = 1;
+      if (f.bl && c === 0) o.bl = 1;
+      if (SIZES.includes(f.fs) && f.fs !== 14) o.fs = f.fs;
+      if (['l', 'c', 'r'].includes(f.al)) o.al = f.al;
+      if ([1, 2, 3, 4, 5].includes(f.bg)) o.bg = f.bg;
+      if (Object.keys(o).length) fmt[id] = o;
+    }
+    return { widths, fmt };
+  }
+
+  // =====================================================================
+  //  NASLOV, NAPOMENA
+  // =====================================================================
+  titleEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); titleEl.blur(); wrap.focus(); }
+  });
+  titleEl.addEventListener('paste', e => {
+    e.preventDefault();
+    const t = e.clipboardData.getData('text/plain').replace(/\s+/g, ' ');
+    document.execCommand('insertText', false, t);
+  });
+  titleEl.addEventListener('input', () => {
+    state.title = titleEl.textContent.trim();
+    if (!state.title) titleEl.innerHTML = '';
+    showNames();
+    save(300, 'title');
+  });
+
+  titleEl.addEventListener('blur', () => { titleEl.scrollLeft = 0; endGroup(); });
+
+  // Zatvorena napomena je jedan red; otvorena (u fokusu) raste prema sadržaju
+  function growNote() {
+    noteEl.style.height = '';
+    if (document.activeElement === noteEl) noteEl.style.height = (noteEl.scrollHeight + 2) + 'px';
+    else noteEl.parentElement.classList.toggle('long', noteEl.value.includes('\n') || noteEl.scrollWidth > noteEl.clientWidth);
+  }
+  noteEl.addEventListener('input', () => { state.note = noteEl.value; growNote(); save(300, 'note'); });
+  noteEl.addEventListener('focus', growNote);
+  noteEl.addEventListener('blur', () => { noteEl.scrollTop = noteEl.scrollLeft = 0; growNote(); endGroup(); });
+  noteEl.addEventListener('keydown', e => { if (e.key === 'Escape') wrap.focus(); });
+
+  // =====================================================================
+  //  TEMA
+  // =====================================================================
+  const btnTheme = $('btnTheme');
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    btnTheme.title = t === 'dark' ? T('Prebaci na svijetlu temu') : T('Prebaci na tamnu temu');
+    btnTheme.setAttribute('aria-label', btnTheme.title);
+  }
+  btnTheme.addEventListener('click', () => {
+    theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    settingsDirty = true;
+    schedule();
+  });
+
+  // =====================================================================
+  //  SPREMANJE (IndexedDB: jedan zapis po sheetu)
+  // =====================================================================
+  let db = null;
+  let saveTimer = null;
+  let settingsDirty = false, wipe = false;
+  const dirty = new Set(), removed = new Set();   // id-jevi sheetova
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const rq = indexedDB.open(DB_NAME, 1);
+      rq.onupgradeneeded = () => {
+        rq.result.createObjectStore('sheets', { keyPath: 'id' });
+        rq.result.createObjectStore('settings');
+      };
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+  }
+
+  function loadAll() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['sheets', 'settings']);
+      const list = tx.objectStore('sheets').getAll();
+      const th = tx.objectStore('settings').get('theme');
+      const lg = tx.objectStore('settings').get('lang');
+      const act = tx.objectStore('settings').get('active');
+      const side = tx.objectStore('settings').get('sideClosed');
+      tx.oncomplete = () => resolve({ sheets: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result });
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  // Ćelije se spremaju odmah; odgoda služi samo za tipkanje naslova i napomene
+  function save(delay = 0, group = '') { dirty.add(state.id); schedule(delay, group); }
+
+  function schedule(delay = 0, group = '') {
+    record(group);
+    if (!db) { statusEl.textContent = T('Baza nije dostupna, promjene se ne spremaju!'); return; }
+    statusEl.textContent = T('Spremanje…');
+    clearTimeout(saveTimer);
+    if (delay) saveTimer = setTimeout(persist, delay);
+    else persist();
+  }
+
+  function persist() {
+    clearTimeout(saveTimer);
+    if (!db || !(dirty.size || removed.size || settingsDirty || wipe)) return;
+    const job = { dirty: [...dirty], removed: [...removed], settingsDirty, wipe };
+    dirty.clear(); removed.clear(); settingsDirty = false; wipe = false;
+    const failed = () => {
+      // vrati u red, da sljedeće spremanje pokuša ponovno
+      job.dirty.forEach(id => dirty.add(id));
+      job.removed.forEach(id => removed.add(id));
+      settingsDirty = settingsDirty || job.settingsDirty;
+      wipe = wipe || job.wipe;
+      if (wipe) sheets.forEach(sh => dirty.add(sh.id));
+      statusEl.textContent = T('Greška pri spremanju');
+    };
+    try {
+      const tx = db.transaction(['sheets', 'settings'], 'readwrite');
+      const st = tx.objectStore('sheets'), cfg = tx.objectStore('settings');
+      tx.oncomplete = () => {
+        if (dirty.size || removed.size || settingsDirty || wipe) return;
+        const t = new Date().toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = T('Spremljeno {0}', t);
+      };
+      tx.onabort = failed;
+      if (job.wipe) st.clear();
+      job.removed.forEach(id => st.delete(id));
+      for (const sh of sheets) {
+        if (job.dirty.includes(sh.id)) st.put({ ...sh, updatedAt: new Date().toISOString() });
+      }
+      if (theme) cfg.put(theme, 'theme');
+      cfg.put(lang, 'lang');
+      cfg.put(state.id, 'active');
+      cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
+      if (tx.commit) tx.commit();
+    } catch (e) { failed(); }
+  }
+  // ne čekaj odgodu ako se stranica zatvara
+  window.addEventListener('pagehide', persist);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+  // =====================================================================
+  //  POPUP
+  // =====================================================================
+  const askEl = $('ask'), helpEl = $('help');
+  // Vraća true ako je potvrđeno. Bez "yes" prikazuje samo obavijest.
+  function ask({ title, text, warn = '', yes = '', danger = false }) {
+    $('askTitle').textContent = title;
+    $('askText').textContent = text;
+    $('askWarn').textContent = warn;
+    $('askNo').textContent = yes ? T('Odustani') : T('U redu');
+    $('askYes').hidden = !yes;
+    $('askYes').textContent = yes;
+    $('askYes').className = danger ? 'danger' : 'primary';
+    askEl.returnValue = '';
+    askEl.showModal();
+    $('askNo').focus();   // Enter slučajno ne briše
+    return new Promise(res => askEl.addEventListener('close', () => res(askEl.returnValue === 'yes'), { once: true }));
+  }
+  for (const d of [askEl, helpEl]) d.addEventListener('mousedown', e => { if (e.target === d) { e.preventDefault(); d.close(''); } });
+  $('btnHelp').addEventListener('click', () => { helpEl.showModal(); helpEl.scrollTop = 0; });
+
+  // =====================================================================
+  //  PONIŠTAVANJE
+  //  Svaki korak pamti cijele izmijenjene sheetove prije i poslije (kao JSON).
+  //  before === null: sheet je dodan; after === null: sheet je obrisan.
+  // =====================================================================
+  const MAX_STEPS = 100;
+  const known = new Map();        // id sheeta -> zadnje zapamćeno stanje
+  let undos = [], redos = [];
+  let shownId = null;             // aktivni sheet prije zadnje promjene
+  const btnUndo = $('btnUndo'), btnRedo = $('btnRedo');
+
+  const pack = ({ id, name, title, note, cells, widths, fmt, order }) =>
+    JSON.stringify({ id, name, title, note, cells, widths, fmt, order });
+
+  function resetHistory() {
+    known.clear();
+    for (const sh of sheets) known.set(sh.id, pack(sh));
+    undos = []; redos = [];
+    shownId = state.id;
+  }
+
+  // Poziva se pri svakom spremanju; bez stvarne razlike nema novog koraka
+  function record(group) {
+    const ids = wipe ? new Set([...known.keys(), ...sheets.map(sh => sh.id)]) : new Set([...dirty, ...removed]);
+    const changes = [];
+    for (const id of ids) {
+      const sh = sheets.find(x => x.id === id);
+      const before = known.get(id) || null, after = sh ? pack(sh) : null;
+      if (before === after) continue;
+      changes.push({ id, before, after });
+      if (after) known.set(id, after); else known.delete(id);
+    }
+    if (changes.length) {
+      const top = undos[undos.length - 1];
+      if (group && top && top.group === group && top.changes[0].id === changes[0].id) top.changes[0].after = changes[0].after;
+      else undos.push({ changes, group, from: shownId, to: state.id });
+      if (undos.length > MAX_STEPS) undos.shift();
+      redos = [];
+    }
+    shownId = state.id;
+    historyButtons();
+  }
+  // Izlazak iz polja završava korak tipkanja
+  function endGroup() { const top = undos[undos.length - 1]; if (top) top.group = ''; }
+  function historyButtons() { btnUndo.disabled = !undos.length; btnRedo.disabled = !redos.length; }
+
+  // Prva ćelija po kojoj se dva stanja razlikuju
+  function firstDiff(a, b) {
+    if (!a || !b) return null;
+    const x = JSON.parse(a), y = JSON.parse(b);
+    let best = null;
+    for (const k of ['cells', 'fmt']) for (const id of new Set([...Object.keys(x[k]), ...Object.keys(y[k])])) {
+      if (JSON.stringify(x[k][id]) === JSON.stringify(y[k][id])) continue;
+      const q = parseRef(id);
+      if (inBounds(q.c, q.r) && (!best || q.r < best.r || (q.r === best.r && q.c < best.c))) best = q;
+    }
+    return best;
+  }
+
+  function timeTravel(back) {
+    endEdit(true, false);
+    endGroup();
+    const step = (back ? undos : redos).pop();
+    if (!step) return;
+    (back ? redos : undos).push(step);
+    positions.set(state.id, { c: sel.c, r: sel.r });
+    for (const ch of step.changes) {
+      const json = back ? ch.before : ch.after;
+      sheets = sheets.filter(sh => sh.id !== ch.id);
+      if (json) {
+        sheets.push(JSON.parse(json));
+        known.set(ch.id, json);
+        dirty.add(ch.id); removed.delete(ch.id);
+      } else {
+        known.delete(ch.id);
+        dirty.delete(ch.id); removed.add(ch.id);
+      }
+    }
+    sheets.sort((a, b) => a.order - b.order);
+    // prikaži sheet na kojem se promjena dogodila
+    const want = [step.changes.length === 1 ? step.changes[0].id : null, back ? step.from : step.to, state.id];
+    const target = want.map(id => sheets.find(sh => sh.id === id)).find(Boolean) || sheets[0];
+    const ch = step.changes.find(x => x.id === target.id);
+    const at = ch && firstDiff(ch.before, ch.after);
+    if (at) positions.set(target.id, at);
+    state = target;
+    sideMsg.textContent = '';
+    recalc();
+    renderSide();
+    showSheet(target);
+    schedule();
+    wrap.focus({ preventScroll: true });
+  }
+  btnUndo.addEventListener('click', () => timeTravel(true));
+  btnRedo.addEventListener('click', () => timeTravel(false));
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'z' && k !== 'y') return;
+    // u poljima za unos ostaje poništavanje tipkanja iz preglednika
+    if (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
+    e.preventDefault();
+    timeTravel(k === 'z' && !e.shiftKey);
+  });
+
+  // =====================================================================
+  //  SHEETOVI
+  // =====================================================================
+  const listEl = $('sheetList'), sideMsg = $('sideMsg');
+  const positions = new Map();   // id sheeta -> zadnja odabrana ćelija
+  $('bookName').textContent = BOOK;
+  $('bookName').title = BOOK;
+  const icon = document.createElement('link');
+  icon.rel = 'icon';
+  icon.type = 'image/svg+xml';
+  icon.href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString($('logo')));
+  document.head.appendChild(icon);
+
+  // Na širokom ekranu izbornik se skriva trajno, na mobitelu klizi preko tablice
+  const narrow = matchMedia('(max-width: 800px)');
+  const btnSide = $('btnSide');
+  function sideState() {
+    const cl = document.body.classList;
+    btnSide.setAttribute('aria-expanded', String(narrow.matches ? cl.contains('side-open') : !cl.contains('side-closed')));
+  }
+  function closeDrawer() { document.body.classList.remove('side-open'); sideState(); }
+  btnSide.addEventListener('click', () => {
+    if (narrow.matches) document.body.classList.toggle('side-open');
+    else { document.body.classList.toggle('side-closed'); settingsDirty = true; schedule(); }
+    sideState();
+    growNote();
+  });
+  $('shade').addEventListener('click', closeDrawer);
+  narrow.addEventListener('change', closeDrawer);
+  // status je na širokom ekranu u zaglavlju, a na mobitelu u podnožju
+  function placeStatus() {
+    if (narrow.matches) document.querySelector('footer').append(statusEl);
+    else document.querySelector('.heading').after(statusEl);
+  }
+  narrow.addEventListener('change', placeStatus);
+  placeStatus();
+
+  // --- na užem ekranu: ⋮ otvara red naredbi, Aa traku za formatiranje; nikad oboje ---
+  const menu = $('menu'), btnMenu = $('btnMenu'), btnFmt = $('btnFmt');
+  const menuOpen = () => menu.classList.contains('open');
+  function openMenu(on) {
+    menu.classList.toggle('open', on);
+    btnMenu.setAttribute('aria-expanded', String(on));
+    if (on) openFmt(false);
+  }
+  function openFmt(on) {
+    document.body.classList.toggle('fmt-open', on);
+    btnFmt.setAttribute('aria-expanded', String(on));
+    if (on) openMenu(false);
+  }
+  btnMenu.addEventListener('click', () => openMenu(!menuOpen()));
+  btnFmt.addEventListener('click', () => openFmt(!document.body.classList.contains('fmt-open')));
+  menu.addEventListener('click', e => { if (e.target.closest('button')) openMenu(false); });
+  // tek na click: da se tablica ne pomakne ispod prsta prije nego što se ćelija odabere
+  document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('#menu, #btnMenu')) openMenu(false); });
+  window.addEventListener('resize', growNote);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (menuOpen()) { openMenu(false); btnMenu.focus(); }
+    closeDrawer();
+  });
+  sideState();
+
+  // Naslov (ako postoji), a ispod njega ime za formule
+  function fillItem(b, sh) {
+    const line = (text, cls) => {
+      const el = document.createElement('span');
+      el.textContent = text;
+      if (cls) el.className = cls;
+      return el;
+    };
+    b.replaceChildren(...(sh.title ? [line(sh.title), line(sh.name, 'sub')] : [line(sh.name)]));
+    b.title = sh.title ? `${sh.title} (${sh.name})` : sh.name;
+  }
+
+  function showNames() {
+    $('sheetName').textContent = state.name;
+    titleEl.title = state.title;
+    document.title = (state.title || state.name) + ' · ' + BOOK;
+    for (const li of listEl.children) {
+      const on = li.dataset.id === state.id;
+      li.classList.toggle('on', on);
+      const b = li.querySelector('.open');
+      if (!b) continue;
+      if (on) { b.setAttribute('aria-current', 'page'); fillItem(b, state); }
+      else b.removeAttribute('aria-current');
+    }
+  }
+
+  function renderSide() {
+    listEl.replaceChildren(...sheets.map(sh => {
+      const li = document.createElement('li');
+      li.dataset.id = sh.id;
+      const open = document.createElement('button');
+      open.className = 'open';
+      fillItem(open, sh);
+      open.addEventListener('click', () => { if (sh !== state) switchTo(sh); closeDrawer(); });
+      open.addEventListener('dblclick', () => startRename(sh, li));
+      open.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); startRename(sh, li); } });
+      li.appendChild(open);
+      const ren = document.createElement('button');
+      ren.className = 'tool ren';
+      ren.textContent = '✎';
+      ren.title = T('Promijeni ime sheeta {0}', sh.name);
+      ren.setAttribute('aria-label', ren.title);
+      ren.addEventListener('click', () => startRename(sh, li));
+      li.appendChild(ren);
+      if (sheets.length > 1) {
+        const del = document.createElement('button');
+        del.className = 'tool del';
+        del.textContent = '×';
+        del.title = T('Obriši sheet {0}', sh.name);
+        del.setAttribute('aria-label', del.title);
+        del.addEventListener('click', () => deleteSheet(sh));
+        li.appendChild(del);
+      }
+      return li;
+    }));
+    showNames();
+  }
+
+  // Prikazuje sheet; vrijednosti moraju već biti izračunate
+  function showSheet(sh) {
+    state = sh;
+    values = allValues.get(sh.id) || {};
+    titleEl.textContent = sh.title;
+    noteEl.value = sh.note;
+    growNote();
+    applyWidths();
+    render();
+    const p = positions.get(sh.id) || { c: 0, r: 0 };
+    select(p.c, p.r);
+    showNames();
+  }
+
+  function switchTo(sh) {
+    endEdit(true, false);
+    if (document.activeElement === fbar) fbar.blur();
+    sideMsg.textContent = '';
+    positions.set(state.id, { c: sel.c, r: sel.r });
+    showSheet(sh);
+    settingsDirty = true;
+    schedule();
+  }
+
+  function addSheet() {
+    // preskoči i imena na koja još pokazuju formule (npr. nakon brisanja)
+    const taken = new Set(sheets.map(sh => nameKey(sh.name)));
+    for (const sh of sheets) for (const raw of Object.values(sh.cells)) refNames(raw).forEach(n => taken.add(n));
+    let n = 1;
+    while (taken.has('sheet' + n)) n++;
+    const sh = makeSheet('Sheet' + n, Math.max(...sheets.map(x => x.order)) + 1);
+    sheets.push(sh);
+    dirty.add(sh.id);
+    renderSide();
+    recalc();
+    switchTo(sh);
+    closeDrawer();
+    listEl.lastElementChild.scrollIntoView({ block: 'nearest' });
+    wrap.focus({ preventScroll: true });
+  }
+  $('btnNew').addEventListener('click', addSheet);
+
+  async function deleteSheet(sh) {
+    const key = nameKey(sh.name);
+    const users = sheets.filter(o => o !== sh && Object.values(o.cells).some(raw => refNames(raw).has(key)));
+    const n = Object.keys(sh.cells).length;
+    const yes = await ask({
+      title: T('Obrisati sheet "{0}"?', sh.name),
+      text: (n ? T('Popunjenih ćelija: {0}.', n) : T('Sheet nema popunjenih ćelija.')) + ' ' + T(CAN_UNDO),
+      warn: users.length ? T('Koriste ga formule u: {0}. Pokazivat će #REF!.', users.map(o => o.name).join(', ')) : '',
+      yes: T('Obriši'),
+      danger: true,
+    });
+    if (!yes) return;
+    const i = sheets.indexOf(sh);
+    sheets.splice(i, 1);
+    dirty.delete(sh.id);
+    removed.add(sh.id);
+    positions.delete(sh.id);
+    sideMsg.textContent = '';
+    recalc();
+    renderSide();
+    if (sh === state) showSheet(sheets[Math.min(i, sheets.length - 1)]);
+    else render();
+    schedule();
+    wrap.focus({ preventScroll: true });
+  }
+
+  function nameError(name, self) {
+    if (!NAME_RE.test(name)) return T('Ime mora početi slovom i smije imati samo slova, brojke i _ (bez razmaka).');
+    if (sheets.some(o => o !== self && nameKey(o.name) === nameKey(name))) return T('Sheet "{0}" već postoji.', name);
+    return '';
+  }
+
+  function startRename(sh, li) {
+    const inp = document.createElement('input');
+    inp.value = sh.name;
+    inp.maxLength = 40;
+    inp.spellcheck = false;
+    inp.setAttribute('aria-label', T('Ime sheeta'));
+    let done = false;
+    const finish = commit => {
+      if (done) return;
+      const name = inp.value.trim().normalize('NFC');
+      if (commit && name !== sh.name) {
+        const err = nameError(name, sh);
+        if (err) { sideMsg.textContent = err; return; }
+        renameSheet(sh, name);
+      }
+      done = true;
+      sideMsg.textContent = '';
+      renderSide();
+    };
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); finish(true); if (done) wrap.focus({ preventScroll: true }); }
+      else if (e.key === 'Escape') { e.preventDefault(); finish(false); wrap.focus({ preventScroll: true }); }
+    });
+    // klik sa strane: spremi ako je ime ispravno, inače odustani
+    inp.addEventListener('blur', () => { finish(true); finish(false); });
+    li.replaceChildren(inp);
+    inp.focus();
+    inp.select();
+  }
+
+  function renameSheet(sh, name) {
+    const old = nameKey(sh.name);
+    sh.name = name;
+    dirty.add(sh.id);
+    for (const o of sheets) {
+      for (const [id, raw] of Object.entries(o.cells)) {
+        if (!refNames(raw).has(old)) continue;
+        o.cells[id] = raw.normalize('NFC').replace(SHEET_REF, (m, n) => n && nameKey(n) === old ? name + '!' : m);
+        dirty.add(o.id);
+      }
+    }
+    recalc();
+    render();
+    fbar.value = state.cells[cellId(sel.c, sel.r)] || '';
+    schedule();
+  }
+
+  // =====================================================================
+  //  IZVOZ / UVOZ / OČISTI
+  // =====================================================================
+  function download(text, type, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // cijela knjiga, s formulama
+  $('btnExport').addEventListener('click', () => {
+    const data = {
+      format: 'sheet-workbook',
+      version: 3,
+      exportedAt: new Date().toISOString(),
+      theme,
+      active: state.id,
+      sheets: sheets.map(({ id, name, title, note, cells, widths, fmt }) => ({ id, name, title, note, cells, widths, fmt })),
+    };
+    download(JSON.stringify(data, null, 2), 'application/json', BOOK + '.json');
+  });
+
+  // rezultati aktivnog sheeta, za hrvatski Excel (; i decimalni zarez)
+  $('btnCsv').addEventListener('click', () => {
+    let lc = -1, lr = -1;
+    for (const id of Object.keys(state.cells)) {
+      const p = parseRef(id);
+      if (inBounds(p.c, p.r)) { lc = Math.max(lc, p.c); lr = Math.max(lr, p.r); }
+    }
+    const field = v => {
+      if (v instanceof Err) return v.code;
+      const t = typeof v === 'number' ? toStr(v).replace('.', ',') : toStr(v);
+      return /[;"\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+    };
+    const lines = [];
+    for (let r = 0; r <= lr; r++) {
+      const row = [];
+      for (let c = 0; c <= lc; c++) row.push(field(values[cellId(c, r)]));
+      lines.push(row.join(';') + '\r\n');
+    }
+    download('\uFEFF' + lines.join(''), 'text/csv;charset=utf-8', BOOK + '_' + state.name + '.csv');
+  });
+
+  // --- ispis: naslov, napomena i korišteni dio aktivnog sheeta ---
+  function buildPrint() {
+    endEdit(true, false);
+    let c2 = -1, r2 = -1;
+    const use = (c, r) => { if (inBounds(c, r)) { c2 = Math.max(c2, c); r2 = Math.max(r2, r); } };
+    for (const id of Object.keys(state.cells)) { const q = parseRef(id); use(q.c, q.r); }
+    for (const [id, f] of Object.entries(state.fmt)) if (f.bt || f.bb || f.bl || f.br) { const q = parseRef(id); use(q.c, q.r); }
+    // tekst koji prelazi preko praznih ćelija treba i njihovu širinu
+    for (let r = 0; r <= r2; r++) for (let c = COLS - 2; c >= 0; c--) if (tds[r][c].classList.contains('cov')) { use(c + 1, r); break; }
+
+    const out = [];
+    const add = (tag, text) => { const el = document.createElement(tag); el.textContent = text; out.push(el); };
+    if (state.title) add('h1', state.title);
+    if (state.note) add('p', state.note);
+    let width = 0;
+    if (c2 >= 0) {
+      const table = document.createElement('table'), cg = document.createElement('colgroup'), body = document.createElement('tbody');
+      for (let c = 0; c <= c2; c++) {
+        cg.appendChild(document.createElement('col')).style.width = colW(c) + 'px';
+        width += colW(c);
+      }
+      for (let r = 0; r <= r2; r++) {
+        const tr = body.appendChild(document.createElement('tr'));
+        for (let c = 0; c <= c2; c++) {
+          const td = tr.appendChild(tds[r][c].cloneNode(true));
+          td.classList.remove('active', 'insel');
+          td.removeAttribute('title');
+        }
+      }
+      table.append(cg, body);
+      table.style.width = width + 'px';
+      out.push(table);
+    }
+    // A4 s rubom 12 mm: malo preširoka tablica se smanji, šira ide položeno (i smanji se ako treba)
+    const land = width > 820, fit = Math.min(1, (land ? 1028 : 700) / (width || 1));
+    if (fit < 1) out[out.length - 1].style.zoom = fit;
+    $('pageStyle').textContent = `@page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: 12mm; }`;
+    $('print').replaceChildren(...out);
+  }
+  window.addEventListener('beforeprint', buildPrint);
+  $('btnPrint').addEventListener('click', () => { buildPrint(); window.print(); });
+
+  // Provjerava datoteku prije nego što se išta dira. Prima i stari format s jednom tablicom.
+  function readBook(d) {
+    const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (!isObj(d)) throw new Error(T('Datoteka nije izvoz tablice.'));
+    let list;
+    if (Array.isArray(d.sheets)) list = d.sheets;
+    else if (isObj(d.cells)) list = [{ ...d, id: undefined, name: 'Sheet1' }];
+    else throw new Error(T('Datoteka nije izvoz tablice.'));
+    if (!list.length) throw new Error(T('Datoteka nema nijedan sheet.'));
+    const names = new Set(), ids = new Set();
+    const out = list.map((x, i) => {
+      if (!isObj(x) || !isObj(x.cells) || typeof x.name !== 'string' || !NAME_RE.test(x.name.normalize('NFC')))
+        throw new Error(T('Sheet br. {0} u datoteci nije ispravan.', i + 1));
+      const sh = makeSheet(x.name.normalize('NFC'), i);
+      if (names.has(nameKey(sh.name))) throw new Error(T('Ime "{0}" pojavljuje se dvaput.', sh.name));
+      names.add(nameKey(sh.name));
+      if (typeof x.id === 'string' && x.id && !ids.has(x.id)) sh.id = x.id;
+      ids.add(sh.id);
+      if (typeof x.title === 'string') sh.title = x.title;
+      if (typeof x.note === 'string') sh.note = x.note;
+      Object.assign(sh, cleanLook(x));
+      for (const [id, v] of Object.entries(x.cells)) {
+        if (/^[A-Z]+[1-9]\d*$/.test(id) && typeof v === 'string' && v !== '') sh.cells[id] = v;
+      }
+      return sh;
+    });
+    return { sheets: out, active: d.active, theme: d.theme };
+  }
+
+  const fileInput = $('fileInput');
+  $('btnImport').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const f = fileInput.files[0];
+    if (!f) return;
+    let book;
+    try {
+      book = readBook(JSON.parse(await f.text()));
+    } catch (e) {
+      ask({ title: T('Uvoz nije uspio'), text: e instanceof SyntaxError ? T('Datoteka nije ispravan JSON.') : e.message });
+      return;
+    } finally {
+      fileInput.value = '';
+    }
+    const yes = await ask({
+      title: T('Zamijeniti sve sheetove?'),
+      text: T('Datoteka "{0}" (sheetova: {1}) zamijenit će sve postojeće (sheetova: {2}).', f.name, book.sheets.length, sheets.length) + ' ' + T(CAN_UNDO),
+      yes: T('Zamijeni sve'),
+      danger: true,
+    });
+    if (!yes) return;
+    endEdit(false, false);
+    sheets = book.sheets;
+    positions.clear();
+    dirty.clear(); removed.clear();
+    wipe = true;
+    sheets.forEach(sh => dirty.add(sh.id));
+    if (book.theme === 'light' || book.theme === 'dark') { theme = book.theme; applyTheme(theme); }
+    state = sheets.find(sh => sh.id === book.active) || sheets[0];
+    recalc();
+    renderSide();
+    showSheet(state);
+    schedule();
+  });
+
+  $('btnClear').addEventListener('click', async () => {
+    if (!Object.keys(state.cells).length) return;
+    const yes = await ask({
+      title: T('Očistiti sheet "{0}"?', state.name),
+      text: T('Briše se sadržaj svih ćelija. Naslov, napomena i formatiranje ostaju.') + ' ' + T(CAN_UNDO),
+      yes: T('Očisti'),
+      danger: true,
+    });
+    if (!yes) return;
+    state.cells = {};
+    recalc(); render(); save();
+    fbar.value = '';
+    wrap.focus();
+  });
+
+  // =====================================================================
+  //  POKRETANJE
+  // =====================================================================
+  async function start() {
+    buildGrid();
+    const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+    applyLang('hr');
+    document.body.inert = true;   // bez unosa dok se podaci ne učitaju
+    let msg = '';
+    try {
+      db = await openDb();
+      const d = await loadAll();
+      if (d.theme) { theme = d.theme; applyTheme(theme); }
+      applyLang(d.lang === 'en' ? 'en' : 'hr');
+      document.body.classList.toggle('side-closed', !!d.sideClosed);
+      sideState();
+      if (d.sheets.length) {
+        sheets = d.sheets.sort((a, b) => a.order - b.order);
+        for (const sh of sheets) { sh.widths = sh.widths || {}; sh.fmt = sh.fmt || {}; }   // stariji zapisi
+        state = sheets.find(sh => sh.id === d.active) || sheets[0];
+        msg = T('Učitano iz baze');
+      } else {
+        dirty.add(state.id);
+        persist();
+      }
+      db.onversionchange = () => { db.close(); db = null; };
+    } catch (e) {
+      db = null;
+      msg = T('Baza nije dostupna, promjene se ne spremaju!');
+    }
+    document.body.inert = false;
+    resetHistory();
+    recalc();
+    renderSide();
+    showSheet(state);
+    wrap.focus({ preventScroll: true });
+    statusEl.textContent = msg;
+  }
+  start();
+})();
+</script>
+</body>
+</html>

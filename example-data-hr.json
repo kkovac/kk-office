@@ -1,0 +1,1839 @@
+{
+  "format": "sheet-workbook",
+  "version": 3,
+  "active": "demo-0",
+  "sheets": [
+    {
+      "id": "demo-0",
+      "name": "Pregled",
+      "title": "Obiteljski budžet 2027. – pregled",
+      "note": "Sve se na ovom sheetu računa iz ostalih. U cijelom primjeru: žuto upisujete, plavo dolazi iz drugog sheeta, zeleno je rezultat.",
+      "cells": {
+        "A5": "Mjesec",
+        "B5": "Prihodi (€)",
+        "C5": "Troškovi (€)",
+        "D5": "Ušteda (€)",
+        "E5": "Štednja (%)",
+        "F5": "Cilj štednje",
+        "A6": "Siječanj",
+        "B6": "=Siječanj!B5",
+        "C6": "=Siječanj!C15",
+        "D6": "=Siječanj!B17",
+        "E6": "=Siječanj!B18",
+        "F6": "=Siječanj!B19",
+        "A7": "Veljača",
+        "B7": "=Veljača!B5",
+        "C7": "=Veljača!C15",
+        "D7": "=Veljača!B17",
+        "E7": "=Veljača!B18",
+        "F7": "=Veljača!B19",
+        "A8": "Ožujak",
+        "B8": "=Ožujak!B5",
+        "C8": "=Ožujak!C15",
+        "D8": "=Ožujak!B17",
+        "E8": "=Ožujak!B18",
+        "F8": "=Ožujak!B19",
+        "A9": "Ukupno",
+        "B9": "=SUM(B6:B8)",
+        "C9": "=SUM(C6:C8)",
+        "D9": "=SUM(D6:D8)",
+        "E9": "=ROUND(D9/B9*100; 1)",
+        "A10": "Prosjek",
+        "B10": "=ROUND(AVERAGE(B6:B8); 2)",
+        "C10": "=ROUND(AVERAGE(C6:C8); 2)",
+        "D10": "=ROUND(AVERAGE(D6:D8); 2)",
+        "E10": "=ROUND(AVERAGE(E6:E8); 1)",
+        "A12": "Kategorija",
+        "B12": "Siječanj (€)",
+        "C12": "Veljača (€)",
+        "D12": "Ožujak (€)",
+        "E12": "Ukupno (€)",
+        "F12": "Udio (%)",
+        "A13": "Rata kredita",
+        "B13": "=Siječanj!C8",
+        "C13": "=Veljača!C8",
+        "D13": "=Ožujak!C8",
+        "E13": "=SUM(B13:D13)",
+        "F13": "=ROUND(E13/E20*100; 1)",
+        "A14": "Režije",
+        "B14": "=Siječanj!C9",
+        "C14": "=Veljača!C9",
+        "D14": "=Ožujak!C9",
+        "E14": "=SUM(B14:D14)",
+        "F14": "=ROUND(E14/E20*100; 1)",
+        "A15": "Hrana",
+        "B15": "=Siječanj!C10",
+        "C15": "=Veljača!C10",
+        "D15": "=Ožujak!C10",
+        "E15": "=SUM(B15:D15)",
+        "F15": "=ROUND(E15/E20*100; 1)",
+        "A16": "Prijevoz",
+        "B16": "=Siječanj!C11",
+        "C16": "=Veljača!C11",
+        "D16": "=Ožujak!C11",
+        "E16": "=SUM(B16:D16)",
+        "F16": "=ROUND(E16/E20*100; 1)",
+        "A17": "Djeca i škola",
+        "B17": "=Siječanj!C12",
+        "C17": "=Veljača!C12",
+        "D17": "=Ožujak!C12",
+        "E17": "=SUM(B17:D17)",
+        "F17": "=ROUND(E17/E20*100; 1)",
+        "A18": "Zdravlje",
+        "B18": "=Siječanj!C13",
+        "C18": "=Veljača!C13",
+        "D18": "=Ožujak!C13",
+        "E18": "=SUM(B18:D18)",
+        "F18": "=ROUND(E18/E20*100; 1)",
+        "A19": "Zabava i izlasci",
+        "B19": "=Siječanj!C14",
+        "C19": "=Veljača!C14",
+        "D19": "=Ožujak!C14",
+        "E19": "=SUM(B19:D19)",
+        "F19": "=ROUND(E19/E20*100; 1)",
+        "A20": "Ukupno",
+        "B20": "=SUM(B13:B19)",
+        "C20": "=SUM(C13:C19)",
+        "D20": "=SUM(D13:D19)",
+        "E20": "=SUM(E13:E19)",
+        "F20": "=SUM(F13:F19)",
+        "A22": "Zaključak",
+        "A23": "Najbolji mjesec",
+        "B23": "=IF(D6=MAX(D6:D8); A6; IF(D7=MAX(D6:D8); A7; A8))",
+        "A24": "Hrana ukupno (€)",
+        "B24": "=SUM(Siječanj!C10; Veljača!C10; Ožujak!C10)",
+        "A25": "Kontrola zbroja",
+        "B25": "=IF(ROUND(C9-E20; 2)=0; \"Ispravno\"; \"Provjeriti\")",
+        "A26": "Sažetak",
+        "B26": "=CONCAT(\"Ušteda \"; ROUND(D9; 0); \" €\")",
+        "A1": "Prihodi (€)",
+        "A2": "=ROUND(B9; 0)",
+        "B1": "Troškovi (€)",
+        "B2": "=ROUND(C9; 0)",
+        "C1": "Ušteda (€)",
+        "C2": "=ROUND(D9; 0)",
+        "D1": "Štednja (%)",
+        "D2": "=E9",
+        "E1": "Rata kredita (€)",
+        "E2": "=ROUND(Kredit!B8; 0)",
+        "A3": "Ukupno za prva tri mjeseca 2027."
+      },
+      "widths": {
+        "A": 160,
+        "F": 120
+      },
+      "fmt": {
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E5": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "F5": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A8": {
+          "bb": 1
+        },
+        "B8": {
+          "d": 1,
+          "bb": 1
+        },
+        "C8": {
+          "d": 1,
+          "bb": 1
+        },
+        "D8": {
+          "d": 1,
+          "bb": 1
+        },
+        "E8": {
+          "bb": 1
+        },
+        "F8": {
+          "al": "c",
+          "bb": 1
+        },
+        "A9": {
+          "b": 1,
+          "bg": 5
+        },
+        "B9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D9": {
+          "b": 1,
+          "d": 1,
+          "bg": 2
+        },
+        "E9": {
+          "b": 1,
+          "bg": 5
+        },
+        "F9": {
+          "b": 1,
+          "bg": 5
+        },
+        "A12": {
+          "b": 1,
+          "bg": 5
+        },
+        "B12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "F12": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A19": {
+          "bb": 1
+        },
+        "B19": {
+          "d": 1,
+          "bb": 1
+        },
+        "C19": {
+          "d": 1,
+          "bb": 1
+        },
+        "D19": {
+          "d": 1,
+          "bb": 1
+        },
+        "E19": {
+          "d": 1,
+          "bb": 1
+        },
+        "F19": {
+          "bb": 1
+        },
+        "A20": {
+          "b": 1,
+          "bg": 5
+        },
+        "B20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E20": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "F20": {
+          "b": 1,
+          "bg": 5
+        },
+        "B6": {
+          "d": 1
+        },
+        "B7": {
+          "d": 1
+        },
+        "B10": {
+          "d": 1
+        },
+        "C6": {
+          "d": 1
+        },
+        "C7": {
+          "d": 1
+        },
+        "C10": {
+          "d": 1
+        },
+        "D6": {
+          "d": 1
+        },
+        "D7": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "B13": {
+          "d": 1
+        },
+        "B14": {
+          "d": 1
+        },
+        "B15": {
+          "d": 1
+        },
+        "B16": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1
+        },
+        "B18": {
+          "d": 1
+        },
+        "C13": {
+          "d": 1
+        },
+        "C14": {
+          "d": 1
+        },
+        "C15": {
+          "d": 1
+        },
+        "C16": {
+          "d": 1
+        },
+        "C17": {
+          "d": 1
+        },
+        "C18": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "D14": {
+          "d": 1
+        },
+        "D15": {
+          "d": 1
+        },
+        "D16": {
+          "d": 1
+        },
+        "D17": {
+          "d": 1
+        },
+        "D18": {
+          "d": 1
+        },
+        "E13": {
+          "d": 1
+        },
+        "E14": {
+          "d": 1
+        },
+        "E15": {
+          "d": 1
+        },
+        "E16": {
+          "d": 1
+        },
+        "E17": {
+          "d": 1
+        },
+        "E18": {
+          "d": 1
+        },
+        "B24": {
+          "d": 1
+        },
+        "A22": {
+          "b": 1,
+          "fs": 18
+        },
+        "B23": {
+          "al": "r"
+        },
+        "B25": {
+          "al": "r"
+        },
+        "B26": {
+          "al": "r"
+        },
+        "A1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 5
+        },
+        "A2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 5
+        },
+        "B1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 4
+        },
+        "B2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 4
+        },
+        "C1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 2
+        },
+        "C2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 2
+        },
+        "D1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 2
+        },
+        "D2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 2
+        },
+        "E1": {
+          "fs": 11,
+          "al": "c",
+          "bg": 3
+        },
+        "E2": {
+          "fs": 24,
+          "b": 1,
+          "al": "c",
+          "bg": 3
+        },
+        "A3": {
+          "fs": 11
+        },
+        "F6": {
+          "al": "c"
+        },
+        "F7": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-1",
+      "name": "Siječanj",
+      "title": "Budžet za siječanj 2027.",
+      "note": "Žuto upisujete, plavo dolazi iz sheetova Postavke i Kredit, zeleno je rezultat.",
+      "cells": {
+        "A1": "Prihodi",
+        "B1": "Iznos (€)",
+        "A2": "Plaća 1",
+        "B2": "1650",
+        "A3": "Plaća 2",
+        "B3": "1480",
+        "A4": "Ostali prihodi",
+        "B4": "0",
+        "A5": "Ukupno prihodi",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Troškovi",
+        "B7": "Plan (€)",
+        "C7": "Stvarno (€)",
+        "D7": "Razlika (€)",
+        "E7": "Status",
+        "A8": "Rata kredita",
+        "B8": "=Postavke!B2",
+        "C8": "=Kredit!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"U planu\"; IF(C8<=B8*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A9": "Režije",
+        "B9": "=Postavke!B3",
+        "C9": "268,40",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"U planu\"; IF(C9<=B9*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A10": "Hrana",
+        "B10": "=Postavke!B4",
+        "C10": "612,75",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"U planu\"; IF(C10<=B10*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A11": "Prijevoz",
+        "B11": "=Postavke!B5",
+        "C11": "171,20",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"U planu\"; IF(C11<=B11*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A12": "Djeca i škola",
+        "B12": "=Postavke!B6",
+        "C12": "205",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"U planu\"; IF(C12<=B12*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A13": "Zdravlje",
+        "B13": "=Postavke!B7",
+        "C13": "45,60",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"U planu\"; IF(C13<=B13*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A14": "Zabava i izlasci",
+        "B14": "=Postavke!B8",
+        "C14": "138,50",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"U planu\"; IF(C14<=B14*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A15": "Ukupno troškovi",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Ušteda (€)",
+        "B17": "=B5-C15",
+        "A18": "Stopa štednje (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Cilj štednje",
+        "B19": "=IF(B17>=Postavke!B11; \"Ostvaren\"; \"Nije ostvaren\")",
+        "A20": "Najveći trošak (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-2",
+      "name": "Veljača",
+      "title": "Budžet za veljaču 2027.",
+      "note": "Žuto upisujete, plavo dolazi iz sheetova Postavke i Kredit, zeleno je rezultat.",
+      "cells": {
+        "A1": "Prihodi",
+        "B1": "Iznos (€)",
+        "A2": "Plaća 1",
+        "B2": "1650",
+        "A3": "Plaća 2",
+        "B3": "1480",
+        "A4": "Ostali prihodi",
+        "B4": "150",
+        "A5": "Ukupno prihodi",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Troškovi",
+        "B7": "Plan (€)",
+        "C7": "Stvarno (€)",
+        "D7": "Razlika (€)",
+        "E7": "Status",
+        "A8": "Rata kredita",
+        "B8": "=Postavke!B2",
+        "C8": "=Kredit!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"U planu\"; IF(C8<=B8*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A9": "Režije",
+        "B9": "=Postavke!B3",
+        "C9": "251,90",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"U planu\"; IF(C9<=B9*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A10": "Hrana",
+        "B10": "=Postavke!B4",
+        "C10": "668,30",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"U planu\"; IF(C10<=B10*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A11": "Prijevoz",
+        "B11": "=Postavke!B5",
+        "C11": "182,50",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"U planu\"; IF(C11<=B11*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A12": "Djeca i škola",
+        "B12": "=Postavke!B6",
+        "C12": "220",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"U planu\"; IF(C12<=B12*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A13": "Zdravlje",
+        "B13": "=Postavke!B7",
+        "C13": "112,80",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"U planu\"; IF(C13<=B13*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A14": "Zabava i izlasci",
+        "B14": "=Postavke!B8",
+        "C14": "96",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"U planu\"; IF(C14<=B14*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A15": "Ukupno troškovi",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Ušteda (€)",
+        "B17": "=B5-C15",
+        "A18": "Stopa štednje (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Cilj štednje",
+        "B19": "=IF(B17>=Postavke!B11; \"Ostvaren\"; \"Nije ostvaren\")",
+        "A20": "Najveći trošak (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-3",
+      "name": "Ožujak",
+      "title": "Budžet za ožujak 2027.",
+      "note": "Žuto upisujete, plavo dolazi iz sheetova Postavke i Kredit, zeleno je rezultat.",
+      "cells": {
+        "A1": "Prihodi",
+        "B1": "Iznos (€)",
+        "A2": "Plaća 1",
+        "B2": "1720",
+        "A3": "Plaća 2",
+        "B3": "1480",
+        "A4": "Ostali prihodi",
+        "B4": "0",
+        "A5": "Ukupno prihodi",
+        "B5": "=SUM(B2:B4)",
+        "A7": "Troškovi",
+        "B7": "Plan (€)",
+        "C7": "Stvarno (€)",
+        "D7": "Razlika (€)",
+        "E7": "Status",
+        "A8": "Rata kredita",
+        "B8": "=Postavke!B2",
+        "C8": "=Kredit!B8",
+        "D8": "=B8-C8",
+        "E8": "=IF(C8<=B8; \"U planu\"; IF(C8<=B8*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A9": "Režije",
+        "B9": "=Postavke!B3",
+        "C9": "214,15",
+        "D9": "=B9-C9",
+        "E9": "=IF(C9<=B9; \"U planu\"; IF(C9<=B9*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A10": "Hrana",
+        "B10": "=Postavke!B4",
+        "C10": "701,45",
+        "D10": "=B10-C10",
+        "E10": "=IF(C10<=B10; \"U planu\"; IF(C10<=B10*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A11": "Prijevoz",
+        "B11": "=Postavke!B5",
+        "C11": "176,90",
+        "D11": "=B11-C11",
+        "E11": "=IF(C11<=B11; \"U planu\"; IF(C11<=B11*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A12": "Djeca i škola",
+        "B12": "=Postavke!B6",
+        "C12": "348,60",
+        "D12": "=B12-C12",
+        "E12": "=IF(C12<=B12; \"U planu\"; IF(C12<=B12*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A13": "Zdravlje",
+        "B13": "=Postavke!B7",
+        "C13": "38",
+        "D13": "=B13-C13",
+        "E13": "=IF(C13<=B13; \"U planu\"; IF(C13<=B13*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A14": "Zabava i izlasci",
+        "B14": "=Postavke!B8",
+        "C14": "187,25",
+        "D14": "=B14-C14",
+        "E14": "=IF(C14<=B14; \"U planu\"; IF(C14<=B14*(1+Postavke!B12/100); \"Malo iznad\"; \"Prekoračeno\"))",
+        "A15": "Ukupno troškovi",
+        "B15": "=SUM(B8:B14)",
+        "C15": "=SUM(C8:C14)",
+        "D15": "=B15-C15",
+        "A17": "Ušteda (€)",
+        "B17": "=B5-C15",
+        "A18": "Stopa štednje (%)",
+        "B18": "=IF(B5=0; 0; ROUND(B17/B5*100; 1))",
+        "A19": "Cilj štednje",
+        "B19": "=IF(B17>=Postavke!B11; \"Ostvaren\"; \"Nije ostvaren\")",
+        "A20": "Najveći trošak (€)",
+        "B20": "=MAX(C8:C14)"
+      },
+      "widths": {
+        "A": 170,
+        "E": 120
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "A4": {
+          "bb": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A5": {
+          "b": 1,
+          "bg": 5
+        },
+        "B5": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "A7": {
+          "b": 1,
+          "bg": 5
+        },
+        "B7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D7": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "E7": {
+          "b": 1,
+          "bg": 5,
+          "al": "c"
+        },
+        "A14": {
+          "bb": 1
+        },
+        "B14": {
+          "d": 1,
+          "bg": 3,
+          "bb": 1
+        },
+        "C14": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "D14": {
+          "d": 1,
+          "bb": 1
+        },
+        "E14": {
+          "al": "c",
+          "bb": 1
+        },
+        "A15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "C15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "D15": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "E15": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 1
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 3
+        },
+        "B9": {
+          "d": 1,
+          "bg": 3
+        },
+        "B10": {
+          "d": 1,
+          "bg": 3
+        },
+        "B11": {
+          "d": 1,
+          "bg": 3
+        },
+        "B12": {
+          "d": 1,
+          "bg": 3
+        },
+        "B13": {
+          "d": 1,
+          "bg": 3
+        },
+        "C8": {
+          "d": 1,
+          "bg": 3
+        },
+        "C9": {
+          "d": 1,
+          "bg": 1
+        },
+        "C10": {
+          "d": 1,
+          "bg": 1
+        },
+        "C11": {
+          "d": 1,
+          "bg": 1
+        },
+        "C12": {
+          "d": 1,
+          "bg": 1
+        },
+        "C13": {
+          "d": 1,
+          "bg": 1
+        },
+        "D8": {
+          "d": 1
+        },
+        "D9": {
+          "d": 1
+        },
+        "D10": {
+          "d": 1
+        },
+        "D11": {
+          "d": 1
+        },
+        "D12": {
+          "d": 1
+        },
+        "D13": {
+          "d": 1
+        },
+        "B17": {
+          "d": 1,
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "B20": {
+          "d": 1
+        },
+        "B19": {
+          "al": "r"
+        },
+        "A17": {
+          "b": 1,
+          "bg": 2,
+          "fs": 18
+        },
+        "E8": {
+          "al": "c"
+        },
+        "E9": {
+          "al": "c"
+        },
+        "E10": {
+          "al": "c"
+        },
+        "E11": {
+          "al": "c"
+        },
+        "E12": {
+          "al": "c"
+        },
+        "E13": {
+          "al": "c"
+        }
+      }
+    },
+    {
+      "id": "demo-4",
+      "name": "Postavke",
+      "title": "Mjesečni plan i ciljevi",
+      "note": "Mjesečni plan upisuje se jednom, a koriste ga svi mjeseci. Žute ćelije mijenjate, plava dolazi iz sheeta Kredit.",
+      "cells": {
+        "A1": "Kategorija",
+        "B1": "Mjesečni plan (€)",
+        "A2": "Rata kredita",
+        "B2": "=Kredit!B8",
+        "A3": "Režije",
+        "B3": "240",
+        "A4": "Hrana",
+        "B4": "650",
+        "A5": "Prijevoz",
+        "B5": "180",
+        "A6": "Djeca i škola",
+        "B6": "220",
+        "A7": "Zdravlje",
+        "B7": "60",
+        "A8": "Zabava i izlasci",
+        "B8": "150",
+        "A9": "Ukupno plan",
+        "B9": "=SUM(B2:B8)",
+        "A11": "Cilj štednje (€ mjesečno)",
+        "B11": "1200",
+        "A12": "Dopušteno odstupanje (%)",
+        "B12": "5",
+        "C1": "Napomena",
+        "C2": "Računa se u sheetu Kredit",
+        "C3": "Struja, voda, plin i internet",
+        "C5": "Gorivo i javni prijevoz",
+        "C11": "Najmanja mjesečna ušteda",
+        "C12": "Koliko trošak smije prijeći plan prije oznake \"Prekoračeno\""
+      },
+      "widths": {
+        "A": 200,
+        "B": 140
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "A8": {
+          "bb": 1
+        },
+        "B8": {
+          "d": 1,
+          "bg": 1,
+          "bb": 1
+        },
+        "A9": {
+          "b": 1,
+          "bg": 5
+        },
+        "B9": {
+          "b": 1,
+          "d": 1,
+          "bg": 5
+        },
+        "B2": {
+          "d": 1,
+          "bg": 3
+        },
+        "B3": {
+          "d": 1,
+          "bg": 1
+        },
+        "B4": {
+          "d": 1,
+          "bg": 1
+        },
+        "B5": {
+          "d": 1,
+          "bg": 1
+        },
+        "B6": {
+          "d": 1,
+          "bg": 1
+        },
+        "B7": {
+          "d": 1,
+          "bg": 1
+        },
+        "B11": {
+          "d": 1,
+          "bg": 1
+        },
+        "B12": {
+          "bg": 1
+        },
+        "C2": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "C5": {
+          "fs": 11
+        },
+        "C6": {
+          "fs": 11
+        },
+        "C7": {
+          "fs": 11
+        },
+        "C8": {
+          "fs": 11
+        },
+        "C9": {
+          "fs": 11
+        },
+        "C10": {
+          "fs": 11
+        },
+        "C11": {
+          "fs": 11
+        },
+        "C12": {
+          "fs": 11
+        }
+      }
+    },
+    {
+      "id": "demo-5",
+      "name": "Kredit",
+      "title": "Izračun stambenog kredita",
+      "note": "Izmišljen primjer s jednakim mjesečnim ratama.",
+      "cells": {
+        "A1": "Podatak",
+        "B1": "Vrijednost",
+        "A2": "Iznos kredita (€)",
+        "B2": "60000",
+        "A3": "Godišnja kamata (%)",
+        "B3": "3,4",
+        "A4": "Trajanje (godina)",
+        "B4": "15",
+        "A6": "Broj rata",
+        "B6": "=B4*12",
+        "A7": "Mjesečna kamata",
+        "B7": "=B3/100/12",
+        "A8": "Mjesečna rata (€)",
+        "B8": "=ROUND(B2*B7/(1-POWER(1+B7; -B6)); 2)",
+        "A9": "Ukupno za vratiti (€)",
+        "B9": "=ROUND(B8*B6; 2)",
+        "A10": "Od toga kamate (€)",
+        "B10": "=ROUND(B9-B2; 2)",
+        "C1": "Objašnjenje",
+        "C2": "Promijenite žute ćelije i pogledajte Pregled",
+        "C8": "Ide u Postavke, a odande u sve mjesece"
+      },
+      "widths": {
+        "A": 200,
+        "B": 130
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "bg": 1,
+          "d": 1
+        },
+        "B3": {
+          "bg": 1
+        },
+        "B4": {
+          "bg": 1
+        },
+        "B8": {
+          "d": 1,
+          "b": 1,
+          "fs": 18,
+          "bg": 2
+        },
+        "B9": {
+          "d": 1
+        },
+        "B10": {
+          "d": 1
+        },
+        "A8": {
+          "b": 1,
+          "fs": 18,
+          "bg": 2
+        },
+        "C2": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "C5": {
+          "fs": 11
+        },
+        "C6": {
+          "fs": 11
+        },
+        "C7": {
+          "fs": 11
+        },
+        "C8": {
+          "fs": 11
+        }
+      }
+    },
+    {
+      "id": "demo-6",
+      "name": "Mogućnosti",
+      "title": "Mogućnosti formatiranja",
+      "note": "Kliknite na ćeliju u stupcu B i na traci ćete vidjeti koji su gumbi uključeni.",
+      "cells": {
+        "A1": "Mogućnost",
+        "B1": "Primjer",
+        "C1": "Kako",
+        "A2": "Podebljano",
+        "B2": "Važno",
+        "C2": "Gumb B ili Ctrl+B",
+        "A3": "Veličina 11",
+        "B3": "Sitna napomena",
+        "C3": "Popis veličina na traci",
+        "A4": "Veličina 14",
+        "B4": "Obična",
+        "A5": "Veličina 18",
+        "B5": "Podnaslov",
+        "A6": "Veličina 24",
+        "B6": "Naslov",
+        "A7": "Poravnanje lijevo",
+        "B7": "Lijevo",
+        "C7": "Tri gumba s crtama",
+        "A8": "Poravnanje u sredinu",
+        "B8": "Sredina",
+        "A9": "Poravnanje desno",
+        "B9": "Desno",
+        "A10": "Žuta pozadina",
+        "B10": "Upisuje se",
+        "C10": "Obojani gumbi, a ∅ uklanja boju",
+        "A11": "Zelena pozadina",
+        "B11": "Rezultat",
+        "A12": "Plava pozadina",
+        "B12": "Iz drugog sheeta",
+        "A13": "Crvena pozadina",
+        "B13": "Trošak",
+        "A14": "Siva pozadina",
+        "B14": "Zaglavlje",
+        "A15": "Broj bez formata",
+        "B15": "1234,5",
+        "C15": "Prikazuje se onoliko decimala koliko ih ima",
+        "A16": "Dvije decimale",
+        "B16": "1234,5",
+        "C16": "Gumb ,00 mijenja samo prikaz",
+        "A17": "Sve zajedno",
+        "B17": "=Pregled!D9",
+        "C17": "Formula iz drugog sheeta s pet formata",
+        "A19": "Crte",
+        "A20": "Crta dolje",
+        "B20": "Primjer",
+        "A22": "Crta lijevo",
+        "B22": "Primjer",
+        "A24": "Vanjski okvir",
+        "B24": "Primjer",
+        "A27": "Mala tablica s računom",
+        "A28": "Artikl",
+        "B28": "Količina",
+        "C28": "Cijena (€)",
+        "D28": "Iznos (€)",
+        "A29": "Bilježnica",
+        "B29": "5",
+        "C29": "1,90",
+        "D29": "=B29*C29",
+        "A30": "Olovka",
+        "B30": "12",
+        "C30": "0,75",
+        "D30": "=B30*C30",
+        "A31": "Ruksak",
+        "B31": "1",
+        "C31": "39,90",
+        "D31": "=B31*C31",
+        "A32": "Ukupno",
+        "B32": "=SUM(B29:B31)",
+        "D32": "=SUM(D29:D31)",
+        "A34": "Ovaj dugi tekst stoji samo u ćeliji A, ali se vidi cijeli jer su ćelije desno od njega prazne."
+      },
+      "widths": {
+        "A": 190,
+        "B": 170,
+        "C": 110,
+        "D": 110
+      },
+      "fmt": {
+        "A1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B1": {
+          "b": 1,
+          "bg": 5
+        },
+        "C1": {
+          "b": 1,
+          "bg": 5
+        },
+        "D1": {
+          "b": 1,
+          "bg": 5
+        },
+        "E1": {
+          "b": 1,
+          "bg": 5
+        },
+        "F1": {
+          "b": 1,
+          "bg": 5
+        },
+        "B2": {
+          "b": 1
+        },
+        "C2": {
+          "fs": 11
+        },
+        "B3": {
+          "fs": 11
+        },
+        "C3": {
+          "fs": 11
+        },
+        "C4": {
+          "fs": 11
+        },
+        "B5": {
+          "fs": 18
+        },
+        "C5": {
+          "fs": 11
+        },
+        "B6": {
+          "fs": 24
+        },
+        "C6": {
+          "fs": 11
+        },
+        "B7": {
+          "al": "l"
+        },
+        "C7": {
+          "fs": 11
+        },
+        "B8": {
+          "al": "c"
+        },
+        "C8": {
+          "fs": 11
+        },
+        "B9": {
+          "al": "r"
+        },
+        "C9": {
+          "fs": 11
+        },
+        "B10": {
+          "bg": 1
+        },
+        "C10": {
+          "fs": 11
+        },
+        "B11": {
+          "bg": 2
+        },
+        "C11": {
+          "fs": 11
+        },
+        "B12": {
+          "bg": 3
+        },
+        "C12": {
+          "fs": 11
+        },
+        "B13": {
+          "bg": 4
+        },
+        "C13": {
+          "fs": 11
+        },
+        "B14": {
+          "bg": 5
+        },
+        "C14": {
+          "fs": 11
+        },
+        "C15": {
+          "fs": 11
+        },
+        "B16": {
+          "d": 1
+        },
+        "C16": {
+          "fs": 11
+        },
+        "B17": {
+          "b": 1,
+          "fs": 18,
+          "al": "c",
+          "bg": 2,
+          "d": 1
+        },
+        "C17": {
+          "fs": 11
+        },
+        "A19": {
+          "b": 1,
+          "fs": 18
+        },
+        "B20": {
+          "al": "c",
+          "bb": 1
+        },
+        "B22": {
+          "al": "c"
+        },
+        "A22": {
+          "br": 1
+        },
+        "B24": {
+          "al": "c",
+          "bb": 1,
+          "br": 1
+        },
+        "B23": {
+          "bb": 1
+        },
+        "A24": {
+          "br": 1
+        },
+        "A27": {
+          "b": 1,
+          "fs": 18
+        },
+        "A28": {
+          "b": 1,
+          "bg": 5
+        },
+        "B28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "C28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "D28": {
+          "b": 1,
+          "bg": 5,
+          "al": "r"
+        },
+        "B29": {
+          "bg": 1
+        },
+        "C29": {
+          "bg": 1,
+          "d": 1
+        },
+        "D29": {
+          "d": 1
+        },
+        "B30": {
+          "bg": 1
+        },
+        "C30": {
+          "bg": 1,
+          "d": 1
+        },
+        "D30": {
+          "d": 1
+        },
+        "B31": {
+          "bg": 1,
+          "bb": 1
+        },
+        "C31": {
+          "bg": 1,
+          "d": 1,
+          "bb": 1
+        },
+        "D31": {
+          "d": 1,
+          "bb": 1
+        },
+        "A32": {
+          "b": 1,
+          "bg": 5
+        },
+        "B32": {
+          "b": 1,
+          "bg": 5
+        },
+        "C32": {
+          "b": 1,
+          "bg": 5
+        },
+        "D32": {
+          "b": 1,
+          "bg": 5,
+          "d": 1
+        },
+        "A31": {
+          "bb": 1
+        }
+      }
+    }
+  ]
+}
