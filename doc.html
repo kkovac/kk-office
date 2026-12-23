@@ -5,6 +5,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dokumenti</title>
+<script>
+  // Prije prvog iscrtavanja: tema iz localStoragea, jer IndexedDB odgovara prekasno pa bi stranica bljesnula
+  (() => {
+    const root = document.documentElement;
+    let t = null;
+    try { t = localStorage.getItem('theme:' + location.pathname); } catch (e) { /* nedostupno */ }
+    if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.dataset.theme = t;
+    root.classList.add('loading');   // sučelje se pokazuje tek s podacima, vidi reveal()
+  })();
+</script>
 <style>
   :root {
     --bg: #F0EEE6;
@@ -44,6 +55,8 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  .loading body { visibility: hidden; }
+  .loading, .loading * { transition: none !important; }
   html, body { height: 100%; }
   body {
     background: var(--bg);
@@ -608,7 +621,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.1';
+  const VERSION = '2026-12-23.2';
 
   // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
   const BOOK = (() => {
@@ -1495,6 +1508,8 @@
   const btnTheme = $('btnTheme');
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
+    // kopija za skriptu u zaglavlju; bez izbora korisnika vrijedi tema sustava
+    if (theme) try { localStorage.setItem('theme:' + location.pathname, theme); } catch (e) { /* nedostupno */ }
     btnTheme.title = t === 'dark' ? T('Prebaci na svijetlu temu') : T('Prebaci na tamnu temu');
     btnTheme.setAttribute('aria-label', btnTheme.title);
   }
@@ -2887,10 +2902,14 @@
   // =====================================================================
   //  POKRETANJE
   // =====================================================================
+  function reveal() {
+    void document.body.offsetWidth;   // primijeni stilove dok su prijelazi još isključeni
+    document.documentElement.classList.remove('loading');
+  }
+
   async function start() {
+    setTimeout(reveal, 1500);   // ako preglednik zapne s podacima, stranica ne smije ostati prazna
     try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* stariji preglednici */ }
-    const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
     applyLang('hr');
     document.body.inert = true;   // bez unosa dok se podaci ne učitaju
     let msg = '';
@@ -2920,6 +2939,7 @@
     resetHistory();
     renderSide();
     showDoc(state);
+    reveal();
     ed.focus({ preventScroll: true });
     caretStart(ed.firstElementChild);
     statusEl.textContent = msg;

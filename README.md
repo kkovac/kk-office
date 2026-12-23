@@ -54,6 +54,8 @@ The **Help** button in the app has short instructions.
 
 Both apps save everything automatically in **IndexedDB**, a database built into your browser. Nothing is sent to a server. Clearing the browser's data can delete it, so make an **Export** from time to time. Both apps remind you when changes have not been exported for two weeks.
 
+The chosen theme is also kept in localStorage, so the page opens in the right colours. There are no cookies, analytics or tracking. The online version is hosted on GitHub Pages, and GitHub logs visitors' IP addresses.
+
 Each HTML file has its own database, named after the app and the file:
 
 | File | Database |

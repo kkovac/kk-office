@@ -5,7 +5,8 @@ const playwright = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const BROWSERS = process.env.BROWSER ? [process.env.BROWSER] : ['chromium', 'firefox'];
-const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
+// Git on Windows checks files out with CRLF; the tests compare with LF
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8').replace(/\r\n/g, '\n');
 const fileUrl = f => pathToFileURL(path.join(ROOT, f)).href;
 
 // Each group gets its own browser: parallel windows of one browser compete for the keyboard

@@ -29,6 +29,42 @@ for (const name of BROWSERS) for (const app of ['sheet', 'doc']) {
     assert.equal(await page.textContent('#helpTitle'), 'Quick guide');
   });
 
+  test(`${app}.html in ${name}: no flash while loading`, async t => {
+    const browser = await launch(name, t), context = await browser.newContext({ colorScheme: 'light' });
+    // notes what is on screen in every frame, from the first one until loading is done
+    await context.addInitScript(() => {
+      window.frames_ = [];
+      const look = () => {
+        if (document.body) frames_.push({ bg: getComputedStyle(document.body).backgroundColor, empty: !document.querySelector('nav li') && getComputedStyle(document.body).visibility === 'visible' });
+        requestAnimationFrame(look);
+      };
+      look();
+      // a slow computer: the database answers late
+      const open = indexedDB.open.bind(indexedDB);
+      IDBFactory.prototype.open = function (...args) {
+        const rq = open(...args);
+        let fn;
+        Object.defineProperty(rq, 'onsuccess', { set(f) { fn = f; } });
+        rq.addEventListener('success', () => setTimeout(() => fn && fn(), 300));
+        return rq;
+      };
+    });
+    const page = await open(context, fileUrl(app + '.html'));
+    const check = async bg => {
+      await page.waitForTimeout(300);
+      const seen = await page.evaluate(() => frames_);
+      assert.ok(seen.length > 5);
+      assert.deepEqual([...new Set(seen.map(x => x.bg))], [bg]);
+      assert.ok(!seen.some(x => x.empty), 'the empty interface is never shown');
+      assert.equal(await page.evaluate(() => getComputedStyle(document.body).visibility), 'visible');
+    };
+    await check('rgb(240, 238, 230)');
+    await page.click('#btnTheme'); await page.waitForTimeout(400);
+    await page.reload(); await ready(page);
+    await check('rgb(31, 30, 29)');
+    assert.deepEqual(page.errors, []);
+  });
+
   test(`${app}.html in ${name}: export reminder`, async t => {
     const browser = await launch(name, t), context = await browser.newContext({ acceptDownloads: true });
     const page = await open(context, fileUrl(app + '.html'));
