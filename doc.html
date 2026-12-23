@@ -128,7 +128,10 @@
     padding: 6px 7px;
     outline: none;
   }
-  #btnDemo { flex-shrink: 0; border-style: dashed; background: transparent; }
+  #btnDemo { flex-shrink: 0; font-weight: 600; background: #B4552A; border-color: #B4552A; color: #fff; }
+  #btnDemo:hover { background: #9C4822; }
+  [data-theme="dark"] #btnDemo { background: var(--accent); border-color: var(--accent); color: #1F1E1D; }
+  [data-theme="dark"] #btnDemo:hover { background: #E58B6D; }
   #about { margin-top: auto; flex-shrink: 0; padding: 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
   #about a { color: inherit; }
   #about a:hover { color: var(--accent); }
@@ -625,7 +628,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.3';
+  const VERSION = '2026-12-23.4';
 
   // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
   const BOOK = (() => {

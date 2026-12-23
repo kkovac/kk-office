@@ -143,7 +143,10 @@
   #sideMsg { color: var(--accent); font-size: 12px; line-height: 1.4; padding: 0 8px; }
   #sideMsg:empty { display: none; }
   #sheetName { color: var(--accent); font-size: 13px; font-weight: 600; flex-shrink: 0; max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  #btnDemo { flex-shrink: 0; border-style: dashed; background: transparent; }
+  #btnDemo { flex-shrink: 0; font-weight: 600; background: #B4552A; border-color: #B4552A; color: #fff; }
+  #btnDemo:hover { background: #9C4822; }
+  [data-theme="dark"] #btnDemo { background: var(--accent); border-color: var(--accent); color: #1F1E1D; }
+  [data-theme="dark"] #btnDemo:hover { background: #E58B6D; }
   #about { margin-top: auto; flex-shrink: 0; padding: 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
   #about a { color: inherit; }
   #about a:hover { color: var(--accent); }
@@ -305,7 +308,6 @@
     box-shadow: var(--shadow);
     outline: none;
   }
-  #wrap:focus-visible { border-color: var(--accent); }
   table {
     border-collapse: separate;
     border-spacing: 0;
@@ -768,7 +770,7 @@
   'use strict';
 
   // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.4';
+  const VERSION = '2026-12-23.5';
 
   const COLS = 26, ROWS = 100;
 
