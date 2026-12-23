@@ -65,6 +65,19 @@ Each HTML file has its own database, named after the app and the file:
 - **Before renaming a file, make an Export**, then import it afterwards. Under the new name the app opens a new, empty database.
 - **Give copies different names, even in different folders.** Depending on the browser, files with the same name may share a database.
 
+### Using it on another computer
+
+Save your exports to a folder that a sync program such as Dropbox, OneDrive, Google Drive or Syncthing keeps up to date:
+
+1. When you finish work, choose **Export** and save the JSON file to the synced folder.
+2. On the other computer, wait for the file to sync, then open it with **Import**.
+
+Only the exported file is synced. The database stays in each browser, so putting the HTML file in the synced folder is not enough.
+
+- **Work on one computer at a time.** Import replaces the whole database of the open file and does not merge changes.
+- **Check that you import the newest file.** If your browser saves straight to Downloads, turn on the setting that asks where to save each file. Otherwise you may end up with copies such as `doc (1).json`.
+- The JSON file is not encrypted, so anyone with access to the folder can read it.
+
 ## Disclaimer
 
 This software is provided "as is", without warranty of any kind. You use it at your own risk, and the author is not liable for any damage or loss of data resulting from its use.
