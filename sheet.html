@@ -409,10 +409,10 @@
   }
   #cellInfo { font-family: var(--mono); }
 
-  /* ---------- Podsjetnik na izvoz ---------- */
-  #remind { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
-  #remind[hidden] { display: none; }
-  #remind span { flex: 1; min-width: 220px; line-height: 1.4; }
+  /* ---------- Podsjetnik na izvoz, upozorenje na drugu karticu ---------- */
+  #remind, #twice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
+  #remind[hidden], #twice[hidden] { display: none; }
+  #remind span, #twice span { flex: 1; min-width: 220px; line-height: 1.4; }
 
   /* ---------- Popup ---------- */
   dialog {
@@ -565,6 +565,11 @@
   </div>
 </header>
 
+<div id="twice" role="status" hidden>
+  <span>Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.</span>
+  <button id="twiceLoad" title="Prikaži zadnje spremljeno stanje, i ono iz druge kartice">Učitaj ponovno</button>
+</div>
+
 <div id="remind" role="status" hidden>
   <span></span>
   <button class="primary" id="remindYes">Napravi izvoz</button>
@@ -671,6 +676,7 @@
     <h3>Spremanje i kopije</h3>
     <ul>
       <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
+      <li>Istu datoteku držite otvorenu samo u jednoj kartici, jer bi se promjene mogle međusobno prepisati.</li>
       <li><b>Izvoz</b> sprema sve sheetove s formulama. <b>Uvoz</b> ih vraća i zamjenjuje sve postojeće.</li>
       <li><b>CSV</b> sprema rezultate aktivnog sheeta za Excel.</li>
       <li><b>Ispis</b> (<kbd>Ctrl+P</kbd>) otvara pregled aktivnog sheeta, a iz njega možete spremiti i PDF.</li>
@@ -713,6 +719,7 @@
     <h3>Saving and backups</h3>
     <ul>
       <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time. A reminder appears if changes have not been exported for two weeks.</li>
+      <li>Keep the same file open in only one tab, because changes could overwrite each other.</li>
       <li><b>Export</b> saves all sheets with formulas and formatting. <b>Import</b> restores them and replaces everything you have.</li>
       <li><b>CSV</b> saves the results of the active sheet for Excel.</li>
       <li><b>Print</b> (<kbd>Ctrl+P</kbd>) opens a preview of the active sheet, where you can also save a PDF.</li>
@@ -812,6 +819,9 @@
     'Prebaci na tamnu temu': 'Switch to dark theme',
     'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
     'Spremanje…': 'Saving…',
+    'Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.': 'This file is also open in another tab. Changes could overwrite each other, so write in only one of them.',
+    'Učitaj ponovno': 'Reload',
+    'Prikaži zadnje spremljeno stanje, i ono iz druge kartice': 'Show the last saved state, including changes from the other tab',
     'Napravi izvoz': 'Export now',
     'Podsjeti me za tjedan dana': 'Remind me in a week',
     'Još niste napravili izvoz. Podaci su samo u ovom pregledniku.': 'You have not made an export yet. Your data is only in this browser.',
@@ -1982,6 +1992,24 @@
   $('remindYes').addEventListener('click', () => $('btnExport').click());
   $('remindNo').addEventListener('click', () => setBackup({ snooze: Date.now() + 7 * DAY }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) remind(); });
+
+  // --- ista baza otvorena u još kojoj kartici ovog preglednika ---
+  if (window.BroadcastChannel) {
+    const tabs = new BroadcastChannel(DB_NAME), me = newId(), others = new Set();
+    const show = () => { $('twice').hidden = !others.size; };
+    const hello = () => { others.clear(); tabs.postMessage({ type: 'hello', from: me }); setTimeout(show, 300); };
+    tabs.onmessage = ({ data }) => {
+      if (data.type === 'bye') others.delete(data.from);
+      else others.add(data.from);
+      if (data.type === 'hello') tabs.postMessage({ type: 'here', from: me });
+      show();
+    };
+    window.addEventListener('pagehide', () => tabs.postMessage({ type: 'bye', from: me }));
+    window.addEventListener('pageshow', hello);
+    // ako se druga kartica srušila, nije se odjavila
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) hello(); });
+  }
+  $('twiceLoad').addEventListener('click', () => location.reload());
 
   // ne čekaj odgodu ako se stranica zatvara
   window.addEventListener('pagehide', persist);
