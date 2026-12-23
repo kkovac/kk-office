@@ -1,10 +1,15 @@
 # kk-office
 
-A small spreadsheet that lives in a single HTML file. Nothing to install and no account: open it in a browser and start typing. The interface is in Croatian and English.
+A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. The interface is in Croatian and English.
+
+- [sheet.html](sheet.html): spreadsheet
+- [doc.html](doc.html): document editor
 
 ![Family budget example in kk-office, dark theme](docs/screenshot.png)
 
-## Getting started
+## Spreadsheet
+
+### Getting started
 
 1. Download [sheet.html](sheet.html) and open it in your browser.
 2. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
@@ -12,7 +17,7 @@ A small spreadsheet that lives in a single HTML file. Nothing to install and no 
 
 **Import replaces all the sheets you have**, so make an **Export** first if you want to keep them.
 
-## Features
+### Features
 
 - Several sheets, with formulas that can refer to other sheets: `=SUM(January!B2:B5)`
 - 20 functions, including `SUM`, `AVERAGE`, `IF`, `ROUND` and `CONCAT`
@@ -22,13 +27,37 @@ A small spreadsheet that lives in a single HTML file. Nothing to install and no 
 
 The **Help** button in the app has short instructions.
 
+## Document editor
+
+### Getting started
+
+1. Download [doc.html](doc.html) and open it in your browser.
+2. To try the example, download [example-doc-en.md](example-doc-en.md) and open it with **Import**. It is added as a new document.
+
+### Features
+
+- Several documents, listed on the left
+- Headings, bold, italic, strikethrough, links, quotes and code
+- Bulleted, numbered and task lists, and simple tables
+- Pasting from Word and the web, without colours, fonts and images
+- Undo and redo, light and dark theme, word count, printing and PDF
+- Opens and saves Markdown (`.md`)
+
+**Export** saves all documents to one JSON file, and importing that file **replaces all the documents you have**. **MD** saves only the open document, as Markdown. Images are not supported: when you import Markdown with images, they stay as plain text.
+
 ## Where your data is kept
 
-Everything is saved automatically, but only in the browser you are using. Clearing the browser's data can delete it, so make an **Export** from time to time. The data is also tied to the name of the HTML file: export before renaming it, then import afterwards.
+In both apps everything is saved automatically, but only in the browser you are using. Clearing the browser's data can delete it, so make an **Export** from time to time. The data is also tied to the name of the HTML file: export before renaming it, then import afterwards.
 
 ## Hrvatski
 
-Mala tablica u jednoj HTML datoteci, bez instalacije i računa. Preuzmite [sheet.html](sheet.html) i otvorite je u pregledniku. Za primjer preuzmite [example-data-hr.json](example-data-hr.json) i učitajte ga naredbom **Uvoz**, koja zamjenjuje sve postojeće sheetove. Podaci se spremaju samo u vašem pregledniku, zato povremeno napravite **Izvoz**.
+Mala tablica i mali uređivač dokumenata, svaki u jednoj HTML datoteci, bez instalacije i računa.
+
+**Tablica:** preuzmite [sheet.html](sheet.html) i otvorite je u pregledniku. Za primjer preuzmite [example-data-hr.json](example-data-hr.json) i učitajte ga naredbom **Uvoz**, koja zamjenjuje sve postojeće sheetove.
+
+**Dokumenti:** preuzmite [doc.html](doc.html) i otvorite ga u pregledniku. Za primjer preuzmite [example-doc-hr.md](example-doc-hr.md) i otvorite ga naredbom **Uvoz**, koja ga dodaje kao novi dokument. **Izvoz** sprema sve dokumente u jednu JSON datoteku, a njezin uvoz zamjenjuje sve postojeće. **MD** sprema samo otvoreni dokument, kao Markdown. Slike nisu podržane.
+
+Podaci se spremaju samo u vašem pregledniku, zato povremeno napravite **Izvoz**.
 
 ## Disclaimer / Odricanje od odgovornosti
 

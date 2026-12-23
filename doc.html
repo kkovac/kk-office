@@ -1,0 +1,2657 @@
+<!DOCTYPE html>
+<!-- kk-office | Copyright (c) 2026 Krešimir Kovač | MIT License: https://github.com/kkovac/kk-office/blob/main/LICENSE -->
+<html lang="hr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dokumenti</title>
+<style>
+  :root {
+    --bg: #F0EEE6;
+    --surface: #FAF9F5;
+    --side: var(--bg);
+    --side-on: #FAF9F5;
+    --side-line: #DAD5C6;
+    --text: #191919;
+    --muted: #5E5D59;
+    --line: #E1DED3;
+    --head: #E8E6DC;
+    --head-active: #DCD8C9;
+    --accent: #C4612F;
+    --accent-soft: rgba(196, 97, 47, .10);
+    --shadow: 0 1px 2px rgba(25, 25, 25, .06), 0 4px 16px rgba(25, 25, 25, .05);
+    --serif: 'Copernicus', 'Tiempos Headline', Georgia, 'Times New Roman', serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    --bg4: #F7D8CD;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1F1E1D;
+    --surface: #262624;
+    --side: var(--bg);
+    --bg4: #583328;
+    --side-on: #3B3A37;
+    --side-line: #363532;
+    --text: #ECEAE3;
+    --muted: #A3A199;
+    --line: #363532;
+    --head: #2D2C2A;
+    --head-active: #3B3A37;
+    --accent: #D97757;
+    --accent-soft: rgba(217, 119, 87, .14);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 4px 16px rgba(0, 0, 0, .25);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 14px;
+    display: flex;
+    transition: background .2s, color .2s;
+  }
+  main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 10px 16px 6px;
+    gap: 6px;
+  }
+
+  main > :not(#wrap) { flex-shrink: 0; }   /* na niskom ekranu smanjuje se samo stranica */
+
+  /* ---------- Popis dokumenata ---------- */
+  #side {
+    width: 230px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 12px 16px;
+    border-right: 1px solid var(--side-line);
+    background: var(--side);
+  }
+  .book { display: flex; align-items: center; gap: 10px; padding: 0 8px; }
+  #logo { flex-shrink: 0; }
+  #bookName {
+    min-width: 0;
+    font-family: var(--serif);
+    font-size: 18px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #docList { list-style: none; overflow-y: auto; min-height: 0; }
+  #docList li { display: flex; align-items: center; border-radius: 8px; margin-bottom: 2px; }
+  #docList li:hover { background: var(--accent-soft); }
+  #docList li.on { background: var(--side-on); }
+  #docList button { border-color: transparent; background: transparent; }
+  #docList .open {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    padding: 6px 8px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #docList li.on .open { color: var(--accent); font-weight: 600; }
+  #docList .tool { padding: 2px 6px; color: var(--muted); opacity: 0; }
+  #docList li:hover .tool, #docList li.on .tool, #docList .tool:focus-visible { opacity: 1; }
+  #docList .tool:hover { color: var(--accent); }
+  #docList input {
+    flex: 1;
+    min-width: 0;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 6px 7px;
+    outline: none;
+  }
+  #btnSide { padding: 6px 11px; flex-shrink: 0; }
+  #shade { display: none; }
+  body.side-closed #side { display: none; }
+
+  /* ---------- Zaglavlje ---------- */
+  .bar { display: flex; align-items: center; gap: 10px; }
+  .heading { position: relative; flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 10px; }
+  #title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 20px;
+    line-height: 26px;
+    outline: none;
+    border-radius: 6px;
+    padding: 3px 6px;
+    min-width: 60px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  #title:hover { background: var(--accent-soft); }
+  /* pri uređivanju lebdi iznad stranice, da se dokument ne pomiče */
+  #title:focus {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    z-index: 10;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--accent), var(--shadow);
+  }
+  #title:empty::before { content: attr(data-ph); color: var(--muted); }
+
+  .actions { position: relative; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .actions > button { height: 32px; min-width: 32px; padding: 0 8px; font-size: 15px; }
+  #btnFmt { display: none; }
+  /* svi gumbi vidljivi; na užem ekranu ih ⋮ otvara kao red ispod naslova */
+  #btnMenu { display: none; }
+  #menu { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  #menu i { width: 1px; height: 20px; background: var(--line); }
+  #menu button { display: flex; align-items: center; justify-content: center; height: 32px; min-width: 32px; padding: 0 7px; }
+  #menu svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  #menu b { font-size: 12px; font-weight: 600; line-height: 16px; }
+  #menu span, #menu .grid { display: none; }
+  [data-theme="dark"] #btnTheme .moon, html:not([data-theme="dark"]) #btnTheme .sun { display: none; }
+  .status { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  button {
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 12px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: .35; cursor: default; border-color: var(--line); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+
+  /* ---------- Traka za oblikovanje ---------- */
+  #fmtbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  #tblbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  #tblbar[hidden] { display: none; }
+  #fmtbar i { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
+  #fmtbar button { height: 30px; min-width: 32px; padding: 0 8px; white-space: nowrap; }
+  #fmtbar button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  #fmtbar em { font-family: var(--serif); font-size: 15px; }
+  #fmtbar svg { display: block; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  #fmtbar .dim { opacity: .35; }
+  #fmtbar .thin { stroke-width: 1.1; }
+  #fmtbar select { height: 30px; font: inherit; font-size: 13px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 0 6px; cursor: pointer; }
+  #fmtbar select:hover { border-color: var(--accent); }
+  #fmtbar select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- Stranica ---------- */
+  #wrap { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 24px; }
+  #editor {
+    max-width: 820px;
+    min-height: 100%;
+    margin: 0 auto;
+    padding: 48px 64px 72px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    outline: none;
+  }
+  #editor.empty { position: relative; }
+  #editor.empty::before { content: attr(data-ph); position: absolute; color: var(--muted); opacity: .7; pointer-events: none; }
+
+  .doc { font-size: 16px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .doc > :first-child { margin-top: 0; }
+  .doc p, .doc ul, .doc ol, .doc pre, .doc blockquote, .doc table { margin: 0 0 12px; }
+  .doc h1, .doc h2, .doc h3, .doc h4, .doc h5, .doc h6 { font-family: var(--serif); font-weight: 400; line-height: 1.3; margin: 24px 0 10px; }
+  .doc h1 { font-size: 30px; }
+  .doc h2 { font-size: 24px; }
+  .doc h3 { font-size: 19px; }
+  .doc h4, .doc h5, .doc h6 { font-size: 17px; color: var(--muted); }
+  .doc ul, .doc ol { padding-left: 28px; }
+  .doc li { margin-bottom: 3px; }
+  .doc li > ul, .doc li > ol { margin: 3px 0 0; }
+  .doc li > p { margin: 8px 0; }
+  .doc blockquote { border-left: 3px solid var(--accent); padding: 2px 0 2px 16px; color: var(--muted); }
+  .doc blockquote > :last-child { margin-bottom: 0; }
+  .doc a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  .doc code, .doc pre { font-family: var(--mono); font-size: .875em; background: var(--head); border-radius: 5px; }
+  .doc code { padding: 1px 5px; }
+  .doc pre { padding: 12px 14px; line-height: 1.5; border-radius: 8px; }
+  .doc hr { border: 0; border-top: 1px solid var(--muted); opacity: .5; margin: 24px 0; }
+  .doc table { border-collapse: collapse; width: 100%; }
+  .doc th, .doc td { border: 1px solid var(--side-line); padding: 6px 10px; text-align: left; vertical-align: top; min-width: 40px; overflow-wrap: break-word; }
+  /* 500, da preglednik zaglavlje ne smatra već podebljanim */
+  .doc th { background: var(--head); font-weight: 500; }
+  .doc li[data-done] { list-style: none; position: relative; color: var(--text); }
+  .doc li[data-done]::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: calc(.8em - 7px);
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--muted);
+    border-radius: 4px;
+    font: 700 12px/13px var(--sans);
+    text-align: center;
+    cursor: pointer;
+  }
+  .doc li[data-done="1"] { color: var(--muted); }
+  .doc li[data-done="1"]::before { content: '✓'; background: var(--accent); border-color: var(--accent); color: #fff; }
+  .doc li:not([data-done]) { color: var(--text); }
+  .doc blockquote li { color: inherit; }
+
+  footer {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  kbd {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    padding: 0 4px;
+  }
+
+
+  /* ---------- Popup ---------- */
+  dialog {
+    margin: auto;
+    width: min(440px, calc(100vw - 32px));
+    max-height: calc(100vh - 48px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 12px 48px rgba(0, 0, 0, .3);
+  }
+  dialog::backdrop { background: rgba(25, 25, 25, .45); }
+  dialog form { padding: 22px 24px 18px; }
+  dialog h2 { font-family: var(--serif); font-weight: 400; font-size: 22px; margin-bottom: 10px; overflow-wrap: anywhere; }
+  dialog p { line-height: 1.5; overflow-wrap: anywhere; }
+  .dlg-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .dlg-actions button { padding: 8px 16px; }
+  button.danger { background: #B3361E; border-color: #B3361E; color: #fff; }
+  button.danger:hover { background: #97290F; }
+  #help { width: min(620px, calc(100vw - 32px)); }
+  html[lang="hr"] .en, html[lang="en"] .hr { display: none; }
+  #help h3 { font-size: 13px; color: var(--accent); margin: 16px 0 4px; }
+  #help ul { padding-left: 18px; line-height: 1.6; }
+  #help code { font-family: var(--mono); font-size: 12.5px; background: var(--head); border-radius: 4px; padding: 1px 5px; }
+  #linkDlg label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  #linkUrl { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; outline: none; }
+  #linkUrl:focus { border-color: var(--accent); }
+  #linkErr { color: var(--accent); font-size: 12px; margin-top: 6px; }
+  #linkErr:empty { display: none; }
+  #linkDel { margin-right: auto; }
+
+  @media (hover: none) {
+    #fmtbar button, #fmtbar select { height: 36px; min-width: 36px; }
+    #fmtbar { padding-bottom: 8px; }
+    #docList .tool { opacity: 1; padding: 8px 10px; }
+  }
+  @media (max-width: 1100px) {
+    .bar { flex-wrap: wrap; }
+    #btnMenu { display: block; }
+    #menu { flex: 0 0 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+    #menu:not(.open), #menu i { display: none; }
+    #menu button { flex-direction: column; gap: 3px; height: 48px; min-width: 0; padding: 0; border-color: transparent; background: transparent; }
+    #menu button:hover, #menu button:focus-visible { background: var(--accent-soft); }
+    #menu span { display: block; font-size: 10.5px; line-height: 13px; white-space: nowrap; }
+    #menu .grid { display: block; }
+    #menu #btnMd b { font-size: 10.5px; font-weight: 400; line-height: 13px; }
+    #btnMenu[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+  }
+  @media (max-width: 800px) {
+    body { height: 100dvh; }
+    main { padding: 8px; overflow-y: auto; }
+    .bar { gap: 6px; }
+    .heading { gap: 6px; }
+    #title { font-size: 18px; }
+    #btnSide { height: 36px; }
+    .actions > button { height: 36px; min-width: 36px; }
+    #btnFmt { display: block; }
+    body:not(.fmt-open) #fmtbar { display: none; }
+    /* ispod 16px iPhone sam zumira stranicu pri unosu */
+    #linkUrl, #docList input { font-size: 16px; }
+    #side {
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+      width: min(300px, 84vw);
+      box-shadow: 0 0 40px rgba(0, 0, 0, .3);
+      transform: translateX(-110%);
+      visibility: hidden;
+      transition: transform .2s, visibility .2s;
+    }
+    body.side-closed #side { display: flex; }
+    body.side-open #side { transform: none; visibility: visible; }
+    body.side-open #shade { display: block; position: fixed; inset: 0; z-index: 19; background: rgba(25, 25, 25, .45); }
+    #docList .open { padding: 10px 8px; }
+    #editor { padding: 20px 18px 48px; }
+    .doc th, .doc td { padding: 5px 7px; font-size: 15px; }
+    #wrap { min-height: 200px; padding: 2px 2px 8px; }
+  }
+
+  /* ---------- Ispis ---------- */
+  #print { display: none; }
+  @page { size: A4; margin: 20mm; }
+  @media print {
+    html, html[data-theme] {
+      height: auto; color-scheme: light; background: #fff;
+      /* uvijek svijetle boje, i kad je tema tamna */
+      --text: #191919; --muted: #5E5D59; --accent: #C4612F; --head: #F0EEE6; --side-line: #CFCABB;
+    }
+    body { display: block; height: auto; background: #fff; }
+    body > :not(#print) { display: none !important; }
+    #print { display: block; font-size: 11pt; color: var(--text); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    #print h1, #print h2, #print h3, #print h4, #print h5, #print h6 { break-after: avoid; }
+    #print tr, #print li { break-inside: avoid; }
+    #print table { width: calc(100% - 1px); }
+    #print p { orphans: 3; widows: 3; }
+  }
+</style>
+</head>
+<body>
+
+<nav id="side" aria-label="Dokumenti">
+  <div class="book">
+    <!-- Logo; ista slika je i ikona stranice (postavlja je skripta) -->
+    <svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
+      <rect width="32" height="32" rx="7" fill="#C4612F"/>
+      <rect x="7.5" y="5.5" width="17" height="21" rx="2.5" fill="#FAF9F5"/>
+      <path d="M11 11h7" stroke="#E8935F" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M11 15.5h10M11 19h10M11 22.5h6" stroke="#C4612F" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <div id="bookName"></div>
+  </div>
+  <ul id="docList"></ul>
+  <button id="btnNew" title="Dodaj novi dokument">+ Novi</button>
+</nav>
+<div id="shade"></div>
+
+<main>
+<header class="bar">
+  <button id="btnSide" aria-controls="side" aria-label="Popis dokumenata" title="Sakrij ili prikaži popis dokumenata">☰</button>
+  <div class="heading">
+    <h1 id="title" data-ph="Bez naslova" title="Ime dokumenta" contenteditable="true" spellcheck="false"></h1>
+  </div>
+  <span class="status" id="status" role="status"></span>
+  <div class="actions">
+    <button id="btnUndo" title="Poništi (Ctrl+Z)" aria-label="Poništi" disabled>↶</button>
+    <button id="btnRedo" title="Vrati (Ctrl+Y)" aria-label="Vrati" disabled>↷</button>
+    <button id="btnFmt" title="Oblikovanje" aria-label="Oblikovanje" aria-expanded="false">Aa</button>
+    <button id="btnMenu" title="Izvoz, uvoz, ispis i ostalo" aria-label="Izvoz, uvoz, ispis i ostalo" aria-controls="menu" aria-expanded="false">⋮</button>
+    <input type="file" id="fileInput" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" multiple hidden>
+  </div>
+  <div id="menu" role="toolbar" aria-label="Naredbe">
+    <i></i>
+    <button id="btnExport" title="Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)" aria-label="Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11zM5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5"/></svg><span>Izvoz</span></button>
+    <button id="btnImport" title="Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)" aria-label="Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h4l1.5 2H12v2.5M2 13l2.5-5.5h10L12 13z"/></svg><span>Uvoz</span></button>
+    <i></i>
+    <button id="btnPrint" title="Ispis ili PDF: otvoreni dokument (Ctrl+P)" aria-label="Ispis ili PDF: otvoreni dokument (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Ispis</span></button>
+    <button id="btnMd" title="Spremi otvoreni dokument u datoteku na svoj disk (Markdown)" aria-label="Spremi otvoreni dokument u datoteku na svoj disk (Markdown)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M6 8h4M6 11h4"/></svg><b>MD</b></button>
+    <i></i>
+    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Tema</span></button>
+    <button id="btnLang"><b></b><span>Jezik</span></button>
+    <i></i>
+    <button id="btnHelp" title="Pomoć: kratke upute" aria-label="Pomoć: kratke upute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Pomoć</span></button>
+  </div>
+</header>
+
+<div id="fmtbar" role="toolbar" aria-label="Oblikovanje">
+  <select id="fBlock" title="Vrsta odlomka" aria-label="Vrsta odlomka"><option value="p">Tekst</option><option value="h1">Naslov 1</option><option value="h2">Naslov 2</option><option value="h3">Naslov 3</option><option value="quote">Citat</option><option value="pre">Blok koda</option></select>
+  <i></i>
+  <button data-c="bold" title="Podebljano (Ctrl+B)" aria-label="Podebljano (Ctrl+B)"><b>B</b></button>
+  <button data-c="italic" title="Koso (Ctrl+I)" aria-label="Koso (Ctrl+I)"><em>I</em></button>
+  <button data-c="strike" title="Precrtano" aria-label="Precrtano"><s>S</s></button>
+  <button data-c="code" title="Kod u tekstu" aria-label="Kod u tekstu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4"/></svg></button>
+  <button data-c="link" title="Poveznica (Ctrl+K)" aria-label="Poveznica (Ctrl+K)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2L8 3.8M9.5 6.5a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg></button>
+  <i></i>
+  <button data-c="ul" title="Popis s točkama" aria-label="Popis s točkama"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h8M6 8h8M6 12.5h8M2.5 3.5h.1M2.5 8h.1M2.5 12.5h.1"/></svg></button>
+  <button data-c="ol" title="Popis s brojevima" aria-label="Popis s brojevima"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5h7M7 8h7M7 12.5h7"/><path class="thin" d="M2 2.5l1.2-.8v4M1.8 9.6c.3-1.3 2.4-1 2 .3L1.8 12.8h2.4"/></svg></button>
+  <button data-c="task" title="Popis zadataka" aria-label="Popis zadataka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM5 8l2.2 2.2L11 6"/></svg></button>
+  <i></i>
+  <button data-c="table" title="Umetni tablicu" aria-label="Umetni tablicu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.75h12M8 2.5v11"/></svg></button>
+  <button data-c="hr" title="Vodoravna crta" aria-label="Vodoravna crta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path class="dim" d="M4 3.5h8M4 12.5h8"/></svg></button>
+  <button data-c="clear" title="Očisti oblikovanje odabranog teksta" aria-label="Očisti oblikovanje odabranog teksta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
+  <span id="tblbar" hidden>
+    <i></i>
+    <button data-c="row+" title="Dodaj redak ispod">+ redak</button>
+    <button data-c="row-" title="Obriši redak s kursorom">− redak</button>
+    <button data-c="col+" title="Dodaj stupac desno">+ stupac</button>
+    <button data-c="col-" title="Obriši stupac s kursorom">− stupac</button>
+    <button data-c="table-" title="Obriši cijelu tablicu">× tablica</button>
+  </span>
+</div>
+
+<div id="wrap">
+  <div id="editor" class="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Sadržaj dokumenta" data-ph="Počnite pisati…"></div>
+</div>
+
+<footer>
+  <span id="info"></span>
+</footer>
+</main>
+
+<div id="print" class="doc"></div>
+
+<dialog id="ask" aria-labelledby="askTitle" aria-describedby="askText">
+  <form method="dialog">
+    <h2 id="askTitle"></h2>
+    <p id="askText"></p>
+    <div class="dlg-actions">
+      <button id="askNo" value="">Odustani</button>
+      <button id="askYes" value="yes"></button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="linkDlg" aria-labelledby="linkTitle">
+  <form method="dialog">
+    <h2 id="linkTitle">Poveznica</h2>
+    <label for="linkUrl">Adresa</label>
+    <input id="linkUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://">
+    <p id="linkErr" role="alert"></p>
+    <div class="dlg-actions">
+      <button type="button" id="linkDel">Ukloni poveznicu</button>
+      <button type="button" id="linkNo">Odustani</button>
+      <button type="submit" class="primary" id="linkOk">Spremi</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="help" aria-labelledby="helpTitle">
+  <form method="dialog">
+    <h2 id="helpTitle">Kratke upute</h2>
+    <div class="hr">
+    <h3>Dokumenti</h3>
+    <ul>
+      <li><b>☰</b> skriva i prikazuje popis dokumenata. Naredbe su ikone gore desno: zadržite miš na ikoni i piše što radi. Na mobitelu i u užem prozoru otvara ih <b>⋮</b>.</li>
+      <li>Klik otvara dokument, <b>+ Novi</b> dodaje, <b>✎</b> (ili dvoklik) mijenja ime, <b>×</b> briše. Ime možete promijeniti i klikom na naslov na vrhu.</li>
+    </ul>
+    <h3>Pisanje</h3>
+    <ul>
+      <li>Oblikujte gumbima iznad teksta. Na mobitelu ih otvara <b>Aa</b>.</li>
+      <li><kbd>Ctrl+B</kbd> podebljano, <kbd>Ctrl+I</kbd> koso, <kbd>Ctrl+K</kbd> poveznica. <kbd>Ctrl</kbd> + klik otvara poveznicu.</li>
+      <li><kbd>Ctrl+Z</kbd> poništava, <kbd>Ctrl+Y</kbd> vraća (ili <b>↶ ↷</b>). Vrijedi i za brisanje dokumenta i uvoz, do zatvaranja stranice.</li>
+      <li><kbd>Shift+Enter</kbd> prelazi u novi red unutar istog odlomka.</li>
+      <li>Lijepljenje iz Worda ili s weba zadržava naslove, popise i tablice, a boje, fontove i slike izostavlja.</li>
+    </ul>
+    <h3>Brže pisanje</h3>
+    <ul>
+      <li>Na početku retka upišite oznaku i razmak: <code>#</code> naslov (<code>##</code> i <code>###</code> manji), <code>-</code> popis, <code>1.</code> popis s brojevima, <code>[]</code> zadatak, <code>&gt;</code> citat.</li>
+      <li><code>---</code> i <kbd>Enter</kbd> crta, <code>```</code> i <kbd>Enter</kbd> blok koda, <code>`tekst`</code> kod u tekstu. Iz bloka koda izlazite s tri puta <kbd>Enter</kbd>.</li>
+    </ul>
+    <h3>Popisi i tablice</h3>
+    <ul>
+      <li>U popisu <kbd>Tab</kbd> uvlači stavku, <kbd>Shift+Tab</kbd> vraća. <kbd>Enter</kbd> na praznoj stavci završava popis.</li>
+      <li>Zadatak označite klikom na kvadratić ili s <kbd>Ctrl+Enter</kbd>.</li>
+      <li>U tablici <kbd>Tab</kbd> ide u sljedeću ćeliju, a na zadnjoj dodaje redak. Dok je kursor u tablici, gumbi za retke i stupce su iznad teksta. Prvi redak je zaglavlje.</li>
+    </ul>
+    <h3>Spremanje</h3>
+    <ul>
+      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>.</li>
+      <li><b>Izvoz</b> sprema sve dokumente u jednu datoteku na vaš disk (JSON). <b>Uvoz</b> te datoteke zamjenjuje sve postojeće.</li>
+      <li><b>MD</b> sprema otvoreni dokument kao Markdown, za druge programe. <b>Uvoz</b> Markdowna dodaje novi dokument. Prazni odlomci se u Markdownu ne čuvaju.</li>
+      <li>Za PDF odaberite <b>Ispis</b>, a zatim spremanje u PDF.</li>
+      <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
+    </ul>
+    </div>
+    <div class="en">
+    <h3>Documents</h3>
+    <ul>
+      <li><b>☰</b> hides and shows the document list. Commands are the icons at the top right: hover over one to see what it does. On a phone or in a narrow window, <b>⋮</b> opens them.</li>
+      <li>Click to open a document, <b>+ New</b> adds one, <b>✎</b> (or double-click) renames, <b>×</b> deletes. You can also click the title at the top to change the name.</li>
+    </ul>
+    <h3>Writing</h3>
+    <ul>
+      <li>Format with the buttons above the text. On a phone, <b>Aa</b> opens them.</li>
+      <li><kbd>Ctrl+B</kbd> bold, <kbd>Ctrl+I</kbd> italic, <kbd>Ctrl+K</kbd> link. <kbd>Ctrl</kbd> + click opens a link.</li>
+      <li><kbd>Ctrl+Z</kbd> undoes, <kbd>Ctrl+Y</kbd> redoes (or <b>↶ ↷</b>). This also covers deleting a document and importing, until you close the page.</li>
+      <li><kbd>Shift+Enter</kbd> starts a new line within the same paragraph.</li>
+      <li>Pasting from Word or the web keeps headings, lists and tables, and leaves out colours, fonts and images.</li>
+    </ul>
+    <h3>Faster typing</h3>
+    <ul>
+      <li>At the start of a line, type a mark and a space: <code>#</code> heading (<code>##</code> and <code>###</code> smaller), <code>-</code> list, <code>1.</code> numbered list, <code>[]</code> task, <code>&gt;</code> quote.</li>
+      <li><code>---</code> and <kbd>Enter</kbd> for a line, <code>```</code> and <kbd>Enter</kbd> for a code block, <code>`text`</code> for inline code. Press <kbd>Enter</kbd> three times to leave a code block.</li>
+    </ul>
+    <h3>Lists and tables</h3>
+    <ul>
+      <li>In a list, <kbd>Tab</kbd> indents an item and <kbd>Shift+Tab</kbd> moves it back. <kbd>Enter</kbd> on an empty item ends the list.</li>
+      <li>Tick a task by clicking its box or with <kbd>Ctrl+Enter</kbd>.</li>
+      <li>In a table, <kbd>Tab</kbd> goes to the next cell and adds a row after the last one. While the cursor is in a table, the row and column buttons are above the text. The first row is the header.</li>
+    </ul>
+    <h3>Saving</h3>
+    <ul>
+      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time.</li>
+      <li><b>Export</b> saves all documents to one file on your disk (JSON). <b>Importing</b> that file replaces everything you have.</li>
+      <li><b>MD</b> saves the open document as Markdown, for other programs. <b>Importing</b> Markdown adds a new document. Empty paragraphs are not kept in Markdown.</li>
+      <li>For a PDF, choose <b>Print</b> and then save as PDF.</li>
+      <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
+    </ul>
+    </div>
+    <div class="dlg-actions"><button class="primary">U redu</button></div>
+  </form>
+</dialog>
+
+<script>
+(() => {
+  'use strict';
+
+  // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
+  const BOOK = (() => {
+    let f = location.pathname.split('/').pop();
+    try { f = decodeURIComponent(f); } catch (e) { /* ostavi kako jest */ }
+    return f.replace(/\.html?$/i, '').normalize('NFC') || 'index';
+  })();
+  const DB_NAME = 'doc:' + BOOK.toLowerCase();
+
+  const $ = id => document.getElementById(id);
+  const titleEl = $('title'), ed = $('editor'), statusEl = $('status');
+
+  // =====================================================================
+  //  JEZIK: hrvatski tekst je ujedno i ključ prijevoda. Pomoć je u HTML-u na oba jezika.
+  // =====================================================================
+  const EN = {
+    'Dokumenti': 'Documents',
+    'Dodaj novi dokument': 'Add a new document',
+    '+ Novi': '+ New',
+    'Popis dokumenata': 'Document list',
+    'Sakrij ili prikaži popis dokumenata': 'Hide or show the document list',
+    'Bez naslova': 'Untitled',
+    'Ime dokumenta': 'Document name',
+    'Poništi (Ctrl+Z)': 'Undo (Ctrl+Z)',
+    'Poništi': 'Undo',
+    'Vrati (Ctrl+Y)': 'Redo (Ctrl+Y)',
+    'Vrati': 'Redo',
+    'Oblikovanje': 'Formatting',
+    'Izvoz, uvoz, ispis i ostalo': 'Export, import, print and more',
+    'Naredbe': 'Commands',
+    'Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)': 'Export: save all documents to a file on your disk (JSON)',
+    'Izvoz': 'Export',
+    'Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)': 'Import: open a file from your disk (Markdown adds a document, JSON replaces everything)',
+    'Uvoz': 'Import',
+    'Ispis ili PDF: otvoreni dokument (Ctrl+P)': 'Print or PDF: the open document (Ctrl+P)',
+    'Ispis': 'Print',
+    'Spremi otvoreni dokument u datoteku na svoj disk (Markdown)': 'Save the open document to a file on your disk (Markdown)',
+    'Tema': 'Theme',
+    'Jezik': 'Lang',
+    'Pomoć: kratke upute': 'Help: quick guide',
+    'Pomoć': 'Help',
+    'Kratke upute': 'Quick guide',
+    'Vrsta odlomka': 'Paragraph type',
+    'Tekst': 'Text',
+    'Naslov 1': 'Heading 1',
+    'Naslov 2': 'Heading 2',
+    'Naslov 3': 'Heading 3',
+    'Citat': 'Quote',
+    'Blok koda': 'Code block',
+    'Podebljano (Ctrl+B)': 'Bold (Ctrl+B)',
+    'Koso (Ctrl+I)': 'Italic (Ctrl+I)',
+    'Precrtano': 'Strikethrough',
+    'Kod u tekstu': 'Inline code',
+    'Poveznica (Ctrl+K)': 'Link (Ctrl+K)',
+    'Popis s točkama': 'Bulleted list',
+    'Popis s brojevima': 'Numbered list',
+    'Popis zadataka': 'Task list',
+    'Umetni tablicu': 'Insert table',
+    'Vodoravna crta': 'Horizontal line',
+    'Očisti oblikovanje odabranog teksta': 'Clear formatting of the selected text',
+    'Dodaj redak ispod': 'Add a row below',
+    '+ redak': '+ row',
+    'Obriši redak s kursorom': 'Delete the row with the cursor',
+    '− redak': '− row',
+    'Dodaj stupac desno': 'Add a column to the right',
+    '+ stupac': '+ column',
+    'Obriši stupac s kursorom': 'Delete the column with the cursor',
+    '− stupac': '− column',
+    'Obriši cijelu tablicu': 'Delete the whole table',
+    '× tablica': '× table',
+    'Sadržaj dokumenta': 'Document content',
+    'Počnite pisati…': 'Start writing…',
+    'Odustani': 'Cancel',
+    'U redu': 'OK',
+    'Poveznica': 'Link',
+    'Adresa': 'Address',
+    'Ukloni poveznicu': 'Remove link',
+    'Spremi': 'Save',
+    'Adresa mora biti web-adresa (http, https) ili e-mail.': 'The address must be a web address (http, https) or an e-mail.',
+    'Prebaci na svijetlu temu': 'Switch to light theme',
+    'Prebaci na tamnu temu': 'Switch to dark theme',
+    'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
+    'Spremanje…': 'Saving…',
+    'Greška pri spremanju': 'Could not save',
+    'Spremljeno {0}': 'Saved {0}',
+    'Učitano iz preglednika': 'Loaded from this browser',
+    'Riječi: {0} · Znakova: {1}': 'Words: {0} · Characters: {1}',
+    'Promijeni ime: {0}': 'Rename: {0}',
+    'Obriši: {0}': 'Delete: {0}',
+    'Obrisati dokument "{0}"?': 'Delete document "{0}"?',
+    'Riječi u dokumentu: {0}.': 'Words in the document: {0}.',
+    'Obriši': 'Delete',
+    'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.': 'You can undo this with Ctrl+Z until you close the page.',
+    'Uvoz nije uspio': 'Import failed',
+    'Datoteka nije ispravan JSON.': 'The file is not valid JSON.',
+    'Datoteka nije izvoz dokumenata.': 'This file is not a document export.',
+    'Ovo je izvoz tablice. Otvorite ga u aplikaciji sheet.html.': 'This is a spreadsheet export. Open it in sheet.html.',
+    'Datoteka nema nijedan dokument.': 'The file contains no documents.',
+    'Dokument br. {0} u datoteci nije ispravan.': 'Document no. {0} in the file is not valid.',
+    'Datoteka "{0}" nije tekst. Mogu se otvoriti Markdown (.md) i JSON.': 'The file "{0}" is not text. Markdown (.md) and JSON files can be opened.',
+    'Zamijeniti sve dokumente?': 'Replace all documents?',
+    'Datoteka "{0}" (dokumenata: {1}) zamijenit će sve postojeće (dokumenata: {2}).': 'The file "{0}" (documents: {1}) will replace everything you have (documents: {2}).',
+    'Zamijeni sve': 'Replace all',
+  };
+  const CAN_UNDO = 'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.';
+  let lang = 'hr';
+  function T(text, ...args) {
+    const out = lang === 'en' && EN[text] || text;
+    return out.replace(/\{(\d)\}/g, (m, i) => args[i]);
+  }
+  // stalni tekstovi iz HTML-a: [element, atribut ili null za sadržaj, hrvatski tekst]
+  const fixedTexts = [];
+  for (const el of document.body.querySelectorAll('*')) {
+    for (const a of ['title', 'aria-label', 'placeholder', 'data-ph']) if (EN[el.getAttribute(a)]) fixedTexts.push([el, a, el.getAttribute(a)]);
+    if (!el.children.length && EN[el.textContent] && !el.closest('.hr, .en')) fixedTexts.push([el, null, el.textContent]);
+  }
+  function applyLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    for (const [el, a, text] of fixedTexts) { if (a) el.setAttribute(a, T(text)); else el.textContent = T(text); }
+    const btnLang = $('btnLang');
+    btnLang.querySelector('b').textContent = l === 'hr' ? 'EN' : 'HR';
+    btnLang.title = l === 'hr' ? 'Switch to English' : 'Prebaci na hrvatski';
+    btnLang.setAttribute('aria-label', btnLang.title);
+    applyTheme(document.documentElement.dataset.theme);
+  }
+  $('btnLang').addEventListener('click', () => {
+    applyLang(lang === 'hr' ? 'en' : 'hr');
+    renderSide();
+    updateInfo();
+    settingsDirty = true;
+    schedule();
+  });
+
+  // ---------- Stanje ----------
+  const EMPTY = '<p><br></p>';
+  const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+  const makeDoc = (name, order) => ({ id: newId(), name, html: EMPTY, order });
+  const nameOf = d => d.name || T('Bez naslova');
+  let docs = [makeDoc('', 0)];
+  let state = docs[0];          // otvoreni dokument
+  let theme = null;
+
+  // =====================================================================
+  //  ČIŠĆENJE: sve što ulazi u dokument prolazi ovuda i gradi se iznova od
+  //  dopuštenih elemenata. Tekst se rastavlja na dijelove (runs) s oznakama:
+  //  a poveznica, b podebljano, i koso, s precrtano, code kod.
+  // =====================================================================
+  const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
+  const escAttr = t => esc(t).replace(/"/g, '&quot;');
+  const parseHtml = html => new DOMParser().parseFromString(html, 'text/html').body;
+  const HEADS = 'h1,h2,h3,h4,h5,h6';
+  const TEXT_TAGS = new Set(['p', ...HEADS.split(',')]);
+  const BLOCK_TAGS = new Set('address article aside body center dd details dialog div dl dt fieldset figcaption figure footer form header hgroup main nav section summary tbody thead tfoot tr td th caption legend'.split(' '));
+  const SKIP_TAGS = new Set('script style head title meta link template noscript svg math iframe object embed audio video canvas select textarea button input img map'.split(' '));
+  const KEYS = ['a', 'b', 'i', 's', 'code'];
+
+  function safeUrl(u) {
+    u = String(u || '').replace(/[\u0000-\u0020\u007f]+/g, c => c.includes(' ') ? ' ' : '').trim();
+    if (!/^(https?:\/\/|mailto:)./i.test(u)) return '';
+    try { new URL(u); } catch (e) { return ''; }
+    return u.replace(/ /g, '%20');
+  }
+
+  function marksOf(el, m, ext) {
+    const t = el.localName, r = { ...m };
+    if (t === 'b' || t === 'strong') r.b = 1;
+    else if (t === 'i' || t === 'em') r.i = 1;
+    else if (t === 's' || t === 'strike' || t === 'del') r.s = 1;
+    else if (t === 'code' || t === 'kbd' || t === 'samp' || t === 'tt') r.code = 1;
+    else if (t === 'a') { const u = safeUrl(el.getAttribute('href')); if (u) r.a = u; }
+    const st = el.style;
+    if (st && el.hasAttribute('style')) {
+      const w = st.fontWeight;
+      if (w) r.b = w === 'bold' || w === 'bolder' || +w >= 600 ? 1 : 0;
+      if (st.fontStyle) r.i = st.fontStyle === 'italic' || st.fontStyle === 'oblique' ? 1 : 0;
+      if (/line-through/.test(st.textDecoration + st.textDecorationLine)) r.s = 1;
+    }
+    if (ext && ext.plain) r.b = 0;
+    return r;
+  }
+
+  const sameMarks = (x, y) => KEYS.every(k => (x[k] || 0) === (y[k] || 0));
+
+  // ext: sadržaj izvana (web, Word), u kojem razmaci i prijelomi redova nemaju značenje
+  function tidyRuns(runs, ext) {
+    const out = [];
+    for (const r of runs) {
+      if (r.br) { out.push(r); continue; }
+      let t = r.t;
+      const last = out[out.length - 1];
+      if (ext && (!last || last.br || last.t.endsWith(' '))) t = t.replace(/^ +/, '');
+      if (!t) continue;
+      if (last && !last.br && sameMarks(last, r)) last.t += t;
+      else out.push({ ...r, t });
+    }
+    if (ext) {
+      for (let i = 0; i < out.length; i++) if (!out[i].br && (i === out.length - 1 || out[i + 1].br)) out[i].t = out[i].t.replace(/ +$/, '');
+      const blank = r => r.br || !r.t;
+      while (out.length && blank(out[0])) out.shift();
+      while (out.length && blank(out[out.length - 1])) out.pop();
+      return out.filter(r => r.br || r.t);
+    }
+    // zadnji <br> u odlomku samo drži red otvorenim
+    if (out.length && out[out.length - 1].br) out.pop();
+    return out;
+  }
+
+  function runsHtml(runs) {
+    let out = '', open = [];
+    const close = n => { while (open.length > n) out += `</${open.pop()[0]}>`; };
+    for (const r of runs) {
+      const want = KEYS.filter(k => r[k]).map(k => [k, r[k]]);
+      let k = 0;
+      while (k < open.length && k < want.length && open[k][0] === want[k][0] && open[k][1] === want[k][1]) k++;
+      close(k);
+      for (; k < want.length; k++) { out += want[k][0] === 'a' ? `<a href="${escAttr(want[k][1])}">` : `<${want[k][0]}>`; open.push(want[k]); }
+      out += r.br ? '<br>' : esc(r.t);
+    }
+    close(0);
+    return !runs.length || runs[runs.length - 1].br ? out + '<br>' : out;
+  }
+
+  function textRuns(data, m, ext, runs) {
+    if (ext) { runs.push({ ...m, t: data.replace(/[ \u00a0\t\r\n\f]+/g, ' ') }); return; }
+    data.split('\n').forEach((t, i) => { if (i) runs.push({ ...m, br: 1 }); if (t) runs.push({ ...m, t }); });
+  }
+
+  // Tekst bloka koda, uz redove iz <br> i <div>
+  function preText(el) {
+    let s = '';
+    (function walk(n) {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) s += c.data;
+        else if (c.localName === 'br') s += '\n';
+        else if (c.nodeType === 1) { if (s && !s.endsWith('\n') && /^(div|p|li)$/.test(c.localName)) s += '\n'; walk(c); }
+      }
+    })(el);
+    return s.replace(/\r\n?/g, '\n').replace(/\n$/, '');
+  }
+  function preHtml(text, lng) {
+    const a = /^[\w+#.-]{1,30}$/.test(lng || '') ? ` data-lang="${lng}"` : '';
+    return `<pre${a}>${!text ? '<br>' : (text.startsWith('\n') ? '\n' : '') + esc(text) + (text.endsWith('\n') ? '\n' : '')}</pre>`;
+  }
+
+  // Sadržaj ćelije: samo tekst, odlomci postaju redovi
+  function cellRuns(el, m, ext) {
+    const runs = [];
+    (function walk(n, m) {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) { textRuns(c.data, m, ext, runs); continue; }
+        const t = c.localName;
+        if (c.nodeType !== 1 || SKIP_TAGS.has(t)) continue;
+        if (t === 'br') { runs.push({ ...m, br: 1 }); continue; }
+        if (TEXT_TAGS.has(t) || BLOCK_TAGS.has(t) || /^(li|ul|ol|pre|blockquote|table)$/.test(t)) {
+          if (runs.some(r => r.br || r.t.trim()) && !runs[runs.length - 1].br) runs.push({ br: 1 });
+          walk(c, m);
+        } else walk(c, marksOf(c, m, ext));
+      }
+    })(el, m);
+    return tidyRuns(runs, ext);
+  }
+
+  function tableHtml(el, m, ext) {
+    const rows = [...el.querySelectorAll('tr')].filter(tr => tr.closest('table') === el)
+      .map(tr => [...tr.children].filter(c => /^t[dh]$/.test(c.localName)));
+    const list = rows.filter(r => r.length);
+    if (!list.length) return null;
+    const cols = Math.max(...list.map(r => r.length));
+    // tablica s jednom ćelijom na webu služi samo za raspored
+    if (ext && list.length === 1 && cols === 1) return { cell: list[0][0] };
+    return {
+      html: '<table><tbody>' + list.map((r, i) => {
+        const tag = i ? 'td' : 'th', e = ext && { plain: !i };
+        let s = '<tr>';
+        for (let c = 0; c < cols; c++) s += `<${tag}>${runsHtml(r[c] ? cellRuns(r[c], m, e) : [])}</${tag}>`;
+        return s + '</tr>';
+      }).join('') + '</tbody></table>',
+    };
+  }
+
+  function listHtml(el, m, ext) {
+    const items = [];
+    const item = li => {
+      const ps = parts(li, m, ext, 'p');
+      const box = ext && li.querySelector('input[type=checkbox]');
+      const own = box && box.closest('li') === li;
+      const done = li.hasAttribute('data-done') ? li.getAttribute('data-done') === '1' : own ? box.hasAttribute('checked') : null;
+      const first = ps[0] && ps[0].tag === 'p' ? ps.shift().inner : '<br>';
+      items.push({ attr: done === null ? '' : ` data-done="${done ? 1 : 0}"`, inner: first + ps.map(p => p.html).join('') });
+    };
+    for (const c of el.childNodes) {
+      if (c.localName === 'li') item(c);
+      else if (c.localName === 'ul' || c.localName === 'ol') {
+        const h = listHtml(c, m, ext);
+        if (items.length) items[items.length - 1].inner += h;
+        else if (h) items.push({ attr: '', inner: '<br>' + h });
+      } else if (c.nodeType === 1 && !SKIP_TAGS.has(c.localName) || c.nodeType === 3 && c.data.trim()) {
+        const li = document.implementation.createHTMLDocument('').createElement('li');
+        li.append(li.ownerDocument.importNode(c, true));
+        if (li.textContent.trim()) item(li);
+      }
+    }
+    if (!items.length) return '';
+    const st = el.localName === 'ol' ? parseInt(el.getAttribute('start'), 10) : NaN;
+    return `<${el.localName}${st >= 0 && st !== 1 && st < 1e9 ? ` start="${st}"` : ''}>` + items.map(x => `<li${x.attr}>${x.inner}</li>`).join('') + `</${el.localName}>`;
+  }
+
+  // Rastavlja element na blokove: [{ tag, html, inner }]
+  function parts(root, m0, ext, type) {
+    const out = [];
+    let runs = [];
+    const text = (tag, r) => { const inner = runsHtml(r); out.push({ tag, inner, html: `<${tag}>${inner}</${tag}>` }); };
+    const flush = () => {
+      const some = runs.some(r => r.br || r.t.trim());
+      const r = some ? tidyRuns(runs, ext) : [];
+      runs = [];
+      if (some && (r.length || !ext)) text(type, r);
+    };
+    const block = (tag, html) => { flush(); if (html) out.push({ tag, html }); };
+    (function walk(n, m) {
+      for (const c of n.childNodes) {
+        if (c.nodeType === 3) { textRuns(c.data, m, ext, runs); continue; }
+        const t = c.localName;
+        if (c.nodeType !== 1 || SKIP_TAGS.has(t)) continue;
+        if (ext && c.style && c.style.display === 'none') continue;
+        if (t === 'br') runs.push({ ...m, br: 1 });
+        else if (t === 'hr') block('hr', '<hr>');
+        else if (t === 'pre') {
+          const code = c.querySelector('code'), cls = /language-([\w+#.-]+)/.exec(code ? code.className : '');
+          block('pre', preHtml(preText(c), c.getAttribute('data-lang') || (cls && cls[1])));
+        } else if (t === 'ul' || t === 'ol') block(t, listHtml(c, m, ext));
+        else if (t === 'li') { const u = c.ownerDocument.createElement('ul'); u.append(c.cloneNode(true)); block('ul', listHtml(u, m, ext)); }
+        else if (t === 'table') {
+          const tb = tableHtml(c, m, ext);
+          flush();
+          if (tb && tb.cell) out.push(...parts(tb.cell, m, ext, type));
+          else if (tb) out.push({ tag: 'table', html: tb.html });
+        } else if (t === 'blockquote') {
+          flush();
+          const ps = parts(c, m, ext, 'p');
+          if (ps.length || !ext) out.push({ tag: t, html: `<blockquote>${ps.map(p => p.html).join('') || EMPTY}</blockquote>` });
+        } else if (TEXT_TAGS.has(t) || BLOCK_TAGS.has(t)) {
+          flush();
+          const tag = TEXT_TAGS.has(t) ? t : type;
+          const ps = parts(c, marksOf({ localName: '', style: c.style, hasAttribute: a => c.hasAttribute(a) }, m), ext && { plain: t[0] === 'h' && t.length === 2 }, tag);
+          if (ps.length) out.push(...ps);
+          else if (!ext) text(tag, []);
+        } else walk(c, marksOf(c, m, ext));
+      }
+    })(root, m0);
+    flush();
+    return out;
+  }
+
+  const clean = (root, ext = false) => parts(root, {}, ext && {}, 'p').map(p => p.html).join('') || EMPTY;
+
+  // Word popise lijepi kao obične odlomke s oznakom razine; ovdje postaju pravi popisi
+  function wordLists(body) {
+    let stack = [], last = null;
+    for (const p of [...body.querySelectorAll('p, h1, h2, h3')]) {
+      const lv = /mso-list:\s*l\d+\s+level(\d+)/i.exec(p.getAttribute('style') || '');
+      if (!lv) { last = null; continue; }
+      const level = Math.min(+lv[1], 9);
+      let mark = '';
+      for (const s of p.querySelectorAll('span')) if (/mso-list:\s*ignore/i.test(s.getAttribute('style') || '')) { mark = s.textContent.trim(); s.remove(); break; }
+      const tag = /^\(?[\da-z]{1,4}[.)]/i.test(mark) ? 'ol' : 'ul';
+      let prev = p.previousSibling;
+      while (prev && prev.nodeType !== 1) prev = prev.previousSibling;
+      if (!last || prev !== last) { stack = []; last = null; }
+      while (stack.length > level) stack.pop();
+      if (!last) { last = body.ownerDocument.createElement(tag); p.before(last); stack = [last]; }
+      while (stack.length < level) {
+        const u = body.ownerDocument.createElement(tag), top = stack[stack.length - 1];
+        (top.lastElementChild || top).append(u);
+        stack.push(u);
+      }
+      const li = body.ownerDocument.createElement('li');
+      li.append(...p.childNodes);
+      stack[stack.length - 1].append(li);
+      p.remove();
+    }
+    return body;
+  }
+
+  // =====================================================================
+  //  MARKDOWN: ZAPIS
+  // =====================================================================
+  const isSpace = c => !c || /\s/.test(c);
+  const isPunct = c => !!c && /[\p{P}\p{S}]/u.test(c);
+  const isWord = c => !isSpace(c) && !isPunct(c);
+  const isBlock = n => n.nodeType === 1 && (/^(p|h[1-6]|ul|ol|pre|blockquote|table|hr)$/.test(n.localName));
+  const MARK = { b: '**', i: '_', s: '~~' };
+
+  function escMd(t) {
+    return t.replace(/\u00a0/g, ' ')
+      .replace(/[\\`*[\]~]/g, '\\$&')
+      .replace(/_/g, (c, i, s) => isWord(s[i - 1]) && isWord(s[i + 1]) ? c : '\\_')
+      .replace(/<(?=[a-z/!?])/gi, '\\<')
+      .replace(/&(?=#?\w+;)/g, '\\&')
+      .replace(/!$/, '\\!');
+  }
+
+  function codeMd(t) {
+    const n = Math.max(0, ...(t.match(/`+/g) || []).map(x => x.length));
+    const f = '`'.repeat(n + 1), pad = /^`|`$|^ .* $/.test(t) ? ' ' : '';
+    return f + pad + t + pad + f;
+  }
+
+  // line: naslov ili ćelija, gdje prijelom reda mora ostati u istom retku
+  function inlineMd(nodes, line) {
+    let runs = [];
+    (function walk(list, m) {
+      for (const c of list) {
+        if (c.nodeType === 3) textRuns(c.data, m, false, runs);
+        else if (c.localName === 'br') runs.push({ ...m, br: 1 });
+        else if (c.nodeType === 1) walk(c.childNodes, marksOf(c, m));
+      }
+    })(nodes, {});
+    runs = tidyRuns(runs, false);
+    // razmaci na rubovima oznake moraju van: "**a **b" nije ispravan Markdown
+    runs = runs.flatMap(r => {
+      if (r.br || r.code) return [r];
+      const [, a, b, c] = /^(\s*)([^]*?)(\s*)$/.exec(r.t);
+      return [a, b, c].filter(Boolean).map(t => ({ ...r, t }));
+    });
+    const soft = r => r.br || !r.code && !r.t.trim();
+    // razmak zadržava samo oznake koje ostaju otvorene od teksta prije do teksta poslije njega
+    const TEXT_KEYS = ['a', 'b', 'i', 's'];
+    runs = runs.map((r, i) => {
+      if (!soft(r)) return r;
+      const prev = runs.slice(0, i).reverse().find(x => !soft(x)), next = runs.slice(i + 1).find(x => !soft(x));
+      const x = { ...r };
+      let same = !!prev && !!next;
+      const at = m => TEXT_KEYS.filter(k => m[k]).map(k => k + m[k]).join('\n');
+      const depth = same ? at(prev).split('\n').findIndex((k, n) => k !== at(next).split('\n')[n]) : 0;
+      const keep = same ? at(prev).split('\n').slice(0, depth < 0 ? undefined : depth) : [];
+      for (const k of TEXT_KEYS) { same = same && (!prev[k] || keep.includes(k + prev[k]) && r[k] === prev[k]); if (!same || !prev[k]) x[k] = 0; }
+      return x;
+    });
+    while (runs.length && soft(runs[0])) runs.shift();
+    while (runs.length && soft(runs[runs.length - 1])) runs.pop();
+
+    let out = '', open = [], encode = false;
+    const code = c => `&#${c.codePointAt(0)};`;
+    for (let i = 0; i <= runs.length; i++) {
+      const r = runs[i];
+      const want = r ? ['a', 'b', 'i', 's'].filter(k => r[k]).map(k => [k, r[k]]) : [];
+      let k = 0;
+      while (k < open.length && k < want.length && open[k][0] === want[k][0] && open[k][1] === want[k][1]) k++;
+      let closed = '';
+      while (open.length > k) {
+        const [t, v] = open.pop();
+        closed = t;
+        encode = t !== 'a' && (t === 'i' || isPunct(out[out.length - 1]));
+        out += t === 'a' ? `](${/[()<>]/.test(v) ? `<${v.replace(/[<>]/g, encodeURIComponent)}>` : v})` : MARK[t];
+      }
+      if (!closed) encode = false;
+      if (!r) break;
+      // adresa kao vlastiti tekst: <https://…>
+      if (r.a && k === 0 && want.length === 1 && !r.code && !r.br && (r.t === r.a || 'mailto:' + r.t === r.a) && (!runs[i + 1] || runs[i + 1].a !== r.a)) {
+        out += `<${r.t}>`;
+        continue;
+      }
+      let s = r.br ? (line ? '<br>' : '\\\n') : r.code ? codeMd(r.t) : escMd(r.t);
+      const news = want.slice(k).map(([t]) => t === 'a' ? '[' : MARK[t]);
+      if (news.length) {
+        const next = (news.slice(1).join('') + s)[0], prev = out[out.length - 1];
+        if (news[0] !== '[' && isWord(prev) && (news[0] === '_' || isPunct(next))) out = out.slice(0, -1) + code(prev);
+        out += news.join('');
+        open = want;
+      } else if (encode && isWord(s[0])) { const c = String.fromCodePoint(s.codePointAt(0)); s = code(c) + s.slice(c.length); }
+      out += s;
+    }
+    if (line) return out.trim();
+    return out.split('\n').map(l => l.trimStart()
+      .replace(/^(#{1,6})(?=\s|$)/, '\\$1')
+      .replace(/^(?=[-+](\s|$)|:?--|>|=+\s*$)/, '\\')
+      .replace(/^(\d{1,9})(?=[.)](\s|$))/, '$1\\')).join('\n');
+  }
+
+  function listMd(el, alt) {
+    let n = el.localName === 'ol' ? +(el.getAttribute('start') || 1) : 0;
+    return [...el.children].map(li => {
+      const mark = el.localName === 'ol' ? n++ + (alt ? ')' : '.') : alt ? '*' : '-';
+      const inline = [], rest = [];
+      for (const c of li.childNodes) (rest.length || isBlock(c) ? rest : inline).push(c);
+      let s = inlineMd(inline);
+      if (li.hasAttribute('data-done')) s = (li.getAttribute('data-done') === '1' ? '[x] ' : '[ ] ') + s;
+      const box = document.createElement('div');
+      box.append(...rest.map(c => c.cloneNode(true)));
+      const more = blocksMd(box, true);
+      if (more) {
+        // neki blokovi ne mogu slijediti odmah iza teksta
+        const f = [...box.children].find(c => c.textContent.trim() || c.localName === 'hr'), item = f && f.firstElementChild;
+        const tight = f && (f.localName === 'ul' || f.localName === 'ol' && !f.hasAttribute('start')) && item && item.firstChild && item.firstChild.localName !== 'br';
+        s += (tight || !s ? '\n' : '\n\n') + more;
+      }
+      const pad = ' '.repeat(mark.length + 1);
+      return (mark + ' ' + s.split('\n').map((l, i) => i && l ? pad + l : l).join('\n')).trimEnd();
+    }).join('\n');
+  }
+
+  function blocksMd(root) {
+    const out = [];
+    let prev = '', alt = false;
+    for (const c of root.children) {
+      const t = c.localName;
+      let s = '';
+      if (t === 'p') s = inlineMd(c.childNodes);
+      else if (/^h[1-6]$/.test(t)) { s = inlineMd(c.childNodes, true).replace(/(^|\s)(#+)$/, '$1\\$2'); if (s) s = '#'.repeat(+t[1]) + ' ' + s; }
+      else if (t === 'hr') s = '---';
+      else if (t === 'pre') {
+        const code = preText(c), f = '`'.repeat(Math.max(3, ...(code.match(/`+/g) || []).map(x => x.length + 1)));
+        s = f + (c.getAttribute('data-lang') || '') + '\n' + (code ? code + '\n' : '') + f;
+      } else if (t === 'blockquote') { s = blocksMd(c); if (s) s = s.split('\n').map(l => l ? '> ' + l : '>').join('\n'); }
+      else if (t === 'ul' || t === 'ol') { alt = prev === t && !alt; s = listMd(c, alt); }
+      else if (t === 'table') {
+        const rows = [...c.rows].map(r => '| ' + [...r.cells].map(x => inlineMd(x.childNodes, true).replace(/\|/g, '\\|')).join(' | ') + ' |');
+        rows.splice(1, 0, '|' + ' --- |'.repeat(c.rows[0].cells.length));
+        s = rows.join('\n');
+      }
+      if (s) { out.push(s); prev = t; }
+    }
+    return out.join('\n\n');
+  }
+  const toMd = html => { const s = blocksMd(parseHtml(html)); return s ? s + '\n' : ''; };
+
+  // =====================================================================
+  //  MARKDOWN: ČITANJE
+  //  Što nije podržano (slike, HTML), ostaje vidljivo kao običan tekst.
+  // =====================================================================
+  const decoder = document.createElement('textarea');
+  const entity = s => { decoder.innerHTML = s; return decoder.value; };
+  const ENTITY = /^&(#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]{1,31});/i;
+  const LINK_DEST = /^\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))?\s*\)/;
+
+  function closeBracket(s, i) {
+    for (let n = 0; i < s.length; i++) {
+      if (s[i] === '\\') i++;
+      else if (s[i] === '`') { const f = /^`+/.exec(s.slice(i))[0], e = codeEnd(s, i + f.length, f.length); i = (e < 0 ? i : e) + f.length - 1; }
+      else if (s[i] === '[') n++;
+      else if (s[i] === ']' && !--n) return i;
+    }
+    return -1;
+  }
+  function codeEnd(s, i, n) {
+    const re = /`+/g;
+    re.lastIndex = i;
+    for (let m; (m = re.exec(s));) if (m[0].length === n) return m.index;
+    return -1;
+  }
+
+  function inlineHtml(s, noLink) {
+    const toks = [];
+    let i = 0;
+    const put = h => toks.push({ h });
+    while (i < s.length) {
+      const c = s[i], rest = s.slice(i);
+      let m;
+      if (c === '\\') {
+        if (s[i + 1] === '\n') { put('<br>'); i += 2; }
+        else if (/[!-/:-@[-`{-~]/.test(s[i + 1] || '')) { put(esc(s[i + 1])); i += 2; }
+        else { put('\\'); i++; }
+      } else if (c === '`') {
+        const f = /^`+/.exec(rest)[0], e = codeEnd(s, i + f.length, f.length);
+        if (e < 0) { put(f); i += f.length; continue; }
+        let t = s.slice(i + f.length, e).replace(/\n/g, ' ');
+        if (/^ .* $/.test(t) && t.trim()) t = t.slice(1, -1);
+        put(`<code>${esc(t)}</code>`);
+        i = e + f.length;
+      } else if (c === '[' || c === '!' && s[i + 1] === '[') {
+        const from = c === '!' ? i + 1 : i, e = closeBracket(s, from);
+        m = e > 0 && LINK_DEST.exec(s.slice(e + 1));
+        if (!m) { put(esc(c)); i++; continue; }
+        const url = c === '[' && !noLink && safeUrl(entityAll((m[1] !== undefined ? m[1] : m[2]).replace(/\\([!-/:-@[-`{-~])/g, '$1')));
+        const end = e + 1 + m[0].length;
+        put(url ? `<a href="${escAttr(url)}">${inlineHtml(s.slice(from + 1, e), true)}</a>` : esc(s.slice(i, end)).replace(/\n/g, ' '));
+        i = end;
+      } else if (c === '<' && (m = /^<br\s*\/?>/i.exec(rest))) { put('<br>'); i += m[0].length; }
+      else if (c === '<' && !noLink && (m = /^<((?:https?:\/\/|mailto:)[^\s<>]+|[^\s<>@:]+@[^\s<>@:]+\.[^\s<>@:]+)>/i.exec(rest))) {
+        const url = safeUrl(/^(https?|mailto):/i.test(m[1]) ? m[1] : 'mailto:' + m[1]);
+        put(url ? `<a href="${escAttr(url)}">${esc(m[1])}</a>` : esc(m[0]));
+        i += m[0].length;
+      } else if (c === 'h' && !noLink && !isWord(s[i - 1]) && (m = /^https?:\/\/[^\s<>\\*`|"]*[^\s<>\\*`|"?!.,:;_~'\])]/.exec(rest))) {
+        const url = safeUrl(m[0]);
+        put(url ? `<a href="${escAttr(url)}">${esc(m[0])}</a>` : esc(m[0]));
+        i += m[0].length;
+      } else if (c === '&' && (m = ENTITY.exec(rest))) { put(esc(entity(m[0]))); i += m[0].length; }
+      else if (c === '*' || c === '_' || c === '~') {
+        let n = 1;
+        while (s[i + n] === c) n++;
+        const a = s[i - 1], b = s[i + n];
+        const left = !isSpace(b) && (!isPunct(b) || isSpace(a) || isPunct(a));
+        const right = !isSpace(a) && (!isPunct(a) || isSpace(b) || isPunct(b));
+        if (c === '~' && n > 2) put(c.repeat(n));
+        else toks.push({
+          d: c, n, size: n, pre: '', post: '',
+          open: left && (c !== '_' || !right || isPunct(a)),
+          close: right && (c !== '_' || !left || isPunct(b)),
+        });
+        i += n;
+      } else if (c === '\n') { put(' '); i++; }
+      else {
+        m = /^[^\\`[!<h&*_~\n]+/.exec(rest);
+        const t = m ? m[0] : c;
+        // dva razmaka na kraju retka: novi red
+        if (s[i + t.length] === '\n' && / {2}$/.test(t)) { put(esc(t.trimEnd()) + '<br>'); i += t.length + 1; }
+        else { put(esc(s[i + t.length] === '\n' ? t.trimEnd() : t)); i += t.length; }
+      }
+    }
+    for (let k = 0; k < toks.length; k++) {
+      const q = toks[k];
+      while (q.d && q.close && q.n) {
+        let j = k - 1;
+        for (; j >= 0; j--) {
+          const o = toks[j];
+          if (o.d !== q.d || !o.open || !o.n) continue;
+          if (q.d === '~' ? o.n !== q.n : (o.close || q.open) && (o.size + q.size) % 3 === 0 && (o.size % 3 || q.size % 3)) continue;
+          break;
+        }
+        if (j < 0) break;
+        const o = toks[j], use = q.d === '~' ? q.n : o.n > 1 && q.n > 1 ? 2 : 1;
+        const tag = q.d === '~' ? 's' : use === 2 ? 'b' : 'i';
+        o.n -= use; q.n -= use;
+        o.post = `<${tag}>` + o.post;
+        q.pre += `</${tag}>`;
+        for (let x = j + 1; x < k; x++) if (toks[x].d) toks[x].open = toks[x].close = false;
+      }
+    }
+    return toks.map(t => t.d ? t.pre + t.d.repeat(t.n) + t.post : t.h).join('');
+  }
+  const entityAll = s => s.replace(/&(#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]{1,31});/gi, entity);
+
+  const RE_HR = /^ {0,3}([-*_])[ \t]*(?:\1[ \t]*){2,}$/;
+  const RE_HEAD = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/;
+  const RE_FENCE = /^( {0,3})(`{3,}(?=[^`]*$)|~{3,})[ \t]*([^\s`]*)/;
+  const RE_ITEM = /^( {0,3})([-*+]|\d{1,9}[.)])( +|$)(.*)$/;
+  const RE_DELIM = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+  // može li ovaj redak prekinuti odlomak iznad sebe
+  const breaks = l => {
+    if (RE_HR.test(l) || RE_FENCE.test(l) || /^ {0,3}>/.test(l) || /^ {0,3}#{1,6}([ \t]|$)/.test(l)) return true;
+    const m = RE_ITEM.exec(l);
+    return !!m && !!m[4].trim() && (!/\d/.test(m[2]) || parseInt(m[2], 10) === 1);
+  };
+
+  function splitRow(l) {
+    const out = [];
+    let cur = '';
+    l = l.trim().replace(/^\|/, '');
+    for (let i = 0; i < l.length; i++) {
+      if (l[i] === '\\' && l[i + 1] === '|') { cur += '|'; i++; }
+      else if (l[i] === '|') { out.push(cur.trim()); cur = ''; }
+      else cur += l[i];
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+
+  function blocksHtml(lines, depth = 0) {
+    let out = '', i = 0;
+    if (depth > 40) return `<p>${esc(lines.join(' '))}</p>`;
+    while (i < lines.length) {
+      const l = lines[i];
+      let m;
+      if (!l.trim()) { i++; continue; }
+      if (/^ {4}/.test(l)) {
+        const code = [];
+        while (i < lines.length && (/^ {4}/.test(lines[i]) || !lines[i].trim())) code.push(lines[i++].slice(4));
+        while (!code[code.length - 1].trim()) code.pop();
+        out += preHtml(code.join('\n'));
+      } else if ((m = RE_FENCE.exec(l))) {
+        const code = [], end = new RegExp(`^ {0,3}\\${m[2][0]}{${m[2].length},}[ \\t]*$`), cut = new RegExp(`^ {0,${m[1].length}}`);
+        i++;
+        while (i < lines.length && !end.test(lines[i])) code.push(lines[i++].replace(cut, ''));
+        i++;
+        out += preHtml(code.join('\n'), m[3]);
+      } else if (RE_HR.test(l)) { out += '<hr>'; i++; }
+      else if (/^ {0,3}#{1,6}([ \t]|$)/.test(l) && (m = RE_HEAD.exec(l))) { out += `<h${m[1].length}>${inlineHtml((m[2] || '').replace(/^#+$/, ''))}</h${m[1].length}>`; i++; }
+      else if (/^ {0,3}>/.test(l)) {
+        const q = [];
+        while (i < lines.length && (/^ {0,3}>/.test(lines[i]) || lines[i].trim() && q[q.length - 1].trim() && !breaks(lines[i]))) q.push(lines[i++].replace(/^ {0,3}> ?/, ''));
+        out += `<blockquote>${blocksHtml(q, depth + 1)}</blockquote>`;
+      } else if ((m = RE_ITEM.exec(l))) {
+        const kind = x => /\d/.test(x) ? x.slice(-1) : x, k = kind(m[2]), ord = /\d/.test(m[2]);
+        const start = ord ? parseInt(m[2], 10) : 1;
+        out += ord ? `<ol${start !== 1 ? ` start="${start}"` : ''}>` : '<ul>';
+        while (i < lines.length && (m = RE_ITEM.exec(lines[i])) && kind(m[2]) === k && !RE_HR.test(lines[i])) {
+          const gap = m[3].length > 4 ? 1 : m[3].length || 1, ind = m[1].length + m[2].length + gap;
+          const item = [lines[i++].slice(ind)];
+          while (i < lines.length) {
+            const x = lines[i];
+            if (!x.trim()) {
+              let j = i;
+              while (j < lines.length && !lines[j].trim()) j++;
+              if (j < lines.length && /^ */.exec(lines[j])[0].length >= ind && !(item.length === 1 && !item[0].trim())) { while (i < j) item.push(lines[i++].slice(ind)); }
+              else break;
+            } else if (/^ */.exec(x)[0].length >= ind) { item.push(x.slice(ind)); i++; }
+            else if (!RE_ITEM.test(x) && !breaks(x) && item[item.length - 1].trim()) { item.push(x.trimStart()); i++; }
+            else break;
+          }
+          const box = /^\[([ xX])\](?=\s|$)/.exec(item[0]);
+          if (box) item[0] = item[0].slice(3).trimStart();
+          const inner = blocksHtml(item, depth + 1);
+          out += `<li${box ? ` data-done="${box[1] === ' ' ? 0 : 1}"` : ''}>${inner}</li>`;
+          let j = i;
+          while (j < lines.length && !lines[j].trim()) j++;
+          if (j > i && j < lines.length && (m = RE_ITEM.exec(lines[j])) && kind(m[2]) === k && !RE_HR.test(lines[j])) i = j;
+        }
+        out += ord ? '</ol>' : '</ul>';
+      } else if (l.includes('|') && i + 1 < lines.length && RE_DELIM.test(lines[i + 1]) && splitRow(l).length === splitRow(lines[i + 1]).length) {
+        const rows = [splitRow(l)];
+        const cols = rows[0].length;
+        i += 2;
+        while (i < lines.length && lines[i].trim() && !breaks(lines[i])) rows.push(splitRow(lines[i++]));
+        out += '<table><tbody>' + rows.map(r => '<tr>' + Array.from({ length: cols }, (_, c) => `<td>${inlineHtml(r[c] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+      } else {
+        const p = [l.trimStart()];
+        let tag = 'p';
+        i++;
+        while (i < lines.length && lines[i].trim()) {
+          if ((m = /^ {0,3}(=+|-+)[ \t]*$/.exec(lines[i]))) { tag = m[1][0] === '=' ? 'h1' : 'h2'; i++; break; }
+          if (breaks(lines[i])) break;
+          p.push(lines[i++].trimStart());
+        }
+        out += `<${tag}>${inlineHtml(p.join('\n').trimEnd())}</${tag}>`;
+      }
+    }
+    return out;
+  }
+
+  function fromMd(text) {
+    const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')
+      .map(l => l.replace(/^[ \t]+|^( {0,3}(?:[-*+]|\d{1,9}[.)]))\t/, s => { let o = ''; for (const c of s) o += c === '\t' ? ' '.repeat(4 - o.length % 4) : c; return o; }));
+    return clean(parseHtml(blocksHtml(lines)));
+  }
+
+  // =====================================================================
+  //  TEMA
+  // =====================================================================
+  const btnTheme = $('btnTheme');
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    btnTheme.title = t === 'dark' ? T('Prebaci na svijetlu temu') : T('Prebaci na tamnu temu');
+    btnTheme.setAttribute('aria-label', btnTheme.title);
+  }
+  btnTheme.addEventListener('click', () => {
+    theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+    applyTheme(theme);
+    settingsDirty = true;
+    schedule();
+  });
+
+  // =====================================================================
+  //  SPREMANJE (IndexedDB: jedan zapis po dokumentu)
+  // =====================================================================
+  let db = null;
+  let saveTimer = null;
+  let settingsDirty = false, wipe = false;
+  const dirty = new Set(), removed = new Set();   // id-jevi dokumenata
+
+  function openDb() {
+    return new Promise((resolve, reject) => {
+      const rq = indexedDB.open(DB_NAME, 1);
+      rq.onupgradeneeded = () => {
+        rq.result.createObjectStore('docs', { keyPath: 'id' });
+        rq.result.createObjectStore('settings');
+      };
+      rq.onsuccess = () => resolve(rq.result);
+      rq.onerror = () => reject(rq.error);
+    });
+  }
+
+  function loadAll() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(['docs', 'settings']);
+      const list = tx.objectStore('docs').getAll();
+      const th = tx.objectStore('settings').get('theme');
+      const lg = tx.objectStore('settings').get('lang');
+      const act = tx.objectStore('settings').get('active');
+      const side = tx.objectStore('settings').get('sideClosed');
+      tx.oncomplete = () => resolve({ docs: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result });
+      tx.onabort = () => reject(tx.error);
+    });
+  }
+
+  function schedule(delay = 0, group = '') {
+    record(group);
+    if (!db) { statusEl.textContent = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!'); return; }
+    statusEl.textContent = T('Spremanje…');
+    clearTimeout(saveTimer);
+    if (delay) saveTimer = setTimeout(persist, delay);
+    else persist();
+  }
+
+  function persist() {
+    clearTimeout(saveTimer);
+    if (!db || !(dirty.size || removed.size || settingsDirty || wipe)) return;
+    const job = { dirty: [...dirty], removed: [...removed], settingsDirty, wipe };
+    dirty.clear(); removed.clear(); settingsDirty = false; wipe = false;
+    const failed = () => {
+      // vrati u red, da sljedeće spremanje pokuša ponovno
+      job.dirty.forEach(id => dirty.add(id));
+      job.removed.forEach(id => removed.add(id));
+      settingsDirty = settingsDirty || job.settingsDirty;
+      wipe = wipe || job.wipe;
+      if (wipe) docs.forEach(d => dirty.add(d.id));
+      statusEl.textContent = T('Greška pri spremanju');
+    };
+    try {
+      const tx = db.transaction(['docs', 'settings'], 'readwrite');
+      const st = tx.objectStore('docs'), cfg = tx.objectStore('settings');
+      tx.oncomplete = () => {
+        if (dirty.size || removed.size || settingsDirty || wipe) return;
+        const t = new Date().toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = T('Spremljeno {0}', t);
+      };
+      tx.onabort = failed;
+      if (job.wipe) st.clear();
+      job.removed.forEach(id => st.delete(id));
+      for (const d of docs) {
+        if (job.dirty.includes(d.id)) st.put({ ...d, updatedAt: new Date().toISOString() });
+      }
+      if (theme) cfg.put(theme, 'theme');
+      cfg.put(lang, 'lang');
+      cfg.put(state.id, 'active');
+      cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
+      if (tx.commit) tx.commit();
+    } catch (e) { failed(); }
+  }
+  // ne čekaj odgodu ako se stranica zatvara
+  const saveNow = () => { flush(); persist(); };
+  window.addEventListener('pagehide', saveNow);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
+
+  // =====================================================================
+  //  POPUP
+  // =====================================================================
+  const askEl = $('ask'), helpEl = $('help'), linkEl = $('linkDlg');
+  // Vraća true ako je potvrđeno. Bez "yes" prikazuje samo obavijest.
+  function ask({ title, text, yes = '' }) {
+    $('askTitle').textContent = title;
+    $('askText').textContent = text;
+    $('askNo').textContent = yes ? T('Odustani') : T('U redu');
+    $('askYes').hidden = !yes;
+    $('askYes').textContent = yes;
+    $('askYes').className = 'danger';
+    askEl.returnValue = '';
+    askEl.showModal();
+    $('askNo').focus();   // Enter slučajno ne briše
+    return new Promise(res => askEl.addEventListener('close', () => res(askEl.returnValue === 'yes'), { once: true }));
+  }
+  for (const d of [askEl, helpEl, linkEl]) d.addEventListener('mousedown', e => { if (e.target === d) { e.preventDefault(); d.close(''); } });
+  $('btnHelp').addEventListener('click', () => { helpEl.showModal(); helpEl.scrollTop = 0; });
+
+  // =====================================================================
+  //  KURSOR: položaj je broj znakova i blokova od početka, pa preživi
+  //  ponovno iscrtavanje istog sadržaja
+  // =====================================================================
+  const POS_TAGS = /^(p|h[1-6]|pre|li|td|th|hr|div|br)$/;
+  // <br> na kraju bloka samo drži red otvorenim i ne broji se
+  function counts(x) {
+    if (x.localName !== 'br') return POS_TAGS.test(x.localName);
+    let n = x;
+    while (!n.nextSibling && !isBlock(n.parentNode) && !/^(li|td|th)$/.test(n.parentNode.localName) && n.parentNode !== ed) n = n.parentNode;
+    return !!n.nextSibling && !isBlock(n.nextSibling);
+  }
+  const walker = () => document.createTreeWalker(ed, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+
+  function posOf(node, off) {
+    let n = 0;
+    const limit = node.nodeType === 1 ? node.childNodes[off] || null : null;
+    for (const w = walker(); w.nextNode();) {
+      const x = w.currentNode;
+      if (x === node && x.nodeType === 3) return n + off;
+      if (limit ? x === limit : node.nodeType === 1 && !node.contains(x) && node.compareDocumentPosition(x) & 4) return n;
+      if (x.nodeType === 3) n += x.length;
+      else if (counts(x)) n++;
+    }
+    return n;
+  }
+  function pointAt(pos) {
+    let n = 0, best = [ed, 0];
+    for (const w = walker(); w.nextNode();) {
+      const x = w.currentNode;
+      if (x.nodeType === 3) {
+        if (n + x.length >= pos) return [x, Math.max(0, pos - n)];
+        n += x.length;
+      } else if (POS_TAGS.test(x.localName)) {
+        if (!counts(x)) { if (n >= pos) return best; continue; }
+        if (n >= pos) return x.localName === 'br' ? [x.parentNode, [...x.parentNode.childNodes].indexOf(x)] : best;
+        n++;
+        if (x.localName !== 'br' && x.localName !== 'hr') best = [x, 0];
+        else best = [x.parentNode, [...x.parentNode.childNodes].indexOf(x) + 1];
+      }
+    }
+    // iza kraja: posljednji tekst
+    const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t = w.lastChild() && w.currentNode;
+    return n < pos && t ? [t, t.length] : best;
+  }
+  const sel = () => getSelection();
+  const inEd = n => !!n && (n === ed || ed.contains(n));
+  function getSel() {
+    const s = sel();
+    if (!s.rangeCount || !inEd(s.anchorNode) || !inEd(s.focusNode)) return null;
+    return [posOf(s.anchorNode, s.anchorOffset), posOf(s.focusNode, s.focusOffset)];
+  }
+  function setSel(p) {
+    const a = pointAt(p[0]), b = p[1] === p[0] ? a : pointAt(p[1]);
+    sel().setBaseAndExtent(a[0], a[1], b[0], b[1]);
+  }
+  function caret(node, off) { sel().collapse(node, off); }
+  function caretStart(el) {
+    let n = el;
+    while (n.firstChild && n.firstChild.nodeType === 1 && n.firstChild.localName !== 'br') n = n.firstChild;
+    if (n.firstChild && n.firstChild.nodeType === 3) caret(n.firstChild, 0); else caret(n, 0);
+  }
+  function caretEnd(el) {
+    const kids = [...el.childNodes], stop = kids.findIndex(isBlock);
+    let n = stop < 0 ? el.lastChild : kids[stop - 1];
+    if (!n) { if (stop === 0) caretEnd(el.lastElementChild); else caret(el, 0); return; }
+    while (n.nodeType === 1 && n.lastChild) n = n.lastChild;
+    if (n.nodeType === 3) caret(n, n.length);
+    else caret(n.parentNode, [...n.parentNode.childNodes].indexOf(n) + (n.localName === 'br' ? 0 : 1));
+  }
+  function showCaret() {
+    const s = sel();
+    if (!s.rangeCount) return;
+    let r = s.getRangeAt(0).getBoundingClientRect();
+    if (!r.height) { const b = blockOf(s.focusNode); if (!b) return; r = b.getBoundingClientRect(); if (r.height > 200) return; }
+    const w = wrap.getBoundingClientRect();
+    if (r.top < w.top + 8) wrap.scrollTop -= w.top + 24 - r.top;
+    else if (r.bottom > w.bottom - 8) wrap.scrollTop += r.bottom - w.bottom + 24;
+  }
+  const wrap = $('wrap');
+
+  // =====================================================================
+  //  PONIŠTAVANJE
+  //  Svaki korak pamti cijele izmijenjene dokumente prije i poslije (kao JSON).
+  //  before === null: dokument je dodan; after === null: dokument je obrisan.
+  // =====================================================================
+  const MAX_STEPS = 200;
+  const known = new Map();        // id dokumenta -> zadnje zapamćeno stanje
+  let undos = [], redos = [];
+  let shownId = null;             // otvoreni dokument prije zadnje promjene
+  let lastSel = null;             // odabir prije zadnje promjene
+  const btnUndo = $('btnUndo'), btnRedo = $('btnRedo');
+  const pack = ({ id, name, html, order }) => JSON.stringify({ id, name, html, order });
+
+  function resetHistory() {
+    known.clear();
+    for (const d of docs) known.set(d.id, pack(d));
+    undos = []; redos = [];
+    shownId = state.id;
+    lastSel = null;
+  }
+
+  // Poziva se pri svakom spremanju; bez stvarne razlike nema novog koraka
+  function record(group) {
+    const ids = wipe ? new Set([...known.keys(), ...docs.map(d => d.id)]) : new Set([...dirty, ...removed]);
+    const changes = [], now = getSel();
+    for (const id of ids) {
+      const d = docs.find(x => x.id === id);
+      const before = known.get(id) || null, after = d ? pack(d) : null;
+      if (before === after) continue;
+      changes.push({ id, before, after });
+      if (after) known.set(id, after); else known.delete(id);
+    }
+    if (changes.length) {
+      const top = undos[undos.length - 1];
+      if (group && top && top.group === group && top.changes[0].id === changes[0].id) { top.changes[0].after = changes[0].after; top.selTo = now; }
+      else undos.push({ changes, group, from: shownId, to: state.id, selFrom: lastSel, selTo: now });
+      if (undos.length > MAX_STEPS) undos.shift();
+      redos = [];
+    }
+    lastSel = now;
+    shownId = state.id;
+    historyButtons();
+  }
+  function endGroup() { const top = undos[undos.length - 1]; if (top) top.group = ''; }
+  function historyButtons() { btnUndo.disabled = !undos.length && !pending; btnRedo.disabled = !redos.length; }
+
+  function timeTravel(back) {
+    flush();
+    endGroup();
+    const step = (back ? undos : redos).pop();
+    if (!step) return;
+    (back ? redos : undos).push(step);
+    for (const ch of step.changes) {
+      const json = back ? ch.before : ch.after;
+      docs = docs.filter(d => d.id !== ch.id);
+      if (json) {
+        docs.push(JSON.parse(json));
+        known.set(ch.id, json);
+        dirty.add(ch.id); removed.delete(ch.id);
+      } else {
+        known.delete(ch.id);
+        dirty.delete(ch.id); removed.add(ch.id);
+      }
+    }
+    docs.sort((a, b) => a.order - b.order);
+    // prikaži dokument na kojem se promjena dogodila
+    const want = [step.changes.length === 1 ? step.changes[0].id : null, back ? step.from : step.to, state.id];
+    const target = want.map(id => docs.find(d => d.id === id)).find(Boolean) || docs[0];
+    const keep = target.id === state.id ? wrap.scrollTop : 0;
+    renderSide();
+    showDoc(target);
+    wrap.scrollTop = keep;
+    ed.focus({ preventScroll: true });
+    const p = back ? step.selFrom : step.selTo;
+    if (p) setSel(p);
+    showCaret();
+    schedule();
+  }
+  btnUndo.addEventListener('click', () => timeTravel(true));
+  btnRedo.addEventListener('click', () => timeTravel(false));
+  document.addEventListener('keydown', e => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if (k !== 'z' && k !== 'y') return;
+    // u poljima za ime ostaje poništavanje tipkanja iz preglednika
+    if (e.target === titleEl || e.target.tagName === 'INPUT') return;
+    e.preventDefault();
+    timeTravel(k === 'z' && !e.shiftKey);
+  });
+
+  // =====================================================================
+  //  DOKUMENTI
+  // =====================================================================
+  const listEl = $('docList');
+  $('bookName').textContent = BOOK;
+  $('bookName').title = BOOK;
+  const icon = document.createElement('link');
+  icon.rel = 'icon';
+  icon.type = 'image/svg+xml';
+  icon.href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString($('logo')));
+  document.head.appendChild(icon);
+
+  // Na širokom ekranu popis se skriva trajno, na mobitelu klizi preko dokumenta
+  const narrow = matchMedia('(max-width: 800px)');
+  const btnSide = $('btnSide');
+  function sideState() {
+    const cl = document.body.classList;
+    btnSide.setAttribute('aria-expanded', String(narrow.matches ? cl.contains('side-open') : !cl.contains('side-closed')));
+  }
+  function closeDrawer() { document.body.classList.remove('side-open'); sideState(); }
+  btnSide.addEventListener('click', () => {
+    if (narrow.matches) document.body.classList.toggle('side-open');
+    else { document.body.classList.toggle('side-closed'); settingsDirty = true; schedule(); }
+    sideState();
+  });
+  $('shade').addEventListener('click', closeDrawer);
+  narrow.addEventListener('change', closeDrawer);
+  // status je na širokom ekranu u zaglavlju, a na mobitelu u podnožju
+  function placeStatus() {
+    if (narrow.matches) document.querySelector('footer').append(statusEl);
+    else document.querySelector('.heading').after(statusEl);
+  }
+  narrow.addEventListener('change', placeStatus);
+  placeStatus();
+
+  // --- na užem ekranu: ⋮ otvara red naredbi, Aa traku za oblikovanje; nikad oboje ---
+  const menu = $('menu'), btnMenu = $('btnMenu'), btnFmt = $('btnFmt');
+  const menuOpen = () => menu.classList.contains('open');
+  function openMenu(on) {
+    menu.classList.toggle('open', on);
+    btnMenu.setAttribute('aria-expanded', String(on));
+    if (on) openFmt(false);
+  }
+  function openFmt(on) {
+    document.body.classList.toggle('fmt-open', on);
+    btnFmt.setAttribute('aria-expanded', String(on));
+    if (on) openMenu(false);
+  }
+  btnMenu.addEventListener('click', () => openMenu(!menuOpen()));
+  btnFmt.addEventListener('mousedown', e => e.preventDefault());
+  btnFmt.addEventListener('click', () => openFmt(!document.body.classList.contains('fmt-open')));
+  menu.addEventListener('click', e => { if (e.target.closest('button')) openMenu(false); });
+  document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('#menu, #btnMenu')) openMenu(false); });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+    if (menuOpen()) { openMenu(false); btnMenu.focus(); }
+    closeDrawer();
+  });
+  sideState();
+
+  function showNames() {
+    document.title = nameOf(state) + ' · ' + BOOK;
+    for (const li of listEl.children) {
+      const d = docs.find(x => x.id === li.dataset.id), on = d === state;
+      li.classList.toggle('on', on);
+      const b = li.querySelector('.open');
+      if (!b || !d) continue;
+      b.textContent = b.title = nameOf(d);
+      if (on) b.setAttribute('aria-current', 'page');
+      else b.removeAttribute('aria-current');
+      for (const [cls, text] of [['.ren', 'Promijeni ime: {0}'], ['.del', 'Obriši: {0}']]) {
+        const t = li.querySelector(cls);
+        if (t) { t.title = T(text, nameOf(d)); t.setAttribute('aria-label', t.title); }
+      }
+    }
+  }
+
+  function renderSide() {
+    listEl.replaceChildren(...docs.map(d => {
+      const li = document.createElement('li');
+      li.dataset.id = d.id;
+      const add = (cls, text, fn) => {
+        const b = document.createElement('button');
+        b.className = cls;
+        b.textContent = text;
+        b.addEventListener('click', fn);
+        li.append(b);
+        return b;
+      };
+      const open = add('open', '', () => { if (d !== state) switchTo(d); closeDrawer(); });
+      open.addEventListener('dblclick', () => startRename(d, li));
+      open.addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); startRename(d, li); } });
+      add('tool ren', '✎', () => startRename(d, li));
+      if (docs.length > 1) add('tool del', '×', () => deleteDoc(d));
+      return li;
+    }));
+    showNames();
+  }
+
+  function showDoc(d) {
+    state = d;
+    titleEl.textContent = d.name;
+    render(d.html);
+    wrap.scrollTop = 0;
+    lastSel = null;
+    showNames();
+    updateInfo();
+    syncBar();
+  }
+
+  function switchTo(d) {
+    flush();
+    endGroup();
+    showDoc(d);
+    settingsDirty = true;
+    schedule();
+  }
+
+  function addDoc(name, html) {
+    flush();
+    const d = makeDoc(name, Math.max(...docs.map(x => x.order)) + 1);
+    if (html) d.html = html;
+    docs.push(d);
+    dirty.add(d.id);
+    renderSide();
+    showDoc(d);
+    settingsDirty = true;
+    schedule();
+    listEl.lastElementChild.scrollIntoView({ block: 'nearest' });
+  }
+  $('btnNew').addEventListener('click', () => {
+    addDoc('');
+    closeDrawer();
+    titleEl.focus();
+  });
+
+  const words = el => {
+    const t = [...el.querySelectorAll('p,h1,h2,h3,h4,h5,h6,pre,li,td,th')].map(b => ownText(b)).join('\n');
+    return [(t.match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}'’_-]*/gu) || []).length, [...t.replace(/\n/g, '')].length];
+  };
+
+  async function deleteDoc(d) {
+    flush();
+    const yes = await ask({
+      title: T('Obrisati dokument "{0}"?', nameOf(d)),
+      text: T('Riječi u dokumentu: {0}.', words(parseHtml(d.html))[0]) + ' ' + T(CAN_UNDO),
+      yes: T('Obriši'),
+    });
+    if (!yes) return;
+    const i = docs.indexOf(d);
+    docs.splice(i, 1);
+    dirty.delete(d.id);
+    removed.add(d.id);
+    if (d === state) showDoc(docs[Math.min(i, docs.length - 1)]);
+    renderSide();
+    schedule();
+    ed.focus({ preventScroll: true });
+  }
+
+  function setName(d, name, group = '') {
+    name = name.replace(/\s+/g, ' ').trim().normalize('NFC').slice(0, 120);
+    if (name === d.name) return;
+    d.name = name;
+    dirty.add(d.id);
+    showNames();
+    schedule(group ? 300 : 0, group);
+  }
+
+  function startRename(d, li) {
+    const inp = document.createElement('input');
+    inp.value = d.name;
+    inp.maxLength = 120;
+    inp.spellcheck = false;
+    inp.setAttribute('aria-label', T('Ime dokumenta'));
+    let done = false;
+    const finish = commit => {
+      if (done) return;
+      done = true;
+      if (commit) { flush(); setName(d, inp.value); if (d === state) titleEl.textContent = d.name; }
+      renderSide();
+    };
+    inp.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== 'Escape') return;
+      e.preventDefault();
+      finish(e.key === 'Enter');
+      ed.focus({ preventScroll: true });
+    });
+    inp.addEventListener('blur', () => finish(true));
+    li.replaceChildren(inp);
+    inp.focus();
+    inp.select();
+  }
+
+  titleEl.addEventListener('focus', () => flush());
+  titleEl.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); titleEl.blur(); ed.focus(); if (!getSel()) caretStart(ed.firstElementChild); }
+  });
+  titleEl.addEventListener('paste', e => {
+    e.preventDefault();
+    document.execCommand('insertText', false, e.clipboardData.getData('text/plain').replace(/\s+/g, ' '));
+  });
+  titleEl.addEventListener('drop', e => e.preventDefault());
+  titleEl.addEventListener('input', () => {
+    if (!titleEl.textContent.trim()) titleEl.innerHTML = '';
+    setName(state, titleEl.textContent, 'title');
+  });
+  titleEl.addEventListener('blur', () => { titleEl.scrollLeft = 0; if (titleEl.textContent !== state.name) titleEl.textContent = state.name; endGroup(); });
+
+  // =====================================================================
+  //  UREĐIVANJE
+  // =====================================================================
+  const TB = 'p,h1,h2,h3,h4,h5,h6,pre,li,td,th';
+  const up = (n, q) => { const el = n && (n.nodeType === 1 ? n : n.parentElement), r = el && el.closest(q); return r && r !== ed && ed.contains(r) ? r : null; };
+  const blockOf = n => up(n, TB);
+  const make = (tag, html = '') => { const el = document.createElement(tag); el.innerHTML = html; return el; };
+  const ownNodes = el => { const k = [...el.childNodes], i = k.findIndex(isBlock); return i < 0 ? k : k.slice(0, i); };
+  const ownText = el => ownNodes(el).map(n => n.textContent).join('');
+  const isEmpty = el => !ownText(el) && ownNodes(el).filter(n => n.localName === 'br' || n.nodeType === 1 && n.querySelector('br')).length < 2;
+  const isList = n => !!n && (n.localName === 'ul' || n.localName === 'ol');
+
+  function ensureTail() {
+    const l = ed.lastElementChild;
+    if (!l || !/^(p|h[1-6]|ul|ol)$/.test(l.localName)) ed.append(make('p', '<br>'));
+  }
+  function render(html) { ed.innerHTML = html; ensureTail(); }
+
+  // Preglednik zna ostaviti <div>, <span> ili popis u odlomku; tada se sadržaj složi iznova
+  function odd() {
+    return !!ed.querySelector('div,span,font,strong,em,strike,del,[style],p p,p ul,p ol,p pre,p table,p blockquote,ul>ul,ul>ol,ol>ul,ol>ol,h1 p,h1 ul,h2 ul,h3 ul,pre>:not(br),li:empty,p:empty,td:empty,th:empty,tr:empty,ul:empty,ol:empty,blockquote:empty,table:not(:has(td,th))')
+      || [...ed.childNodes].some(n => !isBlock(n))
+      || [...ed.querySelectorAll('blockquote')].some(q => [...q.childNodes].some(n => !isBlock(n)));
+  }
+  function tidy() {
+    if (odd()) {
+      const p = getSel();
+      ed.innerHTML = clean(ed);
+      ensureTail();
+      if (p) setSel(p);
+    } else ensureTail();
+  }
+
+  // --- tipkanje se sprema s malom odgodom; flush() to napravi odmah ---
+  let pending = false, flushTimer = null, composing = false;
+  let typeGroup = '', groupKind = '', groupAt = 0, lastAt = 0;
+  function flush() {
+    clearTimeout(flushTimer);
+    if (!pending) return;
+    pending = false;
+    const html = clean(ed);
+    if (html !== state.html) { state.html = html; dirty.add(state.id); }
+    schedule(300, typeGroup);
+    updateInfo();
+  }
+  function typed(kind) {
+    const now = Date.now();
+    // novi korak poništavanja nakon stanke, promjene vrste unosa ili duljeg tipkanja
+    if (!typeGroup || kind !== groupKind || now - lastAt > 1200 || now - groupAt > 6000) {
+      flush();
+      typeGroup = 'type' + now + Math.random(); groupKind = kind; groupAt = now;
+    }
+    lastAt = now;
+    pending = true;
+    historyButtons();
+    clearTimeout(flushTimer);
+    flushTimer = setTimeout(flush, 250);
+    mark();
+  }
+  function mark() { ed.classList.toggle('empty', ed.children.length === 1 && ed.firstChild.localName === 'p' && isEmpty(ed.firstChild)); }
+
+  function updateInfo() {
+    const [w, c] = words(ed);
+    $('info').textContent = T('Riječi: {0} · Znakova: {1}', w, c);
+    mark();
+  }
+
+  // Naredba: jedan korak poništavanja, s kursorom vraćenim u tekst
+  let savedSel = null;
+  function run(fn) {
+    flush();
+    if (!getSel() || document.activeElement !== ed) {
+      const keep = getSel() || savedSel;
+      ed.focus({ preventScroll: true });
+      if (keep) setSel(keep); else caretStart(ed.firstElementChild);
+    }
+    lastSel = getSel();
+    fn();
+    tidy();
+    typeGroup = '';
+    pending = true;
+    flush();
+    endGroup();
+    showCaret();
+    syncBar();
+  }
+
+  const rng = () => sel().getRangeAt(0);
+  function ownRange(el) {
+    const r = document.createRange(), n = ownNodes(el);
+    r.setStart(el, 0);
+    r.setEnd(el, n.length);
+    return r;
+  }
+  // Blokovi teksta koje odabir dotiče
+  function selBlocks() {
+    const r = rng();
+    if (r.collapsed) { const b = blockOf(r.startContainer); return b ? [b] : []; }
+    return [...ed.querySelectorAll(TB)].filter(el => {
+      if (el.localName === 'li' && isBlock(el.firstChild || el)) return false;
+      const o = ownRange(el);
+      const c1 = r.compareBoundaryPoints(Range.END_TO_START, o), c2 = r.compareBoundaryPoints(Range.START_TO_END, o);
+      if (c1 > 0 || c2 < 0) return false;            // odabir je iza ili ispred
+      if (c2 === 0 || !r.toString()) return c2 > 0;
+      // odabir koji završava na samom početku bloka ne uključuje taj blok
+      const t = document.createRange();
+      t.setStart(el, 0); t.setEnd(r.endContainer, r.endOffset);
+      return !(el.contains(r.endContainer) && !t.toString()) || el.contains(r.startContainer);
+    });
+  }
+  function atStart(b) {
+    const r = document.createRange();
+    r.setStart(b, 0);
+    r.setEnd(rng().startContainer, rng().startOffset);
+    return !r.toString() && !r.cloneContents().querySelector('br');
+  }
+  function atEnd(b) {
+    const o = ownRange(b), r = document.createRange();
+    r.setStart(rng().endContainer, rng().endOffset);
+    if (r.compareBoundaryPoints(Range.START_TO_END, o) < 0) return false;
+    r.setEnd(o.endContainer, o.endOffset);
+    return !r.toString();
+  }
+  function fill(el) {
+    if (ownText(el) || ownNodes(el).some(n => n.localName === 'br')) return;
+    let n = el;
+    for (;;) { const f = [...n.childNodes].find(c => c.nodeType === 1 && !isBlock(c)); if (!f) break; n = f; }
+    if (n.querySelector(':scope > br')) return;
+    if (n === el) el.prepend(make('br')); else n.append(make('br'));
+  }
+  function rename(el, tag) {
+    const x = make(tag);
+    x.append(...el.childNodes);
+    el.replaceWith(x);
+    return x;
+  }
+
+  // --- popisi ---
+  function outdent(li) {
+    const list = li.parentElement, host = list.parentElement;
+    const after = [...list.children].slice([...list.children].indexOf(li) + 1);
+    if (host && host.localName === 'li') {
+      if (after.length) {
+        const l = isList(li.lastElementChild) && li.lastElementChild.localName === list.localName ? li.lastElementChild : li.appendChild(make(list.localName));
+        l.append(...after);
+      }
+      host.after(li);
+      if (!list.children.length) list.remove();
+      return li;
+    }
+    const p = make('p');
+    p.append(...ownNodes(li));
+    const rest = [...li.childNodes];
+    list.after(p);
+    fill(p);
+    let at = p;
+    for (const n of rest) { at.after(n); at = n; }
+    if (after.length) { const l = make(list.localName); l.append(...after); if (isList(at) && at.localName === l.localName) at.append(...l.children); else at.after(l); }
+    li.remove();
+    if (!list.children.length) list.remove();
+    return p;
+  }
+  function indent(li) {
+    const prev = li.previousElementSibling, tag = li.parentElement.localName;
+    if (!prev) return;
+    const last = prev.lastElementChild;
+    if (isList(last) && last.localName === tag) last.append(li);
+    else prev.appendChild(make(tag)).append(li);
+  }
+  // odabrane stavke, bez onih čija je nadređena stavka također odabrana
+  function selItems(all) {
+    const list = [...new Set(selBlocks().map(b => up(b, 'li')).filter(Boolean))];
+    return all ? list : list.filter(li => !list.some(o => o !== li && o.contains(li)));
+  }
+  function shiftItems(out) {
+    const p = getSel();
+    for (const li of selItems()) {
+      if (!out) indent(li);
+      else if (li.parentElement.parentElement.localName === 'li') outdent(li);
+    }
+    setSel(p);
+  }
+  const listKind = li => li.hasAttribute('data-done') ? 'task' : li.parentElement.localName;
+  function setKind(li, kind) {
+    if (kind === 'task') { if (!li.hasAttribute('data-done')) li.dataset.done = '0'; }
+    else li.removeAttribute('data-done');
+  }
+
+  // Najbliži element koji sadrži cijele blokove i sve ih obuhvaća
+  function units() {
+    const r = rng(), box = up(r.commonAncestorContainer, 'blockquote') || ed;
+    const bs = selBlocks();
+    return [box, [...box.children].filter(c => bs.some(b => c === b || c.contains(b)))];
+  }
+  const inTable = () => { const r = rng(); return up(r.startContainer, 'td,th') || up(r.endContainer, 'td,th'); };
+
+  function toggleList(kind) {
+    if (inTable()) return;
+    const p = getSel(), tag = kind === 'ol' ? 'ol' : 'ul';
+    const bs = selBlocks(), items = selItems(true);
+    if (bs.length && bs.every(b => up(b, 'li'))) {
+      if (items.every(li => listKind(li) === kind)) {
+        for (let li of items) while (li && li.localName === 'li') li = outdent(li);
+      } else for (const l of new Set(items.map(li => li.parentElement))) {
+        for (const li of l.children) setKind(li, kind);
+        if (l.localName !== tag) rename(l, tag);
+      }
+      setSel(p);
+      return;
+    }
+    const list = make(tag);
+    let first = null;
+    for (const u of units()[1]) {
+      if (u.localName === 'hr' || u.localName === 'table') continue;
+      if (!first) { first = u; u.before(list); }
+      if (isList(u)) { list.append(...u.children); u.remove(); }
+      else if (u.localName === 'pre' || u.localName === 'blockquote') {
+        for (const t of u.localName === 'pre' ? preText(u).split('\n').map(esc) : [...u.children].map(c => /^(p|h\d)$/.test(c.localName) ? c.innerHTML : '<br>' + c.outerHTML)) list.append(make('li', t || '<br>'));
+        u.remove();
+      } else { const li = make('li'); li.append(...u.childNodes); list.append(li); u.remove(); }
+    }
+    if (!first) { list.remove(); return; }
+    for (const li of list.children) setKind(li, kind);
+    // spoji sa susjednim popisom iste vrste
+    const same = l => isList(l) && l.localName === tag && l.firstElementChild && listKind(l.firstElementChild) === kind;
+    if (same(list.nextElementSibling)) { list.append(...list.nextElementSibling.children); list.nextElementSibling.remove(); }
+    if (same(list.previousElementSibling)) { list.previousElementSibling.append(...list.children); list.remove(); }
+    setSel(p);
+  }
+
+  // --- vrsta odlomka ---
+  function setBlock(tag) {
+    if (inTable()) return;
+    const p = getSel();
+    if (tag === 'quote') {
+      const [box, us] = units();
+      if (box !== ed || !us.length) return;
+      if (us.length === 1 && us[0].localName === 'blockquote') return;
+      const q = make('blockquote');
+      us[0].before(q);
+      for (const u of us) { if (u.localName === 'blockquote') q.append(...u.children); else q.append(u); if (!u.parentNode || u.localName === 'blockquote') u.remove(); }
+      setSel(p);
+      return;
+    }
+    // "Tekst" u citatu vraća odlomke iz citata
+    if (tag === 'p') {
+      const blocks = selBlocks();
+      for (const q of new Set(blocks.map(b => up(b, 'blockquote')).filter(Boolean))) {
+        const us = [...q.children].filter(c => blocks.some(b => c.contains(b))), after = [...q.children].slice([...q.children].indexOf(us[us.length - 1]) + 1);
+        if (after.length) { const q2 = make('blockquote'); q2.append(...after); q.after(q2); }
+        q.after(...us);
+        if (!q.children.length) q.remove();
+      }
+    }
+    for (const li of selItems(true)) for (let x = li; x && x.localName === 'li';) x = outdent(x);
+    setSel(p);
+    const bs = selBlocks();
+    if (tag === 'pre') {
+      const text = bs.map(b => b.localName === 'pre' ? preText(b) : preText(b)).join('\n');
+      const box = document.createElement('div');
+      box.innerHTML = preHtml(text);
+      if (!bs.length) return;
+      bs[0].before(box.firstChild);
+      bs.forEach(b => b.remove());
+      setSel(p);
+      return;
+    }
+    for (const b of bs) {
+      if (b.localName === tag || !/^(p|h\d|pre)$/.test(b.localName)) continue;
+      if (b.localName === 'pre') b.replaceWith(...preText(b).split('\n').map(t => make(tag, esc(t) || '<br>')));
+      else rename(b, tag);
+    }
+    setSel(p);
+  }
+
+  // --- oznake teksta ---
+  function textRanges() {
+    const r = rng();
+    return selBlocks().filter(b => b.localName !== 'pre').map(b => {
+      const o = ownRange(b);
+      if (r.compareBoundaryPoints(Range.START_TO_START, o) > 0) o.setStart(r.startContainer, r.startOffset);
+      if (r.compareBoundaryPoints(Range.END_TO_END, o) < 0) o.setEnd(r.endContainer, r.endOffset);
+      return o;
+    }).filter(o => o.toString());
+  }
+  function exec(cmd, val) {
+    document.execCommand('styleWithCSS', false, false);
+    document.execCommand(cmd, false, val);
+  }
+  function inlineCmd(cmd) { if (selBlocks().some(b => b.localName !== 'pre')) exec(cmd); }
+
+  function toggleCode() {
+    const c = up(rng().startContainer, 'code');
+    if (c) { const p = getSel(); c.replaceWith(...c.childNodes); setSel(p); return; }
+    if (rng().collapsed) {   // bez odabira: riječ pod kursorom
+      const s = sel(), n = s.focusNode, o = s.focusOffset;
+      if (n.nodeType !== 3) return;
+      const a = /[^\s]*$/.exec(n.data.slice(0, o))[0].length, b = /^[^\s]*/.exec(n.data.slice(o))[0].length;
+      if (!a && !b) return;
+      s.setBaseAndExtent(n, o - a, n, o + b);
+    }
+    const p = getSel();
+    for (const r of textRanges().reverse()) {
+      const x = document.createElement('code');
+      x.textContent = r.toString();
+      r.deleteContents();
+      r.insertNode(x);
+    }
+    setSel(p);
+  }
+  function clearMarks() {
+    const p = getSel();
+    if (rng().collapsed) return;
+    exec('removeFormat');
+    exec('unlink');
+    setSel(p);
+    for (const c of ed.querySelectorAll('code')) if (rng().intersectsNode(c)) c.replaceWith(...c.childNodes);
+    setSel(p);
+  }
+
+  // --- poveznica ---
+  let linkSel = null;
+  function openLink() {
+    flush();
+    const p = getSel() || savedSel;
+    if (!p) return;
+    if (!getSel()) setSel(p);
+    const a = up(rng().startContainer, 'a') || up(rng().endContainer, 'a');
+    if (a) { const r = document.createRange(); r.selectNodeContents(a); sel().removeAllRanges(); sel().addRange(r); }
+    linkSel = getSel();
+    const t = sel().toString().trim();
+    $('linkUrl').value = a ? a.getAttribute('href') : toUrl(t);
+    $('linkErr').textContent = '';
+    $('linkDel').hidden = !a;
+    linkEl.showModal();
+    $('linkUrl').select();
+  }
+  function toUrl(t) {
+    t = t.trim();
+    if (!t || /\s/.test(t)) return '';
+    if (/^[a-z][a-z\d+.-]*:/i.test(t) && !/^[\w.-]+:\d+(\/|$)/.test(t)) return safeUrl(t);
+    if (/^[^@/]+@[^@/]+\.[^@/]+$/.test(t)) return 'mailto:' + t;
+    return /^[^/]+\.[^/.\s]{2,}(:\d+)?([/?#]|$)|^localhost\b|^[\w.-]+:\d+(\/|$)/.test(t) ? safeUrl('https://' + t) : '';
+  }
+  linkEl.querySelector('form').addEventListener('submit', e => {
+    e.preventDefault();
+    const u = toUrl($('linkUrl').value);
+    if (!u) { $('linkErr').textContent = T('Adresa mora biti web-adresa (http, https) ili e-mail.'); $('linkUrl').focus(); return; }
+    linkEl.close();
+    run(() => {
+      setSel(linkSel);
+      if (rng().collapsed) {
+        const a = make('a'); a.href = u; a.textContent = u.replace(/^mailto:/i, '');
+        const r = rng();
+        r.insertNode(a);
+        const br = a.nextSibling;
+        if (br && br.localName === 'br' && !br.nextSibling) br.remove();
+        r.setStartAfter(a); r.collapse(true);
+        sel().removeAllRanges(); sel().addRange(r);
+      } else exec('createLink', u);
+    });
+  });
+  $('linkNo').addEventListener('click', () => { linkEl.close(); ed.focus(); setSel(linkSel); });
+  $('linkDel').addEventListener('click', () => { linkEl.close(); run(() => { setSel(linkSel); exec('unlink'); }); });
+
+  // --- tablice ---
+  function insertBlock(el) {
+    const [box, us] = units();
+    const u = us[us.length - 1] || box.lastElementChild;
+    if (/^p$/.test(u.localName) && isEmpty(u)) u.replaceWith(el); else u.after(el);
+    if (!el.nextElementSibling) el.after(make('p', '<br>'));
+    return el;
+  }
+  const rowHtml = (n, tag = 'td') => `<${tag}><br></${tag}>`.repeat(n);
+  function tableCmd(c) {
+    const cell = inTable();
+    if (!cell) return;
+    const tr = cell.parentElement, tb = up(cell, 'table'), i = cell.cellIndex, rows = [...tb.rows];
+    const drop = () => { const n = tb.nextElementSibling || ed.appendChild(make('p', '<br>')); tb.remove(); caretStart(n); };
+    if (c === 'table-') drop();
+    else if (c === 'row+') { const r = make('tr', rowHtml(tr.cells.length)); tr.after(r); caretStart(r.cells[i]); }
+    else if (c === 'col+') { for (const r of rows) r.cells[i].after(make(r.rowIndex ? 'td' : 'th', '<br>')); caretStart(tr.cells[i + 1]); }
+    else if (c === 'row-') {
+      if (rows.length === 1) return drop();
+      const next = rows[tr.rowIndex + 1] || rows[tr.rowIndex - 1];
+      tr.remove();
+      [...tb.rows[0].cells].forEach(x => { if (x.localName === 'td') rename(x, 'th'); });
+      caretStart((next.isConnected ? next : tb.rows[0]).cells[i]);
+    } else if (c === 'col-') {
+      if (tr.cells.length === 1) return drop();
+      for (const r of rows) r.cells[i].remove();
+      caretStart(tr.cells[Math.min(i, tr.cells.length - 1)]);
+    }
+  }
+  function moveCell(back) {
+    const cell = inTable(), cells = [...up(cell, 'table').querySelectorAll('th,td')];
+    const next = cells[cells.indexOf(cell) + (back ? -1 : 1)];
+    if (next) {
+      caretStart(next);
+      const r = ownRange(next);
+      if (r.toString()) { sel().removeAllRanges(); sel().addRange(r); }
+      showCaret();
+    } else if (!back) run(() => tableCmd('row+'));
+    if (!next && !back) { const c = inTable(); if (c) caretStart(c.parentElement.cells[0]); }
+  }
+
+  const COMMANDS = {
+    bold: () => inlineCmd('bold'),
+    italic: () => inlineCmd('italic'),
+    strike: () => inlineCmd('strikeThrough'),
+    code: toggleCode,
+    clear: clearMarks,
+    ul: () => toggleList('ul'),
+    ol: () => toggleList('ol'),
+    task: () => toggleList('task'),
+    table: () => { if (!inTable()) caretStart(insertBlock(make('table', `<tbody><tr>${rowHtml(3, 'th')}</tr>${`<tr>${rowHtml(3)}</tr>`.repeat(2)}</tbody>`)).rows[0].cells[0]); },
+    hr: () => { if (!inTable()) caretStart(insertBlock(make('hr')).nextElementSibling); },
+  };
+  const bar = $('fmtbar'), fBlock = $('fBlock');
+  // gumb ne smije preuzeti fokus, da odabir teksta ostane
+  bar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const c = b.dataset.c;
+    if (c === 'link') openLink();
+    else run(COMMANDS[c] || (() => tableCmd(c)));
+  });
+  fBlock.addEventListener('change', () => { const v = fBlock.value; run(() => setBlock(v)); });
+
+  function syncBar() {
+    const s = sel();
+    if (!s.rangeCount || !inEd(s.focusNode)) return;
+    const n = rng().startContainer, b = blockOf(n), li = up(n, 'li'), cell = inTable();
+    const t = b ? b.localName : 'p';
+    fBlock.value = t === 'pre' ? 'pre' : /^h/.test(t) ? (+t[1] > 3 ? 'h3' : t) : up(n, 'blockquote') ? 'quote' : 'p';
+    fBlock.disabled = !!cell;
+    const state = q => { try { return document.queryCommandState(q); } catch (e) { return false; } };
+    const on = {
+      bold: state('bold'), italic: state('italic'), strike: state('strikeThrough'),
+      code: !!up(n, 'code'), link: !!up(n, 'a'),
+      ul: !!li && listKind(li) === 'ul', ol: !!li && listKind(li) === 'ol', task: !!li && listKind(li) === 'task',
+    };
+    for (const x of bar.querySelectorAll('[data-c]')) {
+      const k = x.dataset.c;
+      if (k in on) { x.classList.toggle('on', on[k]); x.setAttribute('aria-pressed', String(on[k])); }
+      if (/^(ul|ol|task|table|hr)$/.test(k)) x.disabled = !!cell;
+    }
+    $('tblbar').hidden = !cell;
+  }
+  document.addEventListener('selectionchange', () => {
+    const p = getSel();
+    if (!p) return;
+    savedSel = p;
+    if (!pending) lastSel = p;
+    syncBar();
+  });
+
+  // --- Enter ---
+  function splitBlock(b, tag) {
+    const r = document.createRange();
+    r.setStart(rng().startContainer, rng().startOffset);
+    r.setEnd(b, b.childNodes.length);
+    const x = make(tag);
+    x.append(r.extractContents());
+    // extractContents ponavlja i omotač bloka samo ako je kursor bio dublje u njemu
+    b.after(x);
+    fill(b); fill(x);
+    return x;
+  }
+  function enter() {
+    if (!rng().collapsed) { document.execCommand('delete'); tidy(); }
+    const b = blockOf(rng().startContainer);
+    if (!b) return;
+    const t = b.localName;
+    if (t === 'td' || t === 'th') { exec('insertLineBreak'); return; }
+    if (t === 'pre') {
+      const text = preText(b);
+      const at = posOf(rng().startContainer, rng().startOffset) - posOf(b, 0);
+      if (at >= text.length && text.endsWith('\n\n')) {   // treći Enter na kraju izlazi iz bloka
+        const p = make('p', '<br>');
+        b.after(p);
+        const box = make('div', preHtml(text.replace(/\n\n$/, ''), b.dataset.lang));
+        b.replaceWith(box.firstChild);
+        caretStart(p);
+      } else insertPre('\n');
+      return;
+    }
+    const own = ownText(b);
+    if (t === 'p' && !up(b, 'li') && (own === '---' || /^```[\w+#.-]*$/.test(own))) {
+      if (own === '---') { const h = make('hr'); b.replaceWith(h); const p = make('p', '<br>'); h.after(p); caretStart(p); }
+      else { const box = make('div', preHtml('', own.slice(3))), pre = box.firstChild; b.replaceWith(pre); caretStart(pre); }
+      return;
+    }
+    if (t === 'li') {
+      if (isEmpty(b)) { caretStart(outdent(b)); return; }
+      const x = splitBlock(b, 'li');
+      if (b.hasAttribute('data-done')) { x.dataset.done = isEmpty(b) ? b.dataset.done : '0'; if (isEmpty(b)) b.dataset.done = '0'; }
+      caretStart(x);
+      return;
+    }
+    const q = b.parentElement.localName === 'blockquote' ? b.parentElement : null;
+    if (q && isEmpty(b)) {
+      const after = [...q.children].slice([...q.children].indexOf(b) + 1);
+      q.after(b);
+      if (after.length) { const q2 = make('blockquote'); q2.append(...after); b.after(q2); }
+      if (!q.children.length) q.remove();
+      caretStart(b);
+      return;
+    }
+    const start = atStart(b) && !isEmpty(b);
+    const x = splitBlock(b, t !== 'p' && !start && isEmptyAfter(b) ? 'p' : t);
+    if (start && t !== 'p') rename(b, 'p');
+    caretStart(x);
+  }
+  function isEmptyAfter(b) { return atEnd(b); }
+  function insertPre(text) {
+    const b = up(rng().startContainer, 'pre');
+    const a = posOf(rng().startContainer, rng().startOffset), base = posOf(b, 0);
+    const old = preText(b), at = Math.min(a - base, old.length);
+    const box = make('div', preHtml(old.slice(0, at) + text + old.slice(at), b.dataset.lang)), pre = box.firstChild;
+    b.replaceWith(pre);
+    caret(pre.firstChild, at + text.length);
+  }
+
+  // --- Backspace na početku bloka; vraća true ako je obavljen ---
+  function backAction() {
+    if (!rng().collapsed) return null;
+    const b = blockOf(rng().startContainer);
+    if (!b || !atStart(b)) return null;
+    const t = b.localName;
+    if (t === 'td' || t === 'th') return () => {};
+    if (t === 'li') return () => caretStart(outdent(b));
+    if (up(b, 'li')) return null;
+    if (/^h/.test(t)) return () => caretStart(rename(b, 'p'));
+    if (t === 'pre') return () => { const p = getSel(); setBlock('p'); setSel(p); };
+    const prev = b.previousElementSibling;
+    if (!prev && b.parentElement.localName === 'blockquote') return () => { const q = b.parentElement; q.before(b); if (!q.children.length) q.remove(); caretStart(b); };
+    if (!prev) return null;
+    if (prev.localName === 'hr') return () => prev.remove();
+    if (/^(table|pre|blockquote|ul|ol)$/.test(prev.localName)) {
+      const last = prev.localName === 'pre' ? prev : [...prev.querySelectorAll(TB)].pop();
+      if (isEmpty(b) || prev.localName === 'table') return () => { if (isEmpty(b)) b.remove(); if (last) caretEnd(last); };
+    }
+    return null;
+  }
+
+  // --- oznake na početku retka: "# ", "- ", "1. ", "[] ", "> " ---
+  function shortcut() {
+    const s = sel(), n = s.focusNode;
+    if (!s.isCollapsed || !n || n.nodeType !== 3) return false;
+    const b = blockOf(n);
+    if (!b || !/^(p|li)$/.test(b.localName)) return false;
+    const r = document.createRange();
+    r.setStart(b, 0); r.setEnd(n, s.focusOffset);
+    const m = /^(#{1,3}|[-*]|1[.)]|\[[ xX]?\]|>)[ \u00a0]$/.exec(r.toString());
+    if (!m || b.localName === 'li' && m[1][0] !== '[' || up(b, 'li') && b.localName === 'p') return false;
+    flush();                       // Ctrl+Z vraća upisanu oznaku
+    run(() => {
+      const d = document.createRange();
+      d.setStart(b, 0); d.setEnd(sel().focusNode, sel().focusOffset);
+      d.deleteContents();
+      fill(b);
+      caretStart(b);
+      const k = m[1];
+      if (k[0] === '#') setBlock('h' + k.length);
+      else if (k === '>') setBlock('quote');
+      else if (k[0] === '[') {
+        if (b.localName === 'li') b.dataset.done = '0'; else toggleList('task');
+        if (/x/i.test(k)) { const li = up(sel().focusNode, 'li'); if (li) li.dataset.done = '1'; }
+      } else toggleList(/\d/.test(k) ? 'ol' : 'ul');
+    });
+    return true;
+  }
+  // `tekst` -> kod. Razmak se doda sam; ako ga korisnik ipak upiše, ne udvostručuje se.
+  let autoSpace = false;
+  function codeShortcut() {
+    const n = sel().focusNode, o = sel().focusOffset;
+    if (!n || n.nodeType !== 3 || up(n, 'pre, code')) return;
+    const m = /`([^`\s](?:[^`]*[^`\s])?)`$/.exec(n.data.slice(0, o));
+    if (!m) return;
+    run(() => {
+      const c = document.createElement('code'), rest = n.splitText(o), at = n.splitText(o - m[0].length);
+      c.textContent = m[1];
+      at.replaceWith(c);
+      if (!rest.data) { rest.data = ' '; autoSpace = true; }   // da se tipkanje nastavi izvan koda
+      caret(rest, rest.data[0] === ' ' ? 1 : 0);
+    });
+  }
+
+  ed.addEventListener('beforeinput', e => {
+    const t = e.inputType;
+    const own = fn => { e.preventDefault(); run(fn); };
+    if (autoSpace) {
+      autoSpace = false;
+      if (t === 'insertText' && rng().collapsed) {
+        if (e.data === ' ') { e.preventDefault(); return; }
+        const s = sel(), n = s.focusNode, o = s.focusOffset;
+        if (/^[.,;:!?)]$/.test(e.data) && n.nodeType === 3 && n.data[o - 1] === ' ') { e.preventDefault(); run(() => { n.data = n.data.slice(0, o - 1) + e.data + n.data.slice(o); caret(n, o); }); return; }
+      }
+    }
+    if (t === 'historyUndo' || t === 'historyRedo') { e.preventDefault(); timeTravel(t === 'historyUndo'); }
+    else if (composing) return;
+    else if (t === 'insertParagraph') own(enter);
+    else if (t === 'insertLineBreak' && up(rng().startContainer, 'pre')) own(enter);
+    else if (t === 'formatUnderline' || t === 'insertFromDrop' || t === 'deleteByDrag' || /^format(Justify|Font|BackColor|SetBlock)/.test(t)) e.preventDefault();
+    else if (/^delete(Content|Word|SoftLine|HardLine)Backward$/.test(t)) { const f = backAction(); if (f) own(f); }
+  });
+  ed.addEventListener('input', e => {
+    if (e.isComposing) return;
+    tidy();
+    const t = e.inputType || '';
+    typed(/^delete/.test(t) ? 'delete' : 'insert');
+    if (t === 'insertText' && (e.data === ' ' || e.data === '\u00a0')) shortcut();
+    else if (t === 'insertText' && e.data === '`') codeShortcut();
+  });
+  ed.addEventListener('compositionstart', () => { composing = true; });
+  ed.addEventListener('compositionend', () => { composing = false; setTimeout(() => { tidy(); typed('insert'); }); });
+
+  const toggleTask = li => run(() => { li.dataset.done = li.dataset.done === '1' ? '0' : '1'; });
+  ed.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    const mod = (e.ctrlKey || e.metaKey) && !e.altKey, k = e.key.toLowerCase();
+    if (!sel().rangeCount || !inEd(sel().focusNode)) return;
+    const n = rng().startContainer;
+    if (mod && !e.shiftKey && 'biku'.includes(k) && k.length === 1) {
+      e.preventDefault();
+      if (k === 'k') openLink();
+      else if (k !== 'u') run(COMMANDS[k === 'b' ? 'bold' : 'italic']);
+    } else if (mod && k === 'enter') {
+      const li = up(n, 'li[data-done]');
+      e.preventDefault();
+      if (li) toggleTask(li);
+    } else if (k === 'tab' && !mod && !e.altKey) {
+      if (inTable()) { e.preventDefault(); moveCell(e.shiftKey); }
+      else if (up(n, 'li')) { e.preventDefault(); run(() => shiftItems(e.shiftKey)); }
+      else if (up(n, 'pre') && !e.shiftKey && rng().collapsed) { e.preventDefault(); run(() => insertPre('  ')); }
+    } else if (k === 'arrowright' && !mod && !e.shiftKey && rng().collapsed) {
+      const c = up(n, 'code');
+      if (c && !c.nextSibling && atEnd(c)) { e.preventDefault(); run(() => { const s = document.createTextNode(' '); c.after(s); caret(s, 1); }); }
+    }
+  });
+  ed.addEventListener('mousedown', e => {
+    autoSpace = false;
+    const li = e.target;
+    if (e.button || li.localName !== 'li' || !li.hasAttribute('data-done')) return;
+    const r = li.getBoundingClientRect();
+    if (e.clientX >= r.left || e.clientY > r.top + 30) return;
+    e.preventDefault();
+    toggleTask(li);
+  });
+  ed.addEventListener('click', e => {
+    const a = up(e.target, 'a');
+    if (!a) return;
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) window.open(a.href, '_blank', 'noopener');
+  });
+  // klik ispod teksta stavlja kursor na kraj
+  wrap.addEventListener('mousedown', e => {
+    if (e.target !== wrap || e.offsetX > wrap.clientWidth) return;
+    e.preventDefault();
+    ed.focus({ preventScroll: true });
+    caretEnd([...ed.querySelectorAll(TB)].pop());
+  });
+
+  // --- lijepljenje ---
+  function pasteBlocks(html) {
+    if (!rng().collapsed) { document.execCommand('delete'); tidy(); }
+    const box = make('div', html), kids = [...box.children];
+    const b = blockOf(rng().startContainer);
+    if (!b || !kids.length) return;
+    if (/^t[dh]$/.test(b.localName) || kids.length === 1 && kids[0].localName === 'p') {
+      const f = document.createDocumentFragment();
+      if (kids.length === 1 && kids[0].localName === 'p') f.append(...kids[0].childNodes);
+      else f.append(...make('div', runsHtml(cellRuns(box, {}, false))).childNodes);
+      insertInline(f, b);
+      return;
+    }
+    const li = up(b, 'li');
+    const tail = splitBlock(b, b.localName);
+    let at = b, last;
+    const add = x => { at.after(x); at = last = x; };
+    for (const k of kids) {
+      if (li && b === li) {
+        if (isList(k)) for (const x of [...k.children]) add(x);
+        else if (/^(p|h\d)$/.test(k.localName)) { const x = make('li'); x.append(...k.childNodes); if (li.hasAttribute('data-done')) x.dataset.done = '0'; add(x); }
+        else if (k.localName !== 'hr') { const x = make('li', '<br>'); x.append(k); add(x); }
+      } else add(k);
+    }
+    if (isEmpty(b) && !b.querySelector('ul,ol') && last) b.remove();
+    if (isEmpty(tail) && !tail.querySelector('ul,ol') && last && /^(p|h\d|li|ul|ol)$/.test(last.localName)) tail.remove();
+    if (!last) return;
+    if (last.localName === 'hr') caretStart(tail);
+    else caretEnd([last, ...last.querySelectorAll(TB)].filter(x => x.matches(TB)).pop() || last);
+  }
+  function insertInline(f, b) {
+    const end = f.lastChild;
+    if (!end) return;
+    const r = rng();
+    r.insertNode(f);
+    const next = end.nextSibling;
+    if (next && next.localName === 'br' && !next.nextSibling && end.localName !== 'br') next.remove();
+    if (end.nodeType === 3) caret(end, end.length);
+    else { r.setStartAfter(end); r.collapse(true); sel().removeAllRanges(); sel().addRange(r); }
+    b.normalize();
+  }
+  ed.addEventListener('paste', e => {
+    e.preventDefault();
+    const html = e.clipboardData.getData('text/html');
+    const text = e.clipboardData.getData('text/plain').replace(/\r\n?/g, '\n');
+    if (!html && !text) return;
+    run(() => {
+      if (!rng().collapsed) { document.execCommand('delete'); tidy(); }
+      if (up(rng().startContainer, 'pre')) { insertPre(text); return; }
+      if (up(rng().startContainer, 'code')) { exec('insertText', text.replace(/\s+/g, ' ')); return; }
+      const out = html ? clean(wordLists(parseHtml(html)), true) : text.replace(/\n+$/, '').split(/\n/).filter((l, i, a) => l.trim() || a.length === 1).map(l => `<p>${esc(l)}</p>`).join('');
+      if (out !== EMPTY) pasteBlocks(out);
+      else if (text.trim()) pasteBlocks(text.split('\n').filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join(''));
+    });
+  });
+  // povlačenje bi zaobišlo čišćenje, a datoteka bi zamijenila stranicu
+  for (const t of ['dragover', 'drop']) document.addEventListener(t, e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
+  ed.addEventListener('dragstart', e => e.preventDefault());
+
+  // =====================================================================
+  //  IZVOZ / UVOZ / ISPIS
+  // =====================================================================
+  function download(text, type, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type }));
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // svi dokumenti
+  $('btnExport').addEventListener('click', () => {
+    flush();
+    const data = {
+      format: 'doc-book',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      theme,
+      active: state.id,
+      docs: docs.map(({ id, name, html }) => ({ id, name, html })),
+    };
+    download(JSON.stringify(data, null, 2), 'application/json', BOOK + '.json');
+  });
+
+  // otvoreni dokument
+  $('btnMd').addEventListener('click', () => {
+    flush();
+    const name = nameOf(state).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[.\s]+|[.\s]+$/g, '') || 'dokument';
+    download(toMd(state.html), 'text/markdown;charset=utf-8', name + '.md');
+  });
+
+  function buildPrint() {
+    flush();
+    $('print').innerHTML = state.html;
+    const l = $('print').lastElementChild;
+    if (l && l.localName === 'p' && !l.textContent && l.previousElementSibling) l.remove();
+  }
+  window.addEventListener('beforeprint', buildPrint);
+  $('btnPrint').addEventListener('click', () => { buildPrint(); window.print(); });
+
+  // Provjerava datoteku prije nego što se išta dira
+  function readBook(d) {
+    const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+    if (isObj(d) && (d.format === 'sheet-workbook' || Array.isArray(d.sheets))) throw new Error(T('Ovo je izvoz tablice. Otvorite ga u aplikaciji sheet.html.'));
+    if (!isObj(d) || !Array.isArray(d.docs)) throw new Error(T('Datoteka nije izvoz dokumenata.'));
+    if (!d.docs.length) throw new Error(T('Datoteka nema nijedan dokument.'));
+    const ids = new Set();
+    const out = d.docs.map((x, i) => {
+      if (!isObj(x) || typeof x.html !== 'string') throw new Error(T('Dokument br. {0} u datoteci nije ispravan.', i + 1));
+      const n = makeDoc(typeof x.name === 'string' ? x.name.replace(/\s+/g, ' ').trim().slice(0, 120) : '', i);
+      if (typeof x.id === 'string' && x.id && !ids.has(x.id)) n.id = x.id;
+      ids.add(n.id);
+      n.html = clean(parseHtml(x.html));
+      return n;
+    });
+    return { docs: out, active: d.active, theme: d.theme };
+  }
+
+  async function importJson(f, text) {
+    let book;
+    try {
+      book = readBook(JSON.parse(text));
+    } catch (e) {
+      await ask({ title: T('Uvoz nije uspio'), text: e instanceof SyntaxError ? T('Datoteka nije ispravan JSON.') : e.message });
+      return;
+    }
+    flush();
+    const yes = await ask({
+      title: T('Zamijeniti sve dokumente?'),
+      text: T('Datoteka "{0}" (dokumenata: {1}) zamijenit će sve postojeće (dokumenata: {2}).', f.name, book.docs.length, docs.length) + ' ' + T(CAN_UNDO),
+      yes: T('Zamijeni sve'),
+    });
+    if (!yes) return;
+    docs = book.docs;
+    dirty.clear(); removed.clear();
+    wipe = true;
+    docs.forEach(d => dirty.add(d.id));
+    if (book.theme === 'light' || book.theme === 'dark') { theme = book.theme; applyTheme(theme); }
+    state = docs.find(d => d.id === book.active) || docs[0];
+    renderSide();
+    showDoc(state);
+    schedule();
+  }
+
+  const fileInput = $('fileInput');
+  $('btnImport').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', async () => {
+    const files = [...fileInput.files];
+    for (const f of files) {
+      const text = await f.text();
+      if (/\.json$/i.test(f.name)) await importJson(f, text);
+      else if (text.includes('\0') || text.includes('\uFFFD') && /\.(docx?|odt|pdf|rtf)$/i.test(f.name)) await ask({ title: T('Uvoz nije uspio'), text: T('Datoteka "{0}" nije tekst. Mogu se otvoriti Markdown (.md) i JSON.', f.name) });
+      else addDoc(f.name.replace(/\.(md|markdown|txt)$/i, '').normalize('NFC').slice(0, 120), fromMd(text));
+    }
+    fileInput.value = '';
+  });
+
+  // =====================================================================
+  //  POKRETANJE
+  // =====================================================================
+  async function start() {
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* stariji preglednici */ }
+    const prefersDark = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(prefersDark ? 'dark' : 'light');
+    applyLang('hr');
+    document.body.inert = true;   // bez unosa dok se podaci ne učitaju
+    let msg = '';
+    try {
+      db = await openDb();
+      const d = await loadAll();
+      if (d.theme) { theme = d.theme; applyTheme(theme); }
+      applyLang(d.lang === 'en' ? 'en' : 'hr');
+      document.body.classList.toggle('side-closed', !!d.sideClosed);
+      sideState();
+      if (d.docs.length) {
+        docs = d.docs.sort((a, b) => a.order - b.order);
+        state = docs.find(x => x.id === d.active) || docs[0];
+        msg = T('Učitano iz preglednika');
+      } else {
+        dirty.add(state.id);
+        persist();
+      }
+      db.onversionchange = () => { db.close(); db = null; };
+    } catch (e) {
+      db = null;
+      msg = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!');
+    }
+    document.body.inert = false;
+    resetHistory();
+    renderSide();
+    showDoc(state);
+    ed.focus({ preventScroll: true });
+    caretStart(ed.firstElementChild);
+    statusEl.textContent = msg;
+  }
+  start();
+})();
+</script>
+</body>
+</html>
