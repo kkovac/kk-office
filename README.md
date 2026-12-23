@@ -5,7 +5,7 @@ A small spreadsheet and a small document editor, each in a single HTML file. Not
 - **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](sheet.html)
 - **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](doc.html)
 
-The online version needs an internet connection to open. A downloaded file works without one.
+The online version needs an internet connection to open. A downloaded file works without one. The version number is at the bottom of the side bar. The online version tells you there when a newer one is available. For a downloaded file, download it again and replace the old one, keeping the same file name so that it finds your data.
 
 ## Spreadsheet
 

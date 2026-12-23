@@ -115,7 +115,15 @@
     padding: 6px 7px;
     outline: none;
   }
-  #btnSide { padding: 6px 11px; flex-shrink: 0; }
+  #about { margin-top: auto; flex-shrink: 0; padding: 0 8px; font-size: 11px; line-height: 1.6; color: var(--muted); }
+  #about a { color: inherit; }
+  #about a:hover { color: var(--accent); }
+  #fresh { margin: 0 -8px 8px; padding: 10px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); color: var(--text); font-size: 13px; }
+  #fresh button { display: block; width: 100%; margin-top: 8px; }
+  #about [hidden] { display: none; }
+  #btnSide { position: relative; padding: 6px 11px; flex-shrink: 0; }
+  /* točkica na ☰: nova verzija, a traka je skrivena */
+  body.fresh #btnSide[aria-expanded="false"]::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
   #shade { display: none; }
   body.side-closed #side { display: none; }
 
@@ -403,6 +411,14 @@
   </div>
   <ul id="docList"></ul>
   <button id="btnNew" title="Dodaj novi dokument">+ Novi</button>
+  <div id="about">
+    <div id="fresh" role="status" hidden>
+      <span>Dostupna je nova verzija.</span>
+      <button class="primary" id="freshLoad" title="Spremi promjene i učitaj novu verziju">Učitaj novu verziju</button>
+    </div>
+    <div><span>Verzija</span> <span id="version"></span></div>
+    <a id="latest" href="https://github.com/kkovac/kk-office/blob/main/doc.html" target="_blank" rel="noopener" hidden>Najnovija verzija na GitHubu</a>
+  </div>
 </nav>
 <div id="shade"></div>
 
@@ -591,6 +607,9 @@
 (() => {
   'use strict';
 
+  // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
+  const VERSION = '2026-12-23.1';
+
   // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
   const BOOK = (() => {
     let f = location.pathname.split('/').pop();
@@ -675,6 +694,11 @@
     'Spremanje…': 'Saving…',
     'Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.': 'This file is also open in another tab. Changes could overwrite each other, so write in only one of them.',
     'Učitaj ponovno': 'Reload',
+    'Verzija': 'Version',
+    'Dostupna je nova verzija.': 'A new version is available.',
+    'Učitaj novu verziju': 'Load the new version',
+    'Spremi promjene i učitaj novu verziju': 'Save changes and load the new version',
+    'Najnovija verzija na GitHubu': 'Latest version on GitHub',
     'Prikaži zadnje spremljeno stanje, i ono iz druge kartice': 'Show the last saved state, including changes from the other tab',
     'Napravi izvoz': 'Export now',
     'Podsjeti me za tjedan dana': 'Remind me in a week',
@@ -1601,6 +1625,32 @@
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hello(); });
   }
   $('twiceLoad').addEventListener('click', () => location.reload());
+
+  // --- verzija: web-stranica povremeno pogleda vlastitu adresu i usporedi oznaku.
+  //     Datoteka s diska ne traži ništa s interneta, nego ima samo poveznicu. ---
+  $('version').textContent = VERSION;
+  if (/^https?:$/.test(location.protocol)) {
+    const HOUR = 36e5;
+    let checked = 0;
+    const check = async () => {
+      if (document.hidden || Date.now() - checked < HOUR) return;
+      checked = Date.now();
+      try {
+        const res = await fetch(location.pathname, { cache: 'no-cache' });
+        const m = res.ok && /const VERSION = '([\w.-]+)'/.exec(await res.text());
+        const fresh = !!m && m[1] !== VERSION;
+        $('fresh').hidden = !fresh;
+        document.body.classList.toggle('fresh', fresh);
+      } catch (e) { /* bez interneta: pokušat će ponovno */ }
+    };
+    setTimeout(check, 3000);
+    setInterval(check, HOUR / 4);
+    document.addEventListener('visibilitychange', check);
+  } else $('latest').hidden = false;
+  $('freshLoad').addEventListener('click', () => {
+    saveNow();
+    location.reload();
+  });
 
   // ne čekaj odgodu ako se stranica zatvara
   const saveNow = () => { flush(); persist(); };
