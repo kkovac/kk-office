@@ -48,11 +48,11 @@ The **Help** button in the app has short instructions.
 - Undo and redo, light and dark theme, word count, printing and PDF
 - Opens and saves Markdown (`.md`)
 
-**Export** saves all documents from this file's database to one JSON file. Importing a JSON file **replaces everything in that one database**. Other databases are not touched, see [Where your data is kept](#where-your-data-is-kept). **MD** saves only the open document, as Markdown. Images are not supported: when you import Markdown with images, they stay as plain text.
+**Export** saves all documents from this file's database to one JSON file. Importing a JSON file **replaces everything in that one database**. Other databases are not touched, see [Where your data is kept](#where-your-data-is-kept). **MD** saves only the open document, as Markdown. Images and HTML in imported Markdown are not displayed. You see their source instead, and it is kept unchanged when you save the document as Markdown again.
 
 ## Where your data is kept
 
-Both apps save everything automatically in **IndexedDB**, a database built into your browser. Nothing is sent to a server. Clearing the browser's data can delete it, so make an **Export** from time to time.
+Both apps save everything automatically in **IndexedDB**, a database built into your browser. Nothing is sent to a server. Clearing the browser's data can delete it, so make an **Export** from time to time. Both apps remind you when changes have not been exported for two weeks.
 
 Each HTML file has its own database, named after the app and the file:
 

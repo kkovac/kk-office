@@ -230,6 +230,17 @@
   /* oznaka jezika iz ```sql */
   .doc pre[data-lang] { position: relative; padding-top: 26px; }
   .doc pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 5px; right: 10px; font: 11px/16px var(--sans); color: var(--muted); pointer-events: none; }
+  /* zapis koji se ne prikazuje, nego samo čuva: slike, HTML, zaglavlje */
+  .doc span[data-md], .doc pre[data-md] { font-family: var(--mono); color: var(--muted); background: var(--head); }
+  .doc span[data-md] { font-size: .8em; border-radius: 5px; padding: 1px 4px; }
+  .doc pre[data-md] { position: relative; padding-top: 26px; font-size: .8em; }
+  .doc pre[data-md]::before { position: absolute; top: 5px; right: 10px; font: 11px/16px var(--sans); pointer-events: none; }
+  .doc pre[data-md="html"]::before { content: 'HTML'; }
+  .doc pre[data-md="meta"]::before { content: 'YAML'; }
+  .doc pre[data-md="ref"]::before { content: 'Markdown'; }
+  .doc [data-al="l"] { text-align: left; }
+  .doc [data-al="c"] { text-align: center; }
+  .doc [data-al="r"] { text-align: right; }
   .doc hr { border: 0; border-top: 1px solid var(--muted); opacity: .5; margin: 24px 0; }
   .doc table { border-collapse: collapse; width: 100%; }
   .doc th, .doc td { border: 1px solid var(--side-line); padding: 6px 10px; text-align: left; vertical-align: top; min-width: 40px; overflow-wrap: break-word; }
@@ -273,6 +284,11 @@
     padding: 0 4px;
   }
 
+
+  /* ---------- Podsjetnik na izvoz ---------- */
+  #remind { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
+  #remind[hidden] { display: none; }
+  #remind span { flex: 1; min-width: 220px; line-height: 1.4; }
 
   /* ---------- Popup ---------- */
   dialog {
@@ -419,6 +435,12 @@
   </div>
 </header>
 
+<div id="remind" role="status" hidden>
+  <span></span>
+  <button class="primary" id="remindYes">Napravi izvoz</button>
+  <button id="remindNo">Podsjeti me za tjedan dana</button>
+</div>
+
 <div id="fmtbar" role="toolbar" aria-label="Oblikovanje">
   <select id="fBlock" title="Vrsta odlomka" aria-label="Vrsta odlomka"><option value="p">Tekst</option><option value="h1">Naslov 1</option><option value="h2">Naslov 2</option><option value="h3">Naslov 3</option><option value="quote">Citat</option><option value="pre">Blok koda</option></select>
   <i></i>
@@ -511,9 +533,10 @@
     </ul>
     <h3>Spremanje</h3>
     <ul>
-      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>.</li>
+      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
       <li><b>Izvoz</b> sprema sve dokumente u jednu datoteku na vaš disk (JSON). <b>Uvoz</b> te datoteke zamjenjuje sve postojeće.</li>
       <li><b>MD</b> sprema otvoreni dokument kao Markdown, za druge programe. <b>Uvoz</b> Markdowna dodaje novi dokument. Prazni odlomci se u Markdownu ne čuvaju.</li>
+      <li>Slike i HTML iz Markdowna ne prikazuju se, nego se vidi njihov zapis na sivoj podlozi. Pri spremanju u MD ostaju kakvi su bili.</li>
       <li>Za PDF odaberite <b>Ispis</b>, a zatim spremanje u PDF.</li>
       <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
     </ul>
@@ -545,9 +568,10 @@
     </ul>
     <h3>Saving</h3>
     <ul>
-      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time.</li>
+      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time. A reminder appears if changes have not been exported for two weeks.</li>
       <li><b>Export</b> saves all documents to one file on your disk (JSON). <b>Importing</b> that file replaces everything you have.</li>
       <li><b>MD</b> saves the open document as Markdown, for other programs. <b>Importing</b> Markdown adds a new document. Empty paragraphs are not kept in Markdown.</li>
+      <li>Images and HTML from Markdown are not displayed. You see their source on a grey background, and it stays as it was when you save as MD.</li>
       <li>For a PDF, choose <b>Print</b> and then save as PDF.</li>
       <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
     </ul>
@@ -642,6 +666,10 @@
     'Prebaci na tamnu temu': 'Switch to dark theme',
     'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
     'Spremanje…': 'Saving…',
+    'Napravi izvoz': 'Export now',
+    'Podsjeti me za tjedan dana': 'Remind me in a week',
+    'Još niste napravili izvoz. Podaci su samo u ovom pregledniku.': 'You have not made an export yet. Your data is only in this browser.',
+    'Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.': 'Last export: {0}. Newer changes are only in this browser.',
     'Greška pri spremanju': 'Could not save',
     'Spremljeno {0}': 'Saved {0}',
     'Učitano iz preglednika': 'Loaded from this browser',
@@ -691,6 +719,7 @@
     updateInfo();
     settingsDirty = true;
     schedule();
+    remind();
   });
 
   // ---------- Stanje ----------
@@ -705,7 +734,8 @@
   // =====================================================================
   //  ČIŠĆENJE: sve što ulazi u dokument prolazi ovuda i gradi se iznova od
   //  dopuštenih elemenata. Tekst se rastavlja na dijelove (runs) s oznakama:
-  //  a poveznica, b podebljano, i koso, s precrtano, code kod.
+  //  a poveznica (adresa, pa u novom retku naslov), b podebljano, i koso,
+  //  s precrtano, code kod, md izvorni Markdown koji se ne prikazuje.
   // =====================================================================
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
   const escAttr = t => esc(t).replace(/"/g, '&quot;');
@@ -714,7 +744,8 @@
   const TEXT_TAGS = new Set(['p', ...HEADS.split(',')]);
   const BLOCK_TAGS = new Set('address article aside body center dd details dialog div dl dt fieldset figcaption figure footer form header hgroup main nav section summary tbody thead tfoot tr td th caption legend'.split(' '));
   const SKIP_TAGS = new Set('script style head title meta link template noscript svg math iframe object embed audio video canvas select textarea button input img map'.split(' '));
-  const KEYS = ['a', 'b', 'i', 's', 'code'];
+  const KEYS = ['a', 'b', 'i', 's', 'code', 'md'];
+  const RAW_BLOCKS = /^(html|meta|ref)$/;
 
   function safeUrl(u) {
     u = String(u || '').replace(/[\u0000-\u0020\u007f]+/g, c => c.includes(' ') ? ' ' : '').trim();
@@ -723,13 +754,25 @@
     return u.replace(/ /g, '%20');
   }
 
+  // Relativna adresa (upute.md, #dio) nema protokol, pa ne može pokrenuti skriptu
+  const relUrl = u => /^(?!\/\/)[^\s\\:<>][^\s\\<>]*$/.test(u) && !/^[^/?#]*:/.test(u) ? u : '';
+  const HERE = location.protocol === 'file:' ? location.href.replace(/[^/]*$/, '') : '';
+  function linkOf(u, ext) {
+    u = String(u || '').trim();
+    // kopirana relativna poveznica dolazi kao puna adresa ove mape
+    if (ext && HERE && u.startsWith(HERE)) return relUrl(u.slice(HERE.length));
+    return safeUrl(u) || (ext ? '' : relUrl(u.replace(/ /g, '%20')));
+  }
+  const withTitle = (u, t) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return u && t ? u + '\n' + t : u; };
+
   function marksOf(el, m, ext) {
     const t = el.localName, r = { ...m };
     if (t === 'b' || t === 'strong') r.b = 1;
     else if (t === 'i' || t === 'em') r.i = 1;
     else if (t === 's' || t === 'strike' || t === 'del') r.s = 1;
     else if (t === 'code' || t === 'kbd' || t === 'samp' || t === 'tt') r.code = 1;
-    else if (t === 'a') { const u = safeUrl(el.getAttribute('href')); if (u) r.a = u; }
+    else if (t === 'a') { const u = linkOf(el.getAttribute('href'), ext); if (u) r.a = withTitle(u, el.getAttribute('title')); }
+    else if (t === 'span' && el.hasAttribute('data-md')) r.md = 1;
     const st = el.style;
     if (st && el.hasAttribute('style')) {
       const w = st.fontWeight;
@@ -746,6 +789,8 @@
   // ext: sadržaj izvana (web, Word), u kojem razmaci i prijelomi redova nemaju značenje
   function tidyRuns(runs, ext) {
     const out = [];
+    // oznaku md zadržava samo ono što doista jest takav zapis
+    if (runs.some(r => r.md)) runs = runs.flatMap(r => r.md ? r.br ? [{ ...r, md: 0 }] : rawSplit(r.t).map(x => ({ ...r, t: x.t, md: x.raw, code: x.raw ? 0 : r.code })) : [r]);
     for (const r of runs) {
       if (r.br) { out.push(r); continue; }
       let t = r.t;
@@ -769,13 +814,17 @@
 
   function runsHtml(runs) {
     let out = '', open = [];
-    const close = n => { while (open.length > n) out += `</${open.pop()[0]}>`; };
+    const close = n => { while (open.length > n) { const t = open.pop()[0]; out += t === 'md' ? '</span>' : `</${t}>`; } };
     for (const r of runs) {
       const want = KEYS.filter(k => r[k]).map(k => [k, r[k]]);
       let k = 0;
       while (k < open.length && k < want.length && open[k][0] === want[k][0] && open[k][1] === want[k][1]) k++;
       close(k);
-      for (; k < want.length; k++) { out += want[k][0] === 'a' ? `<a href="${escAttr(want[k][1])}">` : `<${want[k][0]}>`; open.push(want[k]); }
+      for (; k < want.length; k++) {
+        const [t, v] = want[k], [u, title] = t === 'a' ? v.split('\n') : [];
+        out += t === 'a' ? `<a href="${escAttr(u)}"${title ? ` title="${escAttr(title)}"` : ''}>` : t === 'md' ? '<span data-md="">' : `<${t}>`;
+        open.push(want[k]);
+      }
       out += r.br ? '<br>' : esc(r.t);
     }
     close(0);
@@ -799,8 +848,8 @@
     })(el);
     return s.replace(/\r\n?/g, '\n').replace(/\n$/, '');
   }
-  function preHtml(text, lng) {
-    const a = /^[\w+#.-]{1,30}$/.test(lng || '') ? ` data-lang="${lng}"` : '';
+  function preHtml(text, lng, raw) {
+    const a = RAW_BLOCKS.test(raw || '') ? ` data-md="${raw}"` : /^[\w+#.-]{1,30}$/.test(lng || '') ? ` data-lang="${lng}"` : '';
     return `<pre${a}>${!text ? '<br>' : (text.startsWith('\n') ? '\n' : '') + esc(text) + (text.endsWith('\n') ? '\n' : '')}</pre>`;
   }
 
@@ -828,13 +877,14 @@
     const list = rows.filter(r => r.length);
     if (!list.length) return null;
     const cols = Math.max(...list.map(r => r.length));
+    const al = c => { const v = list[0][c] && list[0][c].getAttribute('data-al'); return /^[lcr]$/.test(v || '') ? ` data-al="${v}"` : ''; };
     // tablica s jednom ćelijom na webu služi samo za raspored
     if (ext && list.length === 1 && cols === 1) return { cell: list[0][0] };
     return {
       html: '<table><tbody>' + list.map((r, i) => {
         const tag = i ? 'td' : 'th', e = ext && { plain: !i };
         let s = '<tr>';
-        for (let c = 0; c < cols; c++) s += `<${tag}>${runsHtml(r[c] ? cellRuns(r[c], m, e) : [])}</${tag}>`;
+        for (let c = 0; c < cols; c++) s += `<${tag}${al(c)}>${runsHtml(r[c] ? cellRuns(r[c], m, e) : [])}</${tag}>`;
         return s + '</tr>';
       }).join('') + '</tbody></table>',
     };
@@ -889,7 +939,7 @@
         else if (t === 'hr') block('hr', '<hr>');
         else if (t === 'pre') {
           const code = c.querySelector('code'), cls = /language-([\w+#.-]+)/.exec(code ? code.className : '');
-          block('pre', preHtml(preText(c), c.getAttribute('data-lang') || (cls && cls[1])));
+          block('pre', preHtml(preText(c), c.getAttribute('data-lang') || (cls && cls[1]), c.getAttribute('data-md')));
         } else if (t === 'ul' || t === 'ol') block(t, listHtml(c, m, ext));
         else if (t === 'li') { const u = c.ownerDocument.createElement('ul'); u.append(c.cloneNode(true)); block('ul', listHtml(u, m, ext)); }
         else if (t === 'table') {
@@ -955,7 +1005,8 @@
 
   function escMd(t) {
     return t.replace(/\u00a0/g, ' ')
-      .replace(/[\\`*[\]~]/g, '\\$&')
+      .replace(/\\(?=[!-/:-@[-`{-~]|$)/g, '\\\\')
+      .replace(/[`*[\]~]/g, '\\$&')
       .replace(/_/g, (c, i, s) => isWord(s[i - 1]) && isWord(s[i + 1]) ? c : '\\_')
       .replace(/<(?=[a-z/!?])/gi, '\\<')
       .replace(/&(?=#?\w+;)/g, '\\&')
@@ -966,6 +1017,11 @@
     const n = Math.max(0, ...(t.match(/`+/g) || []).map(x => x.length));
     const f = '`'.repeat(n + 1), pad = /^`|`$|^ .* $/.test(t) ? ' ' : '';
     return f + pad + t + pad + f;
+  }
+
+  function destMd(v) {
+    const [u, title] = v.split('\n');
+    return (/[()<>]/.test(u) ? `<${u.replace(/[<>]/g, encodeURIComponent)}>` : u) + (title ? ` "${title.replace(/[\\"]/g, '\\$&')}"` : '');
   }
 
   // line: naslov ili ćelija, gdje prijelom reda mora ostati u istom retku
@@ -981,7 +1037,7 @@
     runs = tidyRuns(runs, false);
     // razmaci na rubovima oznake moraju van: "**a **b" nije ispravan Markdown
     runs = runs.flatMap(r => {
-      if (r.br || r.code) return [r];
+      if (r.br || r.code || r.md) return [r];
       const [, a, b, c] = /^(\s*)([^]*?)(\s*)$/.exec(r.t);
       return [a, b, c].filter(Boolean).map(t => ({ ...r, t }));
     });
@@ -1014,20 +1070,25 @@
         const [t, v] = open.pop();
         closed = t;
         encode = t !== 'a' && (t === 'i' || isPunct(out[out.length - 1]));
-        out += t === 'a' ? `](${/[()<>]/.test(v) ? `<${v.replace(/[<>]/g, encodeURIComponent)}>` : v})` : MARK[t];
+        out += t === 'a' ? `](${destMd(v)})` : MARK[t];
       }
       if (!closed) encode = false;
       if (!r) break;
       // adresa kao vlastiti tekst: <https://…>
-      if (r.a && k === 0 && want.length === 1 && !r.code && !r.br && (r.t === r.a || 'mailto:' + r.t === r.a) && (!runs[i + 1] || runs[i + 1].a !== r.a)) {
+      if (r.a && k === 0 && want.length === 1 && !r.code && !r.md && !r.br && safeUrl(r.a) && (r.t === r.a || 'mailto:' + r.t === r.a) && (!runs[i + 1] || runs[i + 1].a !== r.a)) {
         out += `<${r.t}>`;
         continue;
       }
-      let s = r.br ? (line ? '<br>' : '\\\n') : r.code ? codeMd(r.t) : escMd(r.t);
+      let s = r.br ? (line ? '<br>' : '\\\n') : r.code ? codeMd(r.t) : r.md ? r.t : escMd(r.t);
       const news = want.slice(k).map(([t]) => t === 'a' ? '[' : MARK[t]);
       if (news.length) {
         const next = (news.slice(1).join('') + s)[0], prev = out[out.length - 1];
-        if (news[0] !== '[' && isWord(prev) && (news[0] === '_' || isPunct(next))) out = out.slice(0, -1) + code(prev);
+        if (news[0] !== '[' && isWord(prev) && (news[0] === '_' || isPunct(next))) {
+          out = out.slice(0, -1);
+          // kosa crta ispred slova postaje kosa crta ispred &
+          if (/\\*$/.exec(out)[0].length % 2) out += '\\';
+          out += code(prev);
+        }
         out += news.join('');
         open = want;
       } else if (encode && isWord(s[0])) { const c = String.fromCodePoint(s.codePointAt(0)); s = code(c) + s.slice(c.length); }
@@ -1062,7 +1123,7 @@
     }).join('\n');
   }
 
-  function blocksMd(root) {
+  function blocksMd(root, top) {
     const out = [];
     let prev = '', alt = false;
     for (const c of root.children) {
@@ -1071,6 +1132,7 @@
       if (t === 'p') s = inlineMd(c.childNodes);
       else if (/^h[1-6]$/.test(t)) { s = inlineMd(c.childNodes, true).replace(/(^|\s)(#+)$/, '$1\\$2'); if (s) s = '#'.repeat(+t[1]) + ' ' + s; }
       else if (t === 'hr') s = '---';
+      else if (t === 'pre' && c.hasAttribute('data-md') && (c.getAttribute('data-md') !== 'meta' || top && !c.previousElementSibling && RE_META.test(preText(c)))) s = preText(c).replace(/^\n+|\s+$/g, '');
       else if (t === 'pre') {
         const code = preText(c), f = '`'.repeat(Math.max(3, ...(code.match(/`+/g) || []).map(x => x.length + 1)));
         s = f + (c.getAttribute('data-lang') || '') + '\n' + (code ? code + '\n' : '') + f;
@@ -1078,23 +1140,50 @@
       else if (t === 'ul' || t === 'ol') { alt = prev === t && !alt; s = listMd(c, alt); }
       else if (t === 'table') {
         const rows = [...c.rows].map(r => '| ' + [...r.cells].map(x => inlineMd(x.childNodes, true).replace(/\|/g, '\\|')).join(' | ') + ' |');
-        rows.splice(1, 0, '|' + ' --- |'.repeat(c.rows[0].cells.length));
+        rows.splice(1, 0, '|' + [...c.rows[0].cells].map(x => ({ l: ' :--- |', c: ' :---: |', r: ' ---: |' })[x.dataset.al] || ' --- |').join(''));
         s = rows.join('\n');
       }
       if (s) { out.push(s); prev = t; }
     }
     return out.join('\n\n');
   }
-  const toMd = html => { const s = blocksMd(parseHtml(html)); return s ? s + '\n' : ''; };
+  const toMd = html => { const s = blocksMd(parseHtml(html), true); return s ? s + '\n' : ''; };
 
   // =====================================================================
   //  MARKDOWN: ČITANJE
-  //  Što nije podržano (slike, HTML), ostaje vidljivo kao običan tekst.
+  //  Što se ne može prikazati (slike, HTML), čuva se kao izvorni zapis (data-md).
   // =====================================================================
   const decoder = document.createElement('textarea');
   const entity = s => { decoder.innerHTML = s; return decoder.value; };
   const ENTITY = /^&(#\d{1,7}|#x[\da-f]{1,6}|[a-z][a-z\d]{1,31});/i;
-  const LINK_DEST = /^\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))?\s*\)/;
+  const LINK_DEST = /^\(\s*(?:<([^<>\n]*)>|((?:[^\s()\\]|\\.|\((?:[^\s()\\]|\\.)*\))*))(?:\s+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'))?\s*\)/;
+  const RE_TAG = /^<(?:[a-z][\w-]*(?:\s+[a-z_:@][\w.:@-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?|\/[a-z][\w-]*\s*|!--[^]*?--)>/i;
+  const RE_NOTE = /^\[\^[^\]\s]+\]/;
+  const RE_META = /^---\n(?:[^]*\n)?(?:---|\.\.\.)$/;
+  const unesc = s => entityAll(s.replace(/\\([!-/:-@[-`{-~])/g, '$1'));
+  const rawHtml = s => `<span data-md="">${esc(s.replace(/\s*\n\s*/g, ' '))}</span>`;
+  let refs = new Map(), notes = new Set(), used = new Set();   // [ime]: adresa, [^fusnota]
+  const refKey = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
+
+  // Rastavlja tekst na izvorni zapis (slika, HTML oznaka, fusnota, neobična poveznica) i ostalo
+  function rawSplit(s) {
+    const out = [];
+    let from = 0, i = 0;
+    const add = (raw, t) => { if (t) out.push({ raw: raw ? 1 : 0, t }); };
+    while (i < s.length) {
+      const rest = s.slice(i);
+      let m = null, n = 0;
+      if (s[i] === '<' && (m = RE_TAG.exec(rest))) n = m[0].length;
+      else if (s[i] === '[' && (m = RE_NOTE.exec(rest))) n = m[0].length;
+      else if (s[i] === '[' || s[i] === '!' && s[i + 1] === '[') {
+        const e = closeBracket(s, s[i] === '!' ? i + 1 : i);
+        if (e > 0 && (m = LINK_DEST.exec(s.slice(e + 1)))) n = e + 1 + m[0].length - i;
+      }
+      if (n) { add(false, s.slice(from, i)); add(true, s.slice(i, i + n)); from = i += n; } else i++;
+    }
+    add(false, s.slice(from));
+    return out;
+  }
 
   function closeBracket(s, i) {
     for (let n = 0; i < s.length; i++) {
@@ -1131,19 +1220,36 @@
         put(`<code>${esc(t)}</code>`);
         i = e + f.length;
       } else if (c === '[' || c === '!' && s[i + 1] === '[') {
+        if (c === '[' && (m = RE_NOTE.exec(rest)) && notes.has(m[0])) { put(rawHtml(m[0])); i += m[0].length; continue; }
         const from = c === '!' ? i + 1 : i, e = closeBracket(s, from);
-        m = e > 0 && LINK_DEST.exec(s.slice(e + 1));
-        if (!m) { put(esc(c)); i++; continue; }
-        const url = c === '[' && !noLink && safeUrl(entityAll((m[1] !== undefined ? m[1] : m[2]).replace(/\\([!-/:-@[-`{-~])/g, '$1')));
-        const end = e + 1 + m[0].length;
-        put(url ? `<a href="${escAttr(url)}">${inlineHtml(s.slice(from + 1, e), true)}</a>` : esc(s.slice(i, end)).replace(/\n/g, ' '));
+        let url = '', title = '', end = 0, src = '';
+        if (e > 0 && (m = LINK_DEST.exec(s.slice(e + 1)))) {
+          url = unesc(m[1] !== undefined ? m[1] : m[2]);
+          title = m[3] ? unesc(m[3].slice(1, -1)) : '';
+          end = e + 1 + m[0].length;
+          src = s.slice(i, end);
+        } else if (e > 0) {   // [tekst][ime], [ime][] ili [ime]
+          m = /^\[((?:[^[\]\\]|\\.)*)\]/.exec(s.slice(e + 1));
+          const key = refKey(m && m[1].trim() ? m[1] : s.slice(from + 1, e)), ref = refs.get(key);
+          if (ref) {
+            used.add(key);
+            [url, title] = ref;
+            end = e + 1 + (m ? m[0].length : 0);
+            src = `${s.slice(i, e + 1)}(${destMd(withTitle(url, title))})`;
+          }
+        }
+        if (!end) { put(esc(c)); i++; continue; }
+        const link = c === '[' && !noLink && linkOf(url);
+        if (link) put(`<a href="${escAttr(link)}"${title ? ` title="${escAttr(title)}"` : ''}>${inlineHtml(s.slice(from + 1, e), true)}</a>`);
+        else put(rawHtml(src));
         i = end;
       } else if (c === '<' && (m = /^<br\s*\/?>/i.exec(rest))) { put('<br>'); i += m[0].length; }
       else if (c === '<' && !noLink && (m = /^<((?:https?:\/\/|mailto:)[^\s<>]+|[^\s<>@:]+@[^\s<>@:]+\.[^\s<>@:]+)>/i.exec(rest))) {
         const url = safeUrl(/^(https?|mailto):/i.test(m[1]) ? m[1] : 'mailto:' + m[1]);
         put(url ? `<a href="${escAttr(url)}">${esc(m[1])}</a>` : esc(m[0]));
         i += m[0].length;
-      } else if (c === 'h' && !noLink && !isWord(s[i - 1]) && (m = /^https?:\/\/[^\s<>\\*`|"]*[^\s<>\\*`|"?!.,:;_~'\])]/.exec(rest))) {
+      } else if (c === '<' && (m = RE_TAG.exec(rest))) { put(rawHtml(m[0])); i += m[0].length; }
+      else if (c === 'h' && !noLink && !isWord(s[i - 1]) && (m = /^https?:\/\/[^\s<>\\*`|"]*[^\s<>\\*`|"?!.,:;_~'\])]/.exec(rest))) {
         const url = safeUrl(m[0]);
         put(url ? `<a href="${escAttr(url)}">${esc(m[0])}</a>` : esc(m[0]));
         i += m[0].length;
@@ -1198,9 +1304,22 @@
   const RE_FENCE = /^( {0,3})(`{3,}(?=[^`]*$)|~{3,})[ \t]*([^\s`]*)/;
   const RE_ITEM = /^( {0,3})([-*+]|\d{1,9}[.)])( +|$)(.*)$/;
   const RE_DELIM = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+  const RE_DEF = /^ {0,3}\[(?!\^)((?:[^[\]\\]|\\.)+)\]:[ \t]*(<[^<>]*>|[^\s<]\S*)(?:[ \t]+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?[ \t]*$/;
+  const RE_NOTEDEF = /^ {0,3}(\[\^[^\]\s]+\]):/;
+  // HTML blok: [početak, kraj]; bez kraja traje do praznog retka
+  const HTML_BLOCKS = [
+    [/^ {0,3}<(script|pre|style|textarea)(?=[\s>]|$)/i, /<\/(script|pre|style|textarea)>/i],
+    [/^ {0,3}<!--/, /-->/],
+    [/^ {0,3}<\?/, /\?>/],
+    [/^ {0,3}<![a-z]/i, />/],
+    [/^ {0,3}<\/?(address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|\/?>|$)/i, null],
+  ];
+  const htmlBlock = l => HTML_BLOCKS.find(x => x[0].test(l));
+  // oznaka sama u retku; ne može prekinuti odlomak
+  const loneTag = l => { const t = l.trim(), m = /^ {0,3}<[a-z/]/i.test(l) && RE_TAG.exec(t); return !!m && m[0] === t; };
   // može li ovaj redak prekinuti odlomak iznad sebe
   const breaks = l => {
-    if (RE_HR.test(l) || RE_FENCE.test(l) || /^ {0,3}>/.test(l) || /^ {0,3}#{1,6}([ \t]|$)/.test(l)) return true;
+    if (RE_HR.test(l) || RE_FENCE.test(l) || htmlBlock(l) || /^ {0,3}>/.test(l) || /^ {0,3}#{1,6}([ \t]|$)/.test(l)) return true;
     const m = RE_ITEM.exec(l);
     return !!m && !!m[4].trim() && (!/\d/.test(m[2]) || parseInt(m[2], 10) === 1);
   };
@@ -1236,6 +1355,24 @@
         while (i < lines.length && !end.test(lines[i])) code.push(lines[i++].replace(cut, ''));
         i++;
         out += preHtml(code.join('\n'), m[3]);
+      } else if ((m = htmlBlock(l)) || loneTag(l)) {
+        const raw = [], end = m && m[1];
+        while (i < lines.length && (end || lines[i].trim())) { raw.push(lines[i++]); if (end && end.test(raw[raw.length - 1])) break; }
+        out += preHtml(raw.join('\n').trimEnd(), '', 'html');
+      } else if ((m = RE_NOTEDEF.exec(l)) && notes.has(m[1])) {
+        const raw = [lines[i++]];
+        while (i < lines.length) {
+          let j = i;
+          while (j < lines.length && !lines[j].trim()) j++;
+          if (j === lines.length || (j > i ? !/^ {2}/.test(lines[j]) : breaks(lines[j]) || RE_NOTEDEF.test(lines[j]) || RE_DEF.test(lines[j]))) break;
+          while (i <= j) raw.push(lines[i++]);
+        }
+        out += preHtml(raw.join('\n'), '', 'ref');
+      } else if ((m = RE_DEF.exec(l)) && refs.has(refKey(m[1]))) {
+        // iskorištene su već u poveznicama, a ostale (npr. komentari) samo se čuvaju
+        const raw = [];
+        while (i < lines.length && (m = RE_DEF.exec(lines[i])) && refs.has(refKey(m[1]))) { if (!used.has(refKey(m[1]))) raw.push(lines[i]); i++; }
+        if (raw.length) out += preHtml(raw.join('\n'), '', 'ref');
       } else if (RE_HR.test(l)) { out += '<hr>'; i++; }
       else if (/^ {0,3}#{1,6}([ \t]|$)/.test(l) && (m = RE_HEAD.exec(l))) { out += `<h${m[1].length}>${inlineHtml((m[2] || '').replace(/^#+$/, ''))}</h${m[1].length}>`; i++; }
       else if (/^ {0,3}>/.test(l)) {
@@ -1272,9 +1409,10 @@
       } else if (l.includes('|') && i + 1 < lines.length && RE_DELIM.test(lines[i + 1]) && splitRow(l).length === splitRow(lines[i + 1]).length) {
         const rows = [splitRow(l)];
         const cols = rows[0].length;
+        const al = splitRow(lines[i + 1]).map(x => /^:-*:$/.test(x) ? 'c' : x.endsWith(':') ? 'r' : x[0] === ':' ? 'l' : '');
         i += 2;
         while (i < lines.length && lines[i].trim() && !breaks(lines[i])) rows.push(splitRow(lines[i++]));
-        out += '<table><tbody>' + rows.map(r => '<tr>' + Array.from({ length: cols }, (_, c) => `<td>${inlineHtml(r[c] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
+        out += '<table><tbody>' + rows.map(r => '<tr>' + Array.from({ length: cols }, (_, c) => `<td${al[c] ? ` data-al="${al[c]}"` : ''}>${inlineHtml(r[c] || '')}</td>`).join('') + '</tr>').join('') + '</tbody></table>';
       } else {
         const p = [l.trimStart()];
         let tag = 'p';
@@ -1293,7 +1431,28 @@
   function fromMd(text) {
     const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')
       .map(l => l.replace(/^[ \t]+|^( {0,3}(?:[-*+]|\d{1,9}[.)]))\t/, s => { let o = ''; for (const c of s) o += c === '\t' ? ' '.repeat(4 - o.length % 4) : c; return o; }));
-    return clean(parseHtml(blocksHtml(lines)));
+    // zaglavlje s podacima (YAML) na samom početku
+    let meta = '';
+    if (/^---\s*$/.test(lines[0])) {
+      const e = lines.findIndex((l, i) => i && /^(---|\.\.\.)\s*$/.test(l));
+      const body = lines.slice(1, Math.max(e, 1));
+      if (e > 0 && body.length && /^[\w"'][^:]*:(\s|$)/.test(body[0])) { meta = preHtml(['---', ...body, lines[e].trim()].join('\n'), '', 'meta'); lines.splice(0, e + 1); }
+    }
+    refs = new Map(); notes = new Set(); used = new Set();
+    let fence = null;
+    for (const l of lines) {
+      const f = RE_FENCE.exec(l);
+      if (fence) { if (f && f[2][0] === fence[0] && f[2].length >= fence.length && !f[3]) fence = null; continue; }
+      if (f) { fence = f[2]; continue; }
+      let m = RE_NOTEDEF.exec(l);
+      if (m) notes.add(m[1]);
+      else if ((m = RE_DEF.exec(l)) && !refs.has(refKey(m[1]))) refs.set(refKey(m[1]), [unesc(m[2].replace(/^<|>$/g, '')), m[3] ? unesc(m[3].slice(1, -1)) : '']);
+    }
+    // drugi prolaz: tek nakon prvog se zna koje su reference iskorištene
+    let html = blocksHtml(lines);
+    if (refs.size) html = blocksHtml(lines);
+    refs = new Map(); notes = new Set();
+    return clean(parseHtml(meta + html));
   }
 
   // =====================================================================
@@ -1340,13 +1499,15 @@
       const lg = tx.objectStore('settings').get('lang');
       const act = tx.objectStore('settings').get('active');
       const side = tx.objectStore('settings').get('sideClosed');
-      tx.oncomplete = () => resolve({ docs: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result });
+      const bk = tx.objectStore('settings').get('backup');
+      tx.oncomplete = () => resolve({ docs: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result, backup: bk.result });
       tx.onabort = () => reject(tx.error);
     });
   }
 
   function schedule(delay = 0, group = '') {
     record(group);
+    if (!backup.changed && (dirty.size || removed.size || wipe)) backup.changed = Date.now();
     if (!db) { statusEl.textContent = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!'); return; }
     statusEl.textContent = T('Spremanje…');
     clearTimeout(saveTimer);
@@ -1384,11 +1545,35 @@
       }
       if (theme) cfg.put(theme, 'theme');
       cfg.put(lang, 'lang');
+      cfg.put(backup, 'backup');
       cfg.put(state.id, 'active');
       cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
       if (tx.commit) tx.commit();
     } catch (e) { failed(); }
   }
+  // --- podsjetnik: promjene starije od dva tjedna kojih nema ni u jednom izvozu ---
+  const DAY = 864e5;
+  let backup = { exported: 0, changed: 0, snooze: 0 };   // zadnji izvoz, prva promjena nakon njega, odgoda
+  function remind() {
+    const now = Date.now(), due = !!db && backup.changed > 0 && now - backup.changed > 14 * DAY && now > backup.snooze;
+    $('remind').hidden = !due;
+    if (!due) return;
+    const date = new Date(backup.exported).toLocaleDateString(lang === 'en' ? 'en-GB' : 'hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '');
+    $('remind').firstElementChild.textContent = backup.exported
+      ? T('Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.', date)
+      : T('Još niste napravili izvoz. Podaci su samo u ovom pregledniku.');
+  }
+  function setBackup(b) {
+    Object.assign(backup, b);
+    settingsDirty = true;
+    persist();
+    remind();
+  }
+  const backedUp = () => setBackup({ exported: Date.now(), changed: 0, snooze: 0 });
+  $('remindYes').addEventListener('click', () => $('btnExport').click());
+  $('remindNo').addEventListener('click', () => setBackup({ snooze: Date.now() + 7 * DAY }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) remind(); });
+
   // ne čekaj odgodu ako se stranica zatvara
   const saveNow = () => { flush(); persist(); };
   window.addEventListener('pagehide', saveNow);
@@ -1813,7 +1998,7 @@
 
   // Preglednik zna ostaviti <div>, <span> ili popis u odlomku; tada se sadržaj složi iznova
   function odd() {
-    return !!ed.querySelector('div,span,font,strong,em,strike,del,[style],p p,p ul,p ol,p pre,p table,p blockquote,ul>ul,ul>ol,ol>ul,ol>ol,h1 p,h1 ul,h2 ul,h3 ul,pre>:not(br),li:empty,p:empty,td:empty,th:empty,tr:empty,ul:empty,ol:empty,blockquote:empty,table:not(:has(td,th))')
+    return !!ed.querySelector('div,span:not([data-md]),font,strong,em,strike,del,[style],p p,p ul,p ol,p pre,p table,p blockquote,ul>ul,ul>ol,ol>ul,ol>ol,h1 p,h1 ul,h2 ul,h3 ul,pre>:not(br),li:empty,p:empty,td:empty,th:empty,tr:empty,ul:empty,ol:empty,blockquote:empty,table:not(:has(td,th))')
       || [...ed.childNodes].some(n => !isBlock(n))
       || [...ed.querySelectorAll('blockquote')].some(q => [...q.childNodes].some(n => !isBlock(n)));
   }
@@ -2114,7 +2299,7 @@
   }
 
   // --- poveznica ---
-  let linkSel = null;
+  let linkSel = null, linkWas = '';
   function openLink() {
     flush();
     const p = getSel() || savedSel;
@@ -2124,7 +2309,8 @@
     if (a) { const r = document.createRange(); r.selectNodeContents(a); sel().removeAllRanges(); sel().addRange(r); }
     linkSel = getSel();
     const t = sel().toString().trim();
-    $('linkUrl').value = a ? a.getAttribute('href') : toUrl(t);
+    linkWas = a ? a.getAttribute('href') : '';
+    $('linkUrl').value = linkWas || toUrl(t);
     $('linkErr').textContent = '';
     $('linkDel').hidden = !a;
     linkEl.showModal();
@@ -2139,7 +2325,9 @@
   }
   linkEl.querySelector('form').addEventListener('submit', e => {
     e.preventDefault();
-    const u = toUrl($('linkUrl').value);
+    const typed = $('linkUrl').value.trim();
+    if (typed === linkWas) { $('linkNo').click(); return; }
+    const u = /^(\.{0,2}\/|#)/.test(typed) && relUrl(typed) || toUrl(typed);
     if (!u) { $('linkErr').textContent = T('Adresa mora biti web-adresa (http, https) ili e-mail.'); $('linkUrl').focus(); return; }
     linkEl.close();
     run(() => {
@@ -2173,7 +2361,7 @@
     const tr = cell.parentElement, tb = up(cell, 'table'), i = cell.cellIndex, rows = [...tb.rows];
     const drop = () => { const n = tb.nextElementSibling || ed.appendChild(make('p', '<br>')); tb.remove(); caretStart(n); };
     if (c === 'table-') drop();
-    else if (c === 'row+') { const r = make('tr', rowHtml(tr.cells.length)); tr.after(r); caretStart(r.cells[i]); }
+    else if (c === 'row+') { const r = make('tr', rowHtml(tr.cells.length)); [...tr.cells].forEach((x, k) => { if (x.dataset.al) r.cells[k].dataset.al = x.dataset.al; }); tr.after(r); caretStart(r.cells[i]); }
     else if (c === 'col+') { for (const r of rows) r.cells[i].after(make(r.rowIndex ? 'td' : 'th', '<br>')); caretStart(tr.cells[i + 1]); }
     else if (c === 'row-') {
       if (rows.length === 1) return drop();
@@ -2275,7 +2463,7 @@
       if (at >= text.length && text.endsWith('\n\n')) {   // treći Enter na kraju izlazi iz bloka
         const p = make('p', '<br>');
         b.after(p);
-        const box = make('div', preHtml(text.replace(/\n\n$/, ''), b.dataset.lang));
+        const box = make('div', preHtml(text.replace(/\n\n$/, ''), b.dataset.lang, b.dataset.md));
         b.replaceWith(box.firstChild);
         caretStart(p);
       } else insertPre('\n');
@@ -2313,7 +2501,7 @@
     const b = up(rng().startContainer, 'pre');
     const a = posOf(rng().startContainer, rng().startOffset), base = posOf(b, 0);
     const old = preText(b), at = Math.min(a - base, old.length);
-    const box = make('div', preHtml(old.slice(0, at) + text + old.slice(at), b.dataset.lang)), pre = box.firstChild;
+    const box = make('div', preHtml(old.slice(0, at) + text + old.slice(at), b.dataset.lang, b.dataset.md)), pre = box.firstChild;
     b.replaceWith(pre);
     caret(pre.firstChild, at + text.length);
   }
@@ -2371,7 +2559,7 @@
   let autoSpace = false;
   function codeShortcut() {
     const n = sel().focusNode, o = sel().focusOffset;
-    if (!n || n.nodeType !== 3 || up(n, 'pre, code')) return;
+    if (!n || n.nodeType !== 3 || up(n, 'pre, code, span[data-md]')) return;
     const m = /`([^`\s](?:[^`]*[^`\s])?)`$/.exec(n.data.slice(0, o));
     if (!m) return;
     run(() => {
@@ -2431,7 +2619,7 @@
       else if (up(n, 'li')) { e.preventDefault(); run(() => shiftItems(e.shiftKey)); }
       else if (up(n, 'pre') && !e.shiftKey && rng().collapsed) { e.preventDefault(); run(() => insertPre('  ')); }
     } else if (k === 'arrowright' && !mod && !e.shiftKey && rng().collapsed) {
-      const c = up(n, 'code');
+      const c = up(n, 'code, span[data-md]');
       if (c && !c.nextSibling && atEnd(c)) { e.preventDefault(); run(() => { const s = document.createTextNode(' '); c.after(s); caret(s, 1); }); }
     }
   });
@@ -2448,7 +2636,8 @@
     const a = up(e.target, 'a');
     if (!a) return;
     e.preventDefault();
-    if (e.ctrlKey || e.metaKey) window.open(a.href, '_blank', 'noopener');
+    // relativna poveznica vrijedi uz izvornu datoteku, ne ovdje
+    if ((e.ctrlKey || e.metaKey) && safeUrl(a.getAttribute('href'))) window.open(a.href, '_blank', 'noopener');
   });
   // klik ispod teksta stavlja kursor na kraj
   wrap.addEventListener('mousedown', e => {
@@ -2540,6 +2729,7 @@
       docs: docs.map(({ id, name, html }) => ({ id, name, html })),
     };
     download(JSON.stringify(data, null, 2), 'application/json', BOOK + '.json');
+    backedUp();
   });
 
   // otvoreni dokument
@@ -2600,6 +2790,7 @@
     renderSide();
     showDoc(state);
     schedule();
+    backedUp();   // isti podaci već postoje u datoteci
   }
 
   const fileInput = $('fileInput');
@@ -2636,6 +2827,8 @@
         docs = d.docs.sort((a, b) => a.order - b.order);
         state = docs.find(x => x.id === d.active) || docs[0];
         msg = T('Učitano iz preglednika');
+        if (d.backup) backup = d.backup;
+        else { backup.changed = Date.now(); settingsDirty = true; }   // podaci stariji od podsjetnika
       } else {
         dirty.add(state.id);
         persist();
@@ -2652,6 +2845,7 @@
     ed.focus({ preventScroll: true });
     caretStart(ed.firstElementChild);
     statusEl.textContent = msg;
+    remind();
   }
   start();
 })();

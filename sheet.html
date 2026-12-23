@@ -409,6 +409,11 @@
   }
   #cellInfo { font-family: var(--mono); }
 
+  /* ---------- Podsjetnik na izvoz ---------- */
+  #remind { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
+  #remind[hidden] { display: none; }
+  #remind span { flex: 1; min-width: 220px; line-height: 1.4; }
+
   /* ---------- Popup ---------- */
   dialog {
     margin: auto;
@@ -560,6 +565,12 @@
   </div>
 </header>
 
+<div id="remind" role="status" hidden>
+  <span></span>
+  <button class="primary" id="remindYes">Napravi izvoz</button>
+  <button id="remindNo">Podsjeti me za tjedan dana</button>
+</div>
+
 <div class="note-row">
   <textarea id="note" rows="1" aria-label="Napomena" placeholder="Napomena…"></textarea>
 </div>
@@ -659,7 +670,7 @@
     </ul>
     <h3>Spremanje i kopije</h3>
     <ul>
-      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>.</li>
+      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
       <li><b>Izvoz</b> sprema sve sheetove s formulama. <b>Uvoz</b> ih vraća i zamjenjuje sve postojeće.</li>
       <li><b>CSV</b> sprema rezultate aktivnog sheeta za Excel.</li>
       <li><b>Ispis</b> (<kbd>Ctrl+P</kbd>) otvara pregled aktivnog sheeta, a iz njega možete spremiti i PDF.</li>
@@ -701,7 +712,7 @@
     </ul>
     <h3>Saving and backups</h3>
     <ul>
-      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time.</li>
+      <li>Everything is saved automatically, but only in this browser. Make an <b>Export</b> from time to time. A reminder appears if changes have not been exported for two weeks.</li>
       <li><b>Export</b> saves all sheets with formulas and formatting. <b>Import</b> restores them and replaces everything you have.</li>
       <li><b>CSV</b> saves the results of the active sheet for Excel.</li>
       <li><b>Print</b> (<kbd>Ctrl+P</kbd>) opens a preview of the active sheet, where you can also save a PDF.</li>
@@ -801,6 +812,10 @@
     'Prebaci na tamnu temu': 'Switch to dark theme',
     'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
     'Spremanje…': 'Saving…',
+    'Napravi izvoz': 'Export now',
+    'Podsjeti me za tjedan dana': 'Remind me in a week',
+    'Još niste napravili izvoz. Podaci su samo u ovom pregledniku.': 'You have not made an export yet. Your data is only in this browser.',
+    'Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.': 'Last export: {0}. Newer changes are only in this browser.',
     'Greška pri spremanju': 'Saving failed',
     'Spremljeno {0}': 'Saved {0}',
     'Učitano iz preglednika': 'Loaded from this browser',
@@ -855,6 +870,7 @@
     updateInfo();
     settingsDirty = true;
     schedule();
+    remind();
   });
 
   // ---------- Stanje ----------
@@ -1889,7 +1905,8 @@
       const lg = tx.objectStore('settings').get('lang');
       const act = tx.objectStore('settings').get('active');
       const side = tx.objectStore('settings').get('sideClosed');
-      tx.oncomplete = () => resolve({ sheets: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result });
+      const bk = tx.objectStore('settings').get('backup');
+      tx.oncomplete = () => resolve({ sheets: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result, backup: bk.result });
       tx.onabort = () => reject(tx.error);
     });
   }
@@ -1899,6 +1916,7 @@
 
   function schedule(delay = 0, group = '') {
     record(group);
+    if (!backup.changed && (dirty.size || removed.size || wipe)) backup.changed = Date.now();
     if (!db) { statusEl.textContent = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!'); return; }
     statusEl.textContent = T('Spremanje…');
     clearTimeout(saveTimer);
@@ -1936,11 +1954,35 @@
       }
       if (theme) cfg.put(theme, 'theme');
       cfg.put(lang, 'lang');
+      cfg.put(backup, 'backup');
       cfg.put(state.id, 'active');
       cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
       if (tx.commit) tx.commit();
     } catch (e) { failed(); }
   }
+  // --- podsjetnik: promjene starije od dva tjedna kojih nema ni u jednom izvozu ---
+  const DAY = 864e5;
+  let backup = { exported: 0, changed: 0, snooze: 0 };   // zadnji izvoz, prva promjena nakon njega, odgoda
+  function remind() {
+    const now = Date.now(), due = !!db && backup.changed > 0 && now - backup.changed > 14 * DAY && now > backup.snooze;
+    $('remind').hidden = !due;
+    if (!due) return;
+    const date = new Date(backup.exported).toLocaleDateString(lang === 'en' ? 'en-GB' : 'hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '');
+    $('remind').firstElementChild.textContent = backup.exported
+      ? T('Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.', date)
+      : T('Još niste napravili izvoz. Podaci su samo u ovom pregledniku.');
+  }
+  function setBackup(b) {
+    Object.assign(backup, b);
+    settingsDirty = true;
+    persist();
+    remind();
+  }
+  const backedUp = () => setBackup({ exported: Date.now(), changed: 0, snooze: 0 });
+  $('remindYes').addEventListener('click', () => $('btnExport').click());
+  $('remindNo').addEventListener('click', () => setBackup({ snooze: Date.now() + 7 * DAY }));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) remind(); });
+
   // ne čekaj odgodu ako se stranica zatvara
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
@@ -2335,6 +2377,7 @@
       sheets: sheets.map(({ id, name, title, note, cells, widths, fmt }) => ({ id, name, title, note, cells, widths, fmt })),
     };
     download(JSON.stringify(data, null, 2), 'application/json', BOOK + '.json');
+    backedUp();
   });
 
   // rezultati aktivnog sheeta, za hrvatski Excel (; i decimalni zarez)
@@ -2462,6 +2505,7 @@
     renderSide();
     showSheet(state);
     schedule();
+    backedUp();   // isti podaci već postoje u datoteci
   });
 
   $('btnClear').addEventListener('click', async () => {
@@ -2501,6 +2545,8 @@
         for (const sh of sheets) { sh.widths = sh.widths || {}; sh.fmt = sh.fmt || {}; }   // stariji zapisi
         state = sheets.find(sh => sh.id === d.active) || sheets[0];
         msg = T('Učitano iz preglednika');
+        if (d.backup) backup = d.backup;
+        else { backup.changed = Date.now(); settingsDirty = true; }   // podaci stariji od podsjetnika
       } else {
         dirty.add(state.id);
         persist();
@@ -2517,6 +2563,7 @@
     showSheet(state);
     wrap.focus({ preventScroll: true });
     statusEl.textContent = msg;
+    remind();
   }
   start();
 })();
