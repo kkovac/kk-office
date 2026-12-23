@@ -1,6 +1,6 @@
 # kk-office
 
-A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. The interface is in Croatian and English.
+A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. Your data is saved in IndexedDB, a database inside your own browser, and is [never sent to a server](#where-your-data-is-kept). The interface is in Croatian and English.
 
 - **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](sheet.html)
 - **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](doc.html)
