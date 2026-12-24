@@ -2,8 +2,8 @@
 
 A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. Your data is saved in IndexedDB, a database inside your own browser, and is [never sent to a server](#where-your-data-is-kept).
 
-- **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](sheet.html)
-- **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](doc.html)
+- **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](https://github.com/kkovac/kk-office/blob/main/sheet.html)
+- **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](https://github.com/kkovac/kk-office/blob/main/doc.html)
 
 The online version needs an internet connection to open. A downloaded file works without one. The version number is at the bottom of the side bar. The online version tells you there when a newer one is available. For a downloaded file, download it again and replace the old one, keeping the same file name so that it finds your data.
 
@@ -13,8 +13,8 @@ The online version needs an internet connection to open. A downloaded file works
 
 ### Getting started
 
-1. [Open the spreadsheet](https://kkovac.github.io/kk-office/sheet.html), or download [sheet.html](sheet.html) and open it in your browser.
-2. To try the example, click **Load an example** in the list on the left. The button is there in the online version while the spreadsheet is empty. Otherwise, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
+1. [Open the spreadsheet](https://kkovac.github.io/kk-office/sheet.html), or download [sheet.html](https://github.com/kkovac/kk-office/blob/main/sheet.html) and open it in your browser.
+2. To try the example, click **Load an example** in the list on the left. The button is there in the online version while the spreadsheet is empty. Otherwise, download [sheet-example-en.json](https://github.com/kkovac/kk-office/blob/main/sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
 
 **Import replaces all the sheets in this file's database**, so make an **Export** first if you want to keep them. Other databases are not touched, see [Where your data is kept](#where-your-data-is-kept).
 
@@ -34,9 +34,9 @@ The **Help** button in the app has short instructions.
 
 ### Getting started
 
-1. [Open the document editor](https://kkovac.github.io/kk-office/doc.html), or download [doc.html](doc.html) and open it in your browser.
-2. To try the examples, click **Load an example** in the list on the left. The button is there in the online version while there is no text yet. Otherwise, download [doc-example-en.json](doc-example-en.json) and open it with **Import**. The file holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **Importing it replaces all the documents in this file's database.**
-3. For a Markdown example, open [doc-example-en.md](doc-example-en.md) the same way. It is added as a new document.
+1. [Open the document editor](https://kkovac.github.io/kk-office/doc.html), or download [doc.html](https://github.com/kkovac/kk-office/blob/main/doc.html) and open it in your browser.
+2. To try the examples, click **Load an example** in the list on the left. The button is there in the online version while there is no text yet. Otherwise, download [doc-example-en.json](https://github.com/kkovac/kk-office/blob/main/doc-example-en.json) and open it with **Import**. The file holds four documents: a feature demo and useful commands for Linux, SQL Server (`sqlcmd`) and PostgreSQL (`psql`). **Importing it replaces all the documents in this file's database.**
+3. For a Markdown example, open [doc-example-en.md](https://github.com/kkovac/kk-office/blob/main/doc-example-en.md) the same way. It is added as a new document.
 
 ### Features
 
