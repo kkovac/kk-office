@@ -13,11 +13,6 @@ const fileUrl = f => pathToFileURL(path.join(ROOT, f)).href;
 async function launch(name, t) {
   const browser = await playwright[name].launch();
   t.after(() => browser.close());
-  // The tests expect the Croatian interface unless they ask for another language
-  for (const fn of ['newContext', 'newPage']) {
-    const original = browser[fn].bind(browser);
-    browser[fn] = options => original({ locale: 'hr-HR', ...options });
-  }
   return browser;
 }
 

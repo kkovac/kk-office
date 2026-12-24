@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- kk-office | Copyright (c) 2026 Krešimir Kovač | MIT License: https://github.com/kkovac/kk-office/blob/main/LICENSE -->
-<html lang="hr" data-theme="light">
+<!-- kk-office 2026-12-24.1 | Copyright (c) 2026 Krešimir Kovač | MIT License: https://github.com/kkovac/kk-office/blob/main/LICENSE -->
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tablica</title>
+<title>Spreadsheet</title>
 <script>
-  // Prije prvog iscrtavanja: tema iz localStoragea, jer IndexedDB odgovara prekasno pa bi stranica bljesnula
+  // Before the first paint: take the theme from localStorage, because IndexedDB answers too late and the page would flash
   (() => {
     const root = document.documentElement;
     let t = null;
-    try { t = localStorage.getItem('theme:' + location.pathname); } catch (e) { /* nedostupno */ }
+    try { t = localStorage.getItem('theme:' + location.pathname); } catch (e) { /* unavailable */ }
     if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     root.dataset.theme = t;
-    root.classList.add('loading');   // sučelje se pokazuje tek s podacima, vidi reveal()
+    root.classList.add('loading');   // the interface is shown only with its data, see reveal()
   })();
 </script>
 <style>
@@ -85,9 +85,9 @@
     gap: 6px;
   }
 
-  main > :not(#wrap) { flex-shrink: 0; }   /* na niskom ekranu smanjuje se samo mreža */
+  main > :not(#wrap) { flex-shrink: 0; }   /* on a low screen only the grid shrinks */
 
-  /* ---------- Izbornik sheetova ---------- */
+  /* ---------- Sheet list ---------- */
   #side {
     width: 230px;
     flex-shrink: 0;
@@ -154,12 +154,12 @@
   #fresh button { display: block; width: 100%; margin-top: 8px; }
   #about [hidden] { display: none; }
   #btnSide { position: relative; padding: 6px 11px; flex-shrink: 0; }
-  /* točkica na ☰: nova verzija, a traka je skrivena */
+  /* dot on ☰: there is a new version and the side bar is hidden */
   body.fresh #btnSide[aria-expanded="false"]::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
   #shade { display: none; }
   body.side-closed #side { display: none; }
 
-  /* ---------- Zaglavlje ---------- */
+  /* ---------- Header ---------- */
   .bar { display: flex; align-items: center; gap: 10px; }
   .heading { position: relative; flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 10px; }
   #title {
@@ -176,7 +176,7 @@
     white-space: nowrap;
   }
   #title:hover { background: var(--accent-soft); }
-  /* pri uređivanju lebdi iznad stranice, da se tablica ne pomiče */
+  /* floats above the page while editing, so the grid does not move */
   #title:focus {
     position: absolute;
     top: 0; left: 0; right: 0;
@@ -192,7 +192,7 @@
   .actions { position: relative; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .actions > button { height: 32px; min-width: 32px; padding: 0 8px; font-size: 15px; }
   #btnFmt { display: none; }
-  /* svi gumbi vidljivi; na užem ekranu ih ⋮ otvara kao red ispod naslova */
+  /* all buttons visible; on a narrow screen ⋮ opens them as a row below the title */
   #btnMenu { display: none; }
   #menu { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   #menu i { width: 1px; height: 20px; background: var(--line); }
@@ -219,7 +219,7 @@
   button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 
-  /* ---------- Napomena ---------- */
+  /* ---------- Note ---------- */
   .note-row { position: relative; height: 28px; }
   #note {
     display: block;
@@ -242,7 +242,7 @@
   .long #note:not(:focus) { -webkit-mask-image: linear-gradient(to left, transparent 24px, #000 80px); mask-image: linear-gradient(to left, transparent 24px, #000 80px); }
   .note-row::after { content: '▾'; position: absolute; right: 6px; top: 4px; color: var(--muted); pointer-events: none; display: none; }
   .note-row.long:not(:focus-within)::after { display: block; }
-  /* otvorena napomena lebdi iznad tablice */
+  /* the open note floats above the grid */
   #note:focus {
     position: absolute;
     z-index: 9;
@@ -256,7 +256,7 @@
   }
   #note::placeholder { color: var(--muted); opacity: .7; }
 
-  /* ---------- Traka formule ---------- */
+  /* ---------- Formula bar ---------- */
   .fbar {
     display: flex;
     align-items: stretch;
@@ -296,7 +296,7 @@
     padding: 6px 10px;
   }
 
-  /* ---------- Mreža ---------- */
+  /* ---------- Grid ---------- */
   #wrap {
     position: relative;
     flex: 1;
@@ -328,7 +328,7 @@
     cursor: cell;
     position: relative;
   }
-  /* tekst ćelije; kod prelijevanja je širi od ćelije, a klik prolazi kroz njega */
+  /* cell text; when it overflows it is wider than the cell, and clicks pass through it */
   td span { display: block; overflow: hidden; line-height: 1.35; pointer-events: none; }
   td.spill { z-index: 1; }
   td.cov { border-right-color: transparent; }
@@ -353,7 +353,7 @@
   td.active, td.insel { background-image: linear-gradient(var(--accent-soft), var(--accent-soft)); }
   .rz { position: absolute; top: 0; right: 0; width: 7px; height: 100%; cursor: col-resize; touch-action: none; }
   .rz:hover, .rz.on { background: var(--accent); }
-  /* ručica za širenje odabira prstom */
+  /* handle for extending the selection by touch */
   #handle {
     display: none;
     position: absolute;
@@ -367,7 +367,7 @@
     touch-action: none;
   }
 
-  /* ---------- Traka za formatiranje ---------- */
+  /* ---------- Formatting bar ---------- */
   #fmtbar { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding: 0 2px; scrollbar-width: thin; }
   #fmtbar > * { flex-shrink: 0; }
   #fmtbar button, #fmtbar select {
@@ -433,7 +433,7 @@
   }
   #cellInfo { font-family: var(--mono); }
 
-  /* ---------- Podsjetnik na izvoz, upozorenje na drugu karticu ---------- */
+  /* ---------- Export reminder, second-tab warning ---------- */
   #remind, #twice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
   #remind[hidden], #twice[hidden] { display: none; }
   #remind span, #twice span { flex: 1; min-width: 220px; line-height: 1.4; }
@@ -460,7 +460,6 @@
   button.danger { background: #B3361E; border-color: #B3361E; color: #fff; }
   button.danger:hover { background: #97290F; }
   #help { width: min(620px, calc(100vw - 32px)); }
-  html[lang="hr"] .en, html[lang="en"] .hr { display: none; }
   #help h3 { font-size: 13px; color: var(--accent); margin: 16px 0 4px; }
   #help ul { padding-left: 18px; line-height: 1.6; }
   #help code { font-family: var(--mono); font-size: 12.5px; background: var(--head); border-radius: 4px; padding: 1px 5px; }
@@ -495,7 +494,7 @@
     .actions > button { height: 36px; min-width: 36px; }
     #btnFmt { display: block; }
     body:not(.fmt-open) #fmtbar { display: none; }
-    /* ispod 16px iPhone sam zumira stranicu pri unosu */
+    /* below 16px an iPhone zooms the page by itself when typing */
     #note, #fbar, #editor, #editor.formula, #sheetList input { font-size: 16px; }
     #side {
       position: fixed;
@@ -513,7 +512,7 @@
     #sheetList .open { padding: 10px 8px; }
   }
 
-  /* ---------- Ispis ---------- */
+  /* ---------- Print ---------- */
   #print { display: none; }
   @media print {
     html, html[data-theme] { height: auto; color-scheme: light; background: #fff; }
@@ -522,7 +521,7 @@
     body > :not(#print) { display: none !important; }
     #print {
       display: block;
-      /* uvijek svijetle boje, i kad je tema tamna */
+      /* always light colours, even in the dark theme */
       --text: #191919; --accent: #C4612F;
       --bg1: #FBEDB9; --bg2: #D9EBCF; --bg3: #D3E4F2; --bg4: #F7D8CD; --bg5: #E4E0D4;
       color: var(--text);
@@ -540,9 +539,9 @@
 </head>
 <body>
 
-<nav id="side" aria-label="Sheetovi">
+<nav id="side" aria-label="Sheets">
   <div class="book">
-    <!-- Logo; ista slika je i ikona stranice (postavlja je skripta) -->
+    <!-- Logo; the same image is the page icon (set by the script) -->
     <svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
       <rect width="32" height="32" rx="7" fill="#C4612F"/>
       <rect x="6" y="6" width="20" height="20" rx="2.5" fill="#FAF9F5"/>
@@ -553,97 +552,96 @@
   </div>
   <ul id="sheetList"></ul>
   <div id="sideMsg" role="alert"></div>
-  <button id="btnNew" title="Dodaj novi sheet">+ Novi</button>
-  <button id="btnDemo" title="Učitaj primjer s ove web-stranice (na engleskom)" hidden>Učitaj primjer</button>
+  <button id="btnNew" title="Add a new sheet">+ New</button>
+  <button id="btnDemo" title="Load an example from this website" hidden>Load an example</button>
   <div id="about">
     <div id="fresh" role="status" hidden>
-      <span>Dostupna je nova verzija.</span>
-      <button class="primary" id="freshLoad" title="Spremi promjene i učitaj novu verziju">Učitaj novu verziju</button>
+      <span>A new version is available.</span>
+      <button class="primary" id="freshLoad" title="Save changes and load the new version">Load the new version</button>
     </div>
-    <div><span>Verzija</span> <span id="version"></span></div>
-    <a id="latest" href="https://github.com/kkovac/kk-office/blob/main/sheet.html" target="_blank" rel="noopener" hidden>Najnovija verzija na GitHubu</a>
+    <div><span>Version</span> <span id="version"></span></div>
+    <a href="https://github.com/kkovac/kk-office" target="_blank" rel="noopener">kk-office on GitHub</a>
   </div>
 </nav>
 <div id="shade"></div>
 
 <main>
 <header class="bar">
-  <button id="btnSide" aria-controls="side" aria-label="Izbornik sheetova" title="Sakrij ili prikaži izbornik">☰</button>
+  <button id="btnSide" aria-controls="side" aria-label="Sheet list" title="Hide or show the sheet list">☰</button>
   <div class="heading">
-    <h1 id="title" data-ph="Bez naslova" contenteditable="true" spellcheck="false"></h1>
-    <div id="sheetName" title="Ime sheeta za formule"></div>
+    <h1 id="title" data-ph="Untitled" contenteditable="true" spellcheck="false"></h1>
+    <div id="sheetName" title="Sheet name used in formulas"></div>
   </div>
   <span class="status" id="status" role="status"></span>
   <div class="actions">
-    <button id="btnUndo" title="Poništi (Ctrl+Z)" aria-label="Poništi" disabled>↶</button>
-    <button id="btnRedo" title="Vrati (Ctrl+Y)" aria-label="Vrati" disabled>↷</button>
-    <button id="btnFmt" title="Formatiranje" aria-label="Formatiranje" aria-expanded="false">Aa</button>
-    <button id="btnMenu" title="Izvoz, uvoz, ispis i ostalo" aria-label="Izvoz, uvoz, ispis i ostalo" aria-controls="menu" aria-expanded="false">⋮</button>
+    <button id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
+    <button id="btnFmt" title="Formatting" aria-label="Formatting" aria-expanded="false">Aa</button>
+    <button id="btnMenu" title="Export, import, print and more" aria-label="Export, import, print and more" aria-controls="menu" aria-expanded="false">⋮</button>
     <input type="file" id="fileInput" accept=".json,application/json" hidden>
   </div>
-  <div id="menu" role="toolbar" aria-label="Naredbe">
+  <div id="menu" role="toolbar" aria-label="Commands">
     <i></i>
-    <button id="btnExport" title="Izvoz: spremi sve sheetove s formulama u datoteku na svoj disk (JSON)" aria-label="Izvoz: spremi sve sheetove s formulama u datoteku na svoj disk (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11zM5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5"/></svg><span>Izvoz</span></button>
-    <button id="btnImport" title="Uvoz: otvori spremljenu datoteku sa svog diska (JSON, zamjenjuje sve sheetove)" aria-label="Uvoz: otvori spremljenu datoteku sa svog diska (JSON, zamjenjuje sve sheetove)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h4l1.5 2H12v2.5M2 13l2.5-5.5h10L12 13z"/></svg><span>Uvoz</span></button>
+    <button id="btnExport" title="Export: save all sheets with formulas to a file on your disk (JSON)" aria-label="Export: save all sheets with formulas to a file on your disk (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11zM5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5"/></svg><span>Export</span></button>
+    <button id="btnImport" title="Import: open a saved file from your disk (JSON, replaces all sheets)" aria-label="Import: open a saved file from your disk (JSON, replaces all sheets)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h4l1.5 2H12v2.5M2 13l2.5-5.5h10L12 13z"/></svg><span>Import</span></button>
     <i></i>
-    <button id="btnPrint" title="Ispis: pregled aktivnog sheeta (Ctrl+P)" aria-label="Ispis: pregled aktivnog sheeta (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Ispis</span></button>
-    <button id="btnCsv" title="Izvoz podataka: spremi rezultate aktivnog sheeta, bez formula, u datoteku na svoj disk (CSV)" aria-label="Izvoz podataka: spremi rezultate aktivnog sheeta, bez formula, u datoteku na svoj disk (CSV)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M2.5 2.5h11v11h-11zM2.5 6h11M2.5 9.75h11M6.5 2.5v11"/></svg><b>CSV</b></button>
+    <button id="btnPrint" title="Print: preview of the active sheet (Ctrl+P)" aria-label="Print: preview of the active sheet (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Print</span></button>
+    <button id="btnCsv" title="Export data: save the results of the active sheet, without formulas, to a file on your disk (CSV)" aria-label="Export data: save the results of the active sheet, without formulas, to a file on your disk (CSV)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M2.5 2.5h11v11h-11zM2.5 6h11M2.5 9.75h11M6.5 2.5v11"/></svg><b>CSV</b></button>
     <i></i>
-    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Tema</span></button>
-    <button id="btnLang"><b></b><span>Jezik</span></button>
+    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Theme</span></button>
     <i></i>
-    <button id="btnClear" title="Očisti: obriši sve ćelije aktivnog sheeta" aria-label="Očisti: obriši sve ćelije aktivnog sheeta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2h4v2M4 4l.7 10h6.6L12 4M6.7 6.8v4.5M9.3 6.8v4.5"/></svg><span>Očisti</span></button>
+    <button id="btnClear" title="Clear: delete all cells of the active sheet" aria-label="Clear: delete all cells of the active sheet"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h11M6 4V2h4v2M4 4l.7 10h6.6L12 4M6.7 6.8v4.5M9.3 6.8v4.5"/></svg><span>Clear</span></button>
     <i></i>
-    <button id="btnHelp" title="Pomoć: kratke upute" aria-label="Pomoć: kratke upute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Pomoć</span></button>
+    <button id="btnHelp" title="Help: quick guide" aria-label="Help: quick guide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Help</span></button>
   </div>
 </header>
 
 <div id="twice" role="status" hidden>
-  <span>Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.</span>
-  <button id="twiceLoad" title="Prikaži zadnje spremljeno stanje, i ono iz druge kartice">Učitaj ponovno</button>
+  <span>This file is also open in another tab. Changes could overwrite each other, so write in only one of them.</span>
+  <button id="twiceLoad" title="Show the last saved state, including changes from the other tab">Reload</button>
 </div>
 
 <div id="remind" role="status" hidden>
   <span></span>
-  <button class="primary" id="remindYes">Napravi izvoz</button>
-  <button id="remindNo">Podsjeti me za tjedan dana</button>
+  <button class="primary" id="remindYes">Export now</button>
+  <button id="remindNo">Remind me in a week</button>
 </div>
 
 <div class="note-row">
-  <textarea id="note" rows="1" aria-label="Napomena" placeholder="Napomena…"></textarea>
+  <textarea id="note" rows="1" aria-label="Note" placeholder="Note…"></textarea>
 </div>
 
-<div id="fmtbar" role="toolbar" aria-label="Formatiranje">
-  <button data-f="b" title="Podebljano (Ctrl+B)"><b>B</b></button>
-  <select id="fSize" title="Veličina slova" aria-label="Veličina slova"><option>11</option><option selected>14</option><option>18</option><option>24</option></select>
-  <button data-f="d" title="Dvije decimale">,00</button>
+<div id="fmtbar" role="toolbar" aria-label="Formatting">
+  <button data-f="b" title="Bold (Ctrl+B)"><b>B</b></button>
+  <select id="fSize" title="Font size" aria-label="Font size"><option>11</option><option selected>14</option><option>18</option><option>24</option></select>
+  <button data-f="d" title="Two decimals">,00</button>
   <i></i>
-  <button data-al="l" title="Poravnaj lijevo" aria-label="Poravnaj lijevo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h7M2 13h10"/></svg></button>
-  <button data-al="c" title="Poravnaj u sredinu" aria-label="Poravnaj u sredinu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4.5 8h7M3 13h10"/></svg></button>
-  <button data-al="r" title="Poravnaj desno" aria-label="Poravnaj desno"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M7 8h7M4 13h10"/></svg></button>
+  <button data-al="l" title="Align left" aria-label="Align left"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h7M2 13h10"/></svg></button>
+  <button data-al="c" title="Align centre" aria-label="Align centre"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M4.5 8h7M3 13h10"/></svg></button>
+  <button data-al="r" title="Align right" aria-label="Align right"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M7 8h7M4 13h10"/></svg></button>
   <i></i>
-  <button class="sw" data-bg="0" title="Pozadina: bez boje" aria-label="Pozadina: bez boje">∅</button>
-  <button class="sw" data-bg="1" title="Pozadina: žuta" aria-label="Pozadina: žuta" style="background:var(--bg1)"></button>
-  <button class="sw" data-bg="2" title="Pozadina: zelena" aria-label="Pozadina: zelena" style="background:var(--bg2)"></button>
-  <button class="sw" data-bg="3" title="Pozadina: plava" aria-label="Pozadina: plava" style="background:var(--bg3)"></button>
-  <button class="sw" data-bg="4" title="Pozadina: crvena" aria-label="Pozadina: crvena" style="background:var(--bg4)"></button>
-  <button class="sw" data-bg="5" title="Pozadina: siva" aria-label="Pozadina: siva" style="background:var(--bg5)"></button>
+  <button class="sw" data-bg="0" title="Background: none" aria-label="Background: none">∅</button>
+  <button class="sw" data-bg="1" title="Background: yellow" aria-label="Background: yellow" style="background:var(--bg1)"></button>
+  <button class="sw" data-bg="2" title="Background: green" aria-label="Background: green" style="background:var(--bg2)"></button>
+  <button class="sw" data-bg="3" title="Background: blue" aria-label="Background: blue" style="background:var(--bg3)"></button>
+  <button class="sw" data-bg="4" title="Background: red" aria-label="Background: red" style="background:var(--bg4)"></button>
+  <button class="sw" data-bg="5" title="Background: grey" aria-label="Background: grey" style="background:var(--bg5)"></button>
   <i></i>
-  <button data-br="top" title="Crta gore" aria-label="Crta gore"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12"/></svg></button>
-  <button data-br="bottom" title="Crta dolje" aria-label="Crta dolje"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 14h12"/></svg></button>
-  <button data-br="left" title="Crta lijevo" aria-label="Crta lijevo"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2v12"/></svg></button>
-  <button data-br="right" title="Crta desno" aria-label="Crta desno"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M14 2v12"/></svg></button>
-  <button data-br="all" title="Sve crte" aria-label="Sve crte"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12M8 2v12M2 8h12"/></svg></button>
-  <button data-br="outer" title="Vanjski okvir" aria-label="Vanjski okvir"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12"/></svg></button>
-  <button data-br="none" title="Bez ruba" aria-label="Bez ruba"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d=""/></svg></button>
+  <button data-br="top" title="Line above" aria-label="Line above"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12"/></svg></button>
+  <button data-br="bottom" title="Line below" aria-label="Line below"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 14h12"/></svg></button>
+  <button data-br="left" title="Line on the left" aria-label="Line on the left"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2v12"/></svg></button>
+  <button data-br="right" title="Line on the right" aria-label="Line on the right"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M14 2v12"/></svg></button>
+  <button data-br="all" title="All lines" aria-label="All lines"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12M8 2v12M2 8h12"/></svg></button>
+  <button data-br="outer" title="Outer frame" aria-label="Outer frame"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d="M2 2h12M2 14h12M2 2v12M14 2v12"/></svg></button>
+  <button data-br="none" title="No lines" aria-label="No lines"><svg viewBox="0 0 16 16" aria-hidden="true"><path class="dim" d="M2 2h12v12H2zM8 2v12M2 8h12"/><path d=""/></svg></button>
   <i></i>
-  <button data-f="clear" title="Očisti format odabranih ćelija" aria-label="Očisti format odabranih ćelija"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
+  <button data-f="clear" title="Clear formatting of the selected cells" aria-label="Clear formatting of the selected cells"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
 </div>
 
 <div class="fbar">
   <div id="nameBox">A1</div>
   <div class="fx">fx</div>
-  <input id="fbar" spellcheck="false" autocomplete="off" placeholder="Unesite vrijednost ili formulu, npr. =SUM(A1:A5)">
+  <input id="fbar" spellcheck="false" autocomplete="off" placeholder="Enter a value or formula, e.g. =SUM(A1:A5)">
 </div>
 
 <div id="wrap" tabindex="0">
@@ -665,7 +663,7 @@
     <p id="askText"></p>
     <p id="askWarn"></p>
     <div class="dlg-actions">
-      <button id="askNo" value="">Odustani</button>
+      <button id="askNo" value="">Cancel</button>
       <button id="askYes" value="yes"></button>
     </div>
   </form>
@@ -673,51 +671,7 @@
 
 <dialog id="help" aria-labelledby="helpTitle">
   <form method="dialog">
-    <h2 id="helpTitle">Kratke upute</h2>
-    <div class="hr">
-    <h3>Sheetovi</h3>
-    <ul>
-      <li><b>☰</b> skriva i prikazuje popis sheetova. Naredbe su ikone gore desno: zadržite miš na ikoni i piše što radi. Na mobitelu i u užem prozoru otvara ih <b>⋮</b>.</li>
-      <li>Klik otvara sheet, <b>+ Novi</b> dodaje, <b>✎</b> (ili dvoklik) mijenja ime, <b>×</b> briše.</li>
-      <li>U izborniku je naslov, a ispod njega ime za formule. U imenu su dopuštena slova, brojke i _, bez razmaka.</li>
-    </ul>
-    <h3>Ćelije</h3>
-    <ul>
-      <li>Počnite tipkati ili pritisnite <kbd>Enter</kbd> ili <kbd>F2</kbd>. <kbd>Tab</kbd> ide desno, <kbd>Esc</kbd> odustaje, <kbd>Del</kbd> briše.</li>
-      <li><kbd>Ctrl+Z</kbd> poništava, <kbd>Ctrl+Y</kbd> vraća (ili <b>↶ ↷</b>). Vrijedi i za brisanje sheeta i uvoz, do zatvaranja stranice.</li>
-      <li>Na mobitelu: prvi dodir odabire ćeliju, drugi je otvara za uređivanje.</li>
-      <li><kbd>Ctrl+C</kbd> kopira ćeliju. <kbd>Ctrl+V</kbd> lijepi i više ćelija iz Excela.</li>
-      <li>Više ćelija: povucite mišem, <kbd>Shift</kbd>+strelice ili klik na zaglavlje stupca ili reda. Na mobitelu povucite okruglu ručicu.</li>
-      <li>Širina stupca: povucite desni rub zaglavlja. Dvoklik na rub prilagođava širinu sadržaju.</li>
-      <li><code>####</code> znači da je stupac preuzak za broj.</li>
-    </ul>
-    <h3>Formatiranje</h3>
-    <ul>
-      <li>Odaberite ćelije pa kliknite na traku: podebljano, veličina, poravnanje, boja, crte. Na mobitelu traku otvara <b>Aa</b>.</li>
-      <li><b>,00</b> prikazuje dvije decimale, a vrijednost ostaje ista.</li>
-      <li>Kopiranje prenosi sadržaj, ne i format.</li>
-    </ul>
-    <h3>Formule</h3>
-    <ul>
-      <li>Počinju znakom =, npr. <code>=SUM(B2:B5)</code> ili <code>=IF(B7&gt;1000; "Previše"; "U redu")</code></li>
-      <li>Decimalni broj u formuli piše se s točkom: <code>=B2*1.25</code></li>
-      <li>Drugi sheet: <code>=Siječanj!B7</code> ili <code>=SUM(Siječanj!B2:B5)</code></li>
-      <li>Funkcije: SUM, AVERAGE, MIN, MAX, COUNT, COUNTA, ROUND, ABS, SQRT, POWER, MOD, IF, AND, OR, NOT, CONCAT, LEN, UPPER, LOWER, PI.</li>
-      <li>Dok pišete formulu, klik na ćeliju umeće njezinu adresu.</li>
-      <li><code>#REF!</code> sheet ili ćelija ne postoji, <code>#CIRC!</code> formula ovisi sama o sebi, <code>#NAME?</code> nepoznata funkcija.</li>
-    </ul>
-    <h3>Spremanje i kopije</h3>
-    <ul>
-      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
-      <li>Istu datoteku držite otvorenu samo u jednoj kartici, jer bi se promjene mogle međusobno prepisati.</li>
-      <li><b>Izvoz</b> sprema sve sheetove s formulama. <b>Uvoz</b> ih vraća i zamjenjuje sve postojeće.</li>
-      <li>Na web-stranici, dok je tablica prazna, gumb <b>Učitaj primjer</b> u izborniku lijevo učitava primjer na engleskom. Vaši se podaci pritom ne šalju.</li>
-      <li><b>CSV</b> sprema rezultate aktivnog sheeta za Excel.</li>
-      <li><b>Ispis</b> (<kbd>Ctrl+P</kbd>) otvara pregled aktivnog sheeta, a iz njega možete spremiti i PDF.</li>
-      <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
-    </ul>
-    </div>
-    <div class="en">
+    <h2 id="helpTitle">Quick guide</h2>
     <h3>Sheets</h3>
     <ul>
       <li><b>☰</b> hides and shows the list of sheets. The commands are icons at the top right: hold the mouse over one to see what it does. On a phone or in a narrow window, <b>⋮</b> opens them.</li>
@@ -760,8 +714,7 @@
       <li><b>Print</b> (<kbd>Ctrl+P</kbd>) opens a preview of the active sheet, where you can also save a PDF.</li>
       <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
     </ul>
-    </div>
-    <div class="dlg-actions"><button class="primary" autofocus>Zatvori</button></div>
+    <div class="dlg-actions"><button class="primary" autofocus>Close</button></div>
   </form>
 </dialog>
 
@@ -769,15 +722,15 @@
 (() => {
   'use strict';
 
-  // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.5';
+  // Change it with every edit, here and in the comment at the top: open web pages use it to notice a new version
+  const VERSION = '2026-12-24.1';
 
   const COLS = 26, ROWS = 100;
 
-  // Baza se zove po HTML datoteci: budzet.html -> "sheet:budzet"
+  // The database is named after the HTML file: budget.html -> "sheet:budget"
   const BOOK = (() => {
     let f = location.pathname.split('/').pop();
-    try { f = decodeURIComponent(f); } catch (e) { /* ostavi kako jest */ }
+    try { f = decodeURIComponent(f); } catch (e) { /* leave as is */ }
     return f.replace(/\.html?$/i, '').normalize('NFC') || 'index';
   })();
   const DB_NAME = 'sheet:' + BOOK.toLowerCase();
@@ -790,163 +743,25 @@
   const colName = c => String.fromCharCode(65 + c);
   const cellId = (c, r) => colName(c) + (r + 1);
 
-  // =====================================================================
-  //  JEZIK: hrvatski tekst je ujedno i ključ prijevoda. Pomoć je u HTML-u na oba jezika.
-  // =====================================================================
-  const EN = {
-    'Sheetovi': 'Sheets',
-    'Dodaj novi sheet': 'Add a new sheet',
-    '+ Novi': '+ New',
-    'Učitaj primjer': 'Load an example',
-    'Učitaj primjer s ove web-stranice (na engleskom)': 'Load an example from this website (in English)',
-    'Primjer nije učitan': 'The example was not loaded',
-    'Provjerite internetsku vezu i pokušajte ponovno.': 'Check your internet connection and try again.',
-    'Izbornik sheetova': 'Sheet list',
-    'Sakrij ili prikaži izbornik': 'Hide or show the sheet list',
-    'Ime sheeta za formule': 'Sheet name used in formulas',
-    'Poništi (Ctrl+Z)': 'Undo (Ctrl+Z)',
-    'Poništi': 'Undo',
-    'Vrati (Ctrl+Y)': 'Redo (Ctrl+Y)',
-    'Vrati': 'Redo',
-    'Formatiranje': 'Formatting',
-    'Izvoz, uvoz, ispis i ostalo': 'Export, import, print and more',
-    'Naredbe': 'Commands',
-    'Izvoz: spremi sve sheetove s formulama u datoteku na svoj disk (JSON)': 'Export: save all sheets with formulas to a file on your disk (JSON)',
-    'Izvoz': 'Export',
-    'Uvoz: otvori spremljenu datoteku sa svog diska (JSON, zamjenjuje sve sheetove)': 'Import: open a saved file from your disk (JSON, replaces all sheets)',
-    'Uvoz': 'Import',
-    'Ispis: pregled aktivnog sheeta (Ctrl+P)': 'Print: preview of the active sheet (Ctrl+P)',
-    'Ispis': 'Print',
-    'Izvoz podataka: spremi rezultate aktivnog sheeta, bez formula, u datoteku na svoj disk (CSV)': 'Export data: save the results of the active sheet, without formulas, to a file on your disk (CSV)',
-    'Tema': 'Theme',
-    'Jezik': 'Lang',
-    'Očisti: obriši sve ćelije aktivnog sheeta': 'Clear: delete all cells of the active sheet',
-    'Očisti': 'Clear',
-    'Pomoć: kratke upute': 'Help: quick guide',
-    'Pomoć': 'Help',
-    'Kratke upute': 'Quick guide',
-    'Napomena': 'Note',
-    'Napomena…': 'Note…',
-    'Bez naslova': 'Untitled',
-    'Podebljano (Ctrl+B)': 'Bold (Ctrl+B)',
-    'Veličina slova': 'Font size',
-    'Dvije decimale': 'Two decimals',
-    'Poravnaj lijevo': 'Align left',
-    'Poravnaj u sredinu': 'Align centre',
-    'Poravnaj desno': 'Align right',
-    'Pozadina: bez boje': 'Background: none',
-    'Pozadina: žuta': 'Background: yellow',
-    'Pozadina: zelena': 'Background: green',
-    'Pozadina: plava': 'Background: blue',
-    'Pozadina: crvena': 'Background: red',
-    'Pozadina: siva': 'Background: grey',
-    'Crta gore': 'Line above',
-    'Crta dolje': 'Line below',
-    'Crta lijevo': 'Line on the left',
-    'Crta desno': 'Line on the right',
-    'Sve crte': 'All lines',
-    'Vanjski okvir': 'Outer frame',
-    'Bez ruba': 'No lines',
-    'Očisti format odabranih ćelija': 'Clear formatting of the selected cells',
-    'Unesite vrijednost ili formulu, npr. =SUM(A1:A5)': 'Enter a value or formula, e.g. =SUM(A1:A5)',
-    'Zatvori': 'Close',
-    'Odustani': 'Cancel',
-    'U redu': 'OK',
-    'prazno': 'empty',
-    'greška': 'error',
-    'broj': 'number',
-    'logička': 'logical',
-    'tekst': 'text',
-    'Prebaci na svijetlu temu': 'Switch to light theme',
-    'Prebaci na tamnu temu': 'Switch to dark theme',
-    'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
-    'Spremanje…': 'Saving…',
-    'Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.': 'This file is also open in another tab. Changes could overwrite each other, so write in only one of them.',
-    'Učitaj ponovno': 'Reload',
-    'Verzija': 'Version',
-    'Dostupna je nova verzija.': 'A new version is available.',
-    'Učitaj novu verziju': 'Load the new version',
-    'Spremi promjene i učitaj novu verziju': 'Save changes and load the new version',
-    'Najnovija verzija na GitHubu': 'Latest version on GitHub',
-    'Prikaži zadnje spremljeno stanje, i ono iz druge kartice': 'Show the last saved state, including changes from the other tab',
-    'Napravi izvoz': 'Export now',
-    'Podsjeti me za tjedan dana': 'Remind me in a week',
-    'Još niste napravili izvoz. Podaci su samo u ovom pregledniku.': 'You have not made an export yet. Your data is only in this browser.',
-    'Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.': 'Last export: {0}. Newer changes are only in this browser.',
-    'Greška pri spremanju': 'Saving failed',
-    'Spremljeno {0}': 'Saved {0}',
-    'Učitano iz preglednika': 'Loaded from this browser',
-    'Promijeni ime sheeta {0}': 'Rename sheet {0}',
-    'Obriši sheet {0}': 'Delete sheet {0}',
-    'Obrisati sheet "{0}"?': 'Delete sheet "{0}"?',
-    'Popunjenih ćelija: {0}.': 'Filled cells: {0}.',
-    'Sheet nema popunjenih ćelija.': 'The sheet has no filled cells.',
-    'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.': 'You can bring it back with Ctrl+Z until you close the page.',
-    'Koriste ga formule u: {0}. Pokazivat će #REF!.': 'Used by formulas in: {0}. They will show #REF!.',
-    'Obriši': 'Delete',
-    'Ime mora početi slovom i smije imati samo slova, brojke i _ (bez razmaka).': 'The name must start with a letter and may contain only letters, digits and _ (no spaces).',
-    'Sheet "{0}" već postoji.': 'Sheet "{0}" already exists.',
-    'Ime sheeta': 'Sheet name',
-    'Datoteka nije izvoz tablice.': 'This file is not a sheet export.',
-    'Datoteka nema nijedan sheet.': 'The file contains no sheets.',
-    'Sheet br. {0} u datoteci nije ispravan.': 'Sheet no. {0} in the file is not valid.',
-    'Ime "{0}" pojavljuje se dvaput.': 'The name "{0}" appears twice.',
-    'Uvoz nije uspio': 'Import failed',
-    'Datoteka nije ispravan JSON.': 'The file is not valid JSON.',
-    'Zamijeniti sve sheetove?': 'Replace all sheets?',
-    'Datoteka "{0}" (sheetova: {1}) zamijenit će sve postojeće (sheetova: {2}).': 'The file "{0}" (sheets: {1}) will replace everything you have (sheets: {2}).',
-    'Zamijeni sve': 'Replace all',
-    'Očistiti sheet "{0}"?': 'Clear sheet "{0}"?',
-    'Briše se sadržaj svih ćelija. Naslov, napomena i formatiranje ostaju.': 'The content of all cells will be cleared. Title, note and formatting stay.',
-  };
-  const CAN_UNDO = 'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.';
-  let lang = 'hr';
-  function T(text, ...args) {
-    const out = lang === 'en' && EN[text] || text;
-    return out.replace(/\{(\d)\}/g, (m, i) => args[i]);
-  }
-  // stalni tekstovi iz HTML-a: [element, atribut ili null za sadržaj, hrvatski tekst]
-  const fixedTexts = [];
-  for (const el of document.body.querySelectorAll('*')) {
-    for (const a of ['title', 'aria-label', 'placeholder', 'data-ph']) if (EN[el.getAttribute(a)]) fixedTexts.push([el, a, el.getAttribute(a)]);
-    if (!el.children.length && EN[el.textContent] && !el.closest('.hr, .en')) fixedTexts.push([el, null, el.textContent]);
-  }
-  function applyLang(l) {
-    lang = l;
-    document.documentElement.lang = l;
-    for (const [el, a, text] of fixedTexts) { if (a) el.setAttribute(a, T(text)); else el.textContent = T(text); }
-    const btnLang = $('btnLang');
-    btnLang.querySelector('b').textContent = l === 'hr' ? 'EN' : 'HR';
-    btnLang.title = l === 'hr' ? 'Switch to English' : 'Prebaci na hrvatski';
-    btnLang.setAttribute('aria-label', btnLang.title);
-    applyTheme(document.documentElement.dataset.theme);
-  }
-  $('btnLang').addEventListener('click', () => {
-    applyLang(lang === 'hr' ? 'en' : 'hr');
-    renderSide();
-    updateInfo();
-    settingsDirty = true;
-    schedule();
-    remind();
-  });
+  const CAN_UNDO = 'You can bring it back with Ctrl+Z until you close the page.';
 
-  // ---------- Stanje ----------
+  // ---------- State ----------
   const NAME_RE = /^\p{L}[\p{L}\p{N}_]*$/u;
   const nameKey = n => n.normalize('NFC').toLowerCase();
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const makeSheet = (name, order) => ({ id: newId(), name, title: '', note: '', cells: {}, widths: {}, fmt: {}, order });
 
   let sheets = [makeSheet('Sheet1', 0)];
-  let state = sheets[0];        // aktivni sheet
+  let state = sheets[0];        // active sheet
   let theme = null;
-  let allValues = new Map();    // id sheeta -> izračunate vrijednosti
-  let values = {};              // vrijednosti aktivnog sheeta
-  const sel = { c: 0, r: 0 };   // aktivna ćelija
-  const end = { c: 0, r: 0 };   // suprotni kut odabira
+  let allValues = new Map();    // sheet id -> computed values
+  let values = {};              // values of the active sheet
+  const sel = { c: 0, r: 0 };   // active cell
+  const end = { c: 0, r: 0 };   // opposite corner of the selection
   let editing = false, quickEdit = false;
 
   // =====================================================================
-  //  FORMULE: tokenizer, parser, evaluator (bez eval)
+  //  FORMULAS: tokenizer, parser, evaluator (no eval)
   // =====================================================================
   class Err { constructor(code) { this.code = code; } }
   const E = code => new Err(code);
@@ -966,7 +781,7 @@
       else if (m[3] !== undefined) out.push({ k: 'num', v: parseFloat(m[3]) });
       else if (m[4] !== undefined) out.push({ k: 'str', v: m[4].replace(/""/g, '"') });
       else if (m[5] !== undefined) {
-        // npr. LOG10( bi bio funkcija, ne referenca
+        // e.g. LOG10( would be a function, not a reference
         if (/^\s*\(/.test(s.slice(i))) out.push({ k: 'id', v: m[5].toUpperCase() });
         else out.push({ k: 'ref', s: null, v: m[5].replace(/\$/g, '').toUpperCase() });
       }
@@ -1072,7 +887,7 @@
     return astCache.get(src);
   }
 
-  // --- pretvorbe ---
+  // --- conversions ---
   function toNum(v) {
     if (v === null || v === undefined || v === '') return 0;
     if (typeof v === 'number') return v;
@@ -1103,10 +918,10 @@
     return parseFloat(t.replace(',', '.'));
   }
 
-  // --- evaluacija ---
+  // --- evaluation ---
   let cache = new Map(), visiting = new Set();
-  let byName = new Map();   // ime (mala slova) -> sheet
-  let curSheet = null;      // sheet čija se formula upravo računa
+  let byName = new Map();   // name (lower case) -> sheet
+  let curSheet = null;      // the sheet whose formula is being computed
 
   function refSheet(s) {
     const sh = s === null ? curSheet : byName.get(s);
@@ -1131,7 +946,7 @@
     return out;
   }
 
-  // Skuplja brojeve: iz raspona/referenci samo stvarne brojeve, izravne argumente pretvara
+  // Collects numbers: only real numbers from ranges and references, direct arguments are converted
   function nums(args) {
     const out = [];
     for (const a of args) {
@@ -1262,7 +1077,7 @@
     return v;
   }
 
-  // Računa sve sheetove, jer formule mogu čitati jedan iz drugoga
+  // Computes all sheets, because formulas can read from one another
   function recalc() {
     cache = new Map(); visiting = new Set(); allValues = new Map();
     byName = new Map(sheets.map(sh => [nameKey(sh.name), sh]));
@@ -1276,7 +1091,7 @@
     values = allValues.get(state.id) || {};
   }
 
-  // Reference na sheetove u formuli; tekst u navodnicima se preskače
+  // Sheet references in a formula; quoted text is skipped
   const SHEET_REF = /"(?:[^"]|"")*"|(\p{L}[\p{L}\p{N}_]*)!/gu;
   function refNames(raw) {
     const out = new Set();
@@ -1285,7 +1100,7 @@
   }
 
   // =====================================================================
-  //  PRIKAZ
+  //  DISPLAY
   // =====================================================================
   const nf = new Intl.NumberFormat('hr-HR', { maximumFractionDigits: 10 });
   const nf2 = new Intl.NumberFormat('hr-HR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1342,7 +1157,7 @@
     applyWidths();
   }
 
-  // ---------- širine stupaca ----------
+  // ---------- column widths ----------
   const HEAD_W = 48, DEF_W = 112, MIN_W = 40, MAX_W = 600;
   const clampW = w => Math.max(MIN_W, Math.min(MAX_W, Math.round(w)));
   const colW = c => state.widths[colName(c)] || DEF_W;
@@ -1352,17 +1167,17 @@
     grid.style.width = sum + 'px';
   }
 
-  // ---------- mjerenje i prelijevanje teksta ----------
+  // ---------- measuring and overflowing text ----------
   const meter = document.createElement('canvas').getContext('2d');
   const family = getComputedStyle(document.body).fontFamily;
-  const PAD = 17;   // razmak lijevo i desno + crta
+  const PAD = 17;   // padding left and right + line
   function textW(id) {
     const f = state.fmt[id] || {}, v = values[id];
     const fs = f.fs || (v instanceof Err ? 12 : 14);
     meter.font = `${f.b || v instanceof Err ? 700 : 400} ${fs}px ${family}`;
     return Math.ceil(meter.measureText(display(v, f.d)).width) + 1;
   }
-  // Predug tekst prelazi preko praznih ćelija zdesna; preširok broj postaje ####
+  // Long text runs over empty cells to the right; a number that is too wide becomes ####
   function layoutRow(r) {
     for (let c = 0; c < COLS; c++) {
       const td = tds[r][c];
@@ -1430,16 +1245,16 @@
   function updateInfo() {
     const id = cellId(sel.c, sel.r);
     const v = values[id];
-    let type = T('prazno');
-    if (v instanceof Err) type = T('greška');
-    else if (typeof v === 'number') type = T('broj');
-    else if (typeof v === 'boolean') type = T('logička');
-    else if (typeof v === 'string') type = T('tekst');
+    let type = 'empty';
+    if (v instanceof Err) type = 'error';
+    else if (typeof v === 'number') type = 'number';
+    else if (typeof v === 'boolean') type = 'logical';
+    else if (typeof v === 'string') type = 'text';
     cellInfo.textContent = `${id}: ${type}`;
   }
 
   // =====================================================================
-  //  ODABIR I UREĐIVANJE
+  //  SELECTION AND EDITING
   // =====================================================================
   const isRange = () => end.c !== sel.c || end.r !== sel.r;
   const box = () => ({
@@ -1517,7 +1332,7 @@
   }
   function selectedText() {
     const b = box();
-    // kod cijelog stupca ne kopiraj prazne redove na dnu
+    // for a whole column, don't copy the empty rows at the bottom
     if (b.r2 === ROWS - 1) while (b.r2 > b.r1 && tds[b.r2].slice(b.c1, b.c2 + 1).every((_, i) => !state.cells[cellId(b.c1 + i, b.r2)])) b.r2--;
     const lines = [];
     for (let r = b.r1; r <= b.r2; r++) {
@@ -1564,7 +1379,7 @@
     if (focusGrid) wrap.focus({ preventScroll: true });
   }
 
-  // --- tipkovnica na mreži ---
+  // --- keyboard on the grid ---
   wrap.addEventListener('keydown', e => {
     if (e.target !== wrap) return;
     const ctrl = e.ctrlKey || e.metaKey;
@@ -1613,7 +1428,7 @@
     }
   });
 
-  // --- tipkovnica u editoru ćelije ---
+  // --- keyboard in the cell editor ---
   editor.addEventListener('keydown', e => {
     switch (e.key) {
       case 'Enter': e.preventDefault(); endEdit(true); move(0, e.shiftKey ? -1 : 1); return;
@@ -1630,7 +1445,7 @@
   editor.addEventListener('input', () => { fbar.value = editor.value; sizeEditor(); });
   editor.addEventListener('blur', () => endEdit(true, false));
 
-  // --- traka formule ---
+  // --- formula bar ---
   fbar.addEventListener('focus', () => { if (editing) endEdit(true, false); });
   fbar.addEventListener('keydown', e => {
     const id = cellId(sel.c, sel.r);
@@ -1655,7 +1470,7 @@
     if (fbar.value !== (state.cells[id] || '')) setCell(id, fbar.value);
   });
 
-  // --- miš ---
+  // --- mouse ---
   function insertRef(input, id) {
     input.setRangeText(id, input.selectionStart, input.selectionEnd, 'end');
     input.dispatchEvent(new Event('input'));
@@ -1678,7 +1493,7 @@
     e.preventDefault();
     const c = +td.dataset.c, r = +td.dataset.r;
     const id = cellId(c, r);
-    // dok se piše formula, klik na ćeliju umeće referencu
+    // while a formula is being typed, clicking a cell inserts its reference
     if (editing && editor.value.startsWith('=') && !(c === sel.c && r === sel.r)) {
       insertRef(editor, id); return;
     }
@@ -1686,7 +1501,7 @@
       insertRef(fbar, id); return;
     }
     if (editing) endEdit(true, false);
-    // prvo fokus: traka formule mora spremiti unos u staru ćeliju prije promjene odabira
+    // focus first: the formula bar must save its input to the old cell before the selection changes
     wrap.focus({ preventScroll: true });
     if (e.button !== 0 && inRange(c, r)) return;
     if (e.shiftKey) { extendTo(c, r); return; }
@@ -1702,7 +1517,7 @@
   });
   window.addEventListener('mouseup', () => { dragging = false; });
 
-  // --- ručica za odabir prstom ---
+  // --- handle for selecting by touch ---
   handle.addEventListener('pointerdown', e => { e.preventDefault(); handle.setPointerCapture(e.pointerId); });
   handle.addEventListener('pointermove', e => {
     if (!handle.hasPointerCapture(e.pointerId)) return;
@@ -1710,7 +1525,7 @@
     if (td) extendTo(+td.dataset.c, +td.dataset.r);
   });
 
-  // --- širina stupca: povlačenje ruba, dvoklik za prilagodbu ---
+  // --- column width: drag the edge, double-click to fit ---
   let rzs = null;
   function setWidth(c, w) {
     state.widths[colName(c)] = clampW(w);
@@ -1750,7 +1565,7 @@
     if (e.target.closest('td')) startEdit(null);
   });
 
-  // --- dodir: drugi dodir na odabranu ćeliju otvara uređivanje ---
+  // --- touch: a second tap on the selected cell starts editing ---
   let tapSame = false;
   grid.addEventListener('pointerdown', e => {
     const td = e.target.closest('td');
@@ -1762,7 +1577,7 @@
     tapSame = false;
   });
 
-  // --- kopiraj / izreži / zalijepi ---
+  // --- copy / cut / paste ---
   document.addEventListener('copy', e => {
     if (document.activeElement !== wrap) return;
     e.preventDefault();
@@ -1783,7 +1598,7 @@
     const rows = lines.map(l => l.split('\t'));
     const b = box();
     if (rows.length === 1 && rows[0].length === 1) {
-      // jedna vrijednost popunjava cijeli odabir
+      // a single value fills the whole selection
       eachSelected((c, r, id) => setCell(id, rows[0][0].trim(), { batch: true }));
     } else {
       rows.forEach((row, dr) => row.forEach((val, dc) => {
@@ -1798,10 +1613,10 @@
   });
 
   // =====================================================================
-  //  FORMATIRANJE
-  //  fmt[id]: b podebljano, fs veličina, al poravnanje (l/c/r), bg boja 1-5, d dvije decimale,
-  //  br/bb rub desno/dolje. Zajednički rub ima samo jednog vlasnika (gore = dolje od ćelije iznad),
-  //  pa bt postoji samo u redu 1, a bl samo u stupcu A.
+  //  FORMATTING
+  //  fmt[id]: b bold, fs size, al alignment (l/c/r), bg colour 1-5, d two decimals,
+  //  br/bb right/bottom border. A shared border has only one owner (top = bottom of the cell above),
+  //  so bt exists only in row 1 and bl only in column A.
   // =====================================================================
   const SIZES = [11, 14, 18, 24];
   const fmtbar = $('fmtbar'), fSize = $('fSize');
@@ -1850,7 +1665,7 @@
     }
   }
 
-  // klik na traku ne smije oduzeti fokus mreži
+  // clicking the bar must not take focus from the grid
   fmtbar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
   fmtbar.addEventListener('click', e => {
     const x = e.target.closest('button');
@@ -1868,7 +1683,7 @@
     wrap.focus({ preventScroll: true });
   });
 
-  // Provjera podataka iz datoteke
+  // Checks data from a file
   function cleanLook(x) {
     const widths = {}, fmt = {};
     for (const [k, w] of Object.entries(x.widths || {})) if (/^[A-Z]$/.test(k) && Number.isFinite(w)) widths[k] = clampW(w);
@@ -1888,7 +1703,7 @@
   }
 
   // =====================================================================
-  //  NASLOV, NAPOMENA
+  //  TITLE, NOTE
   // =====================================================================
   titleEl.addEventListener('keydown', e => {
     if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); titleEl.blur(); wrap.focus(); }
@@ -1907,7 +1722,7 @@
 
   titleEl.addEventListener('blur', () => { titleEl.scrollLeft = 0; endGroup(); });
 
-  // Zatvorena napomena je jedan red; otvorena (u fokusu) raste prema sadržaju
+  // A closed note is one line; an open one (focused) grows with its content
   function growNote() {
     noteEl.style.height = '';
     if (document.activeElement === noteEl) noteEl.style.height = (noteEl.scrollHeight + 2) + 'px';
@@ -1919,14 +1734,14 @@
   noteEl.addEventListener('keydown', e => { if (e.key === 'Escape') wrap.focus(); });
 
   // =====================================================================
-  //  TEMA
+  //  THEME
   // =====================================================================
   const btnTheme = $('btnTheme');
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    // kopija za skriptu u zaglavlju; bez izbora korisnika vrijedi tema sustava
-    if (theme) try { localStorage.setItem('theme:' + location.pathname, theme); } catch (e) { /* nedostupno */ }
-    btnTheme.title = t === 'dark' ? T('Prebaci na svijetlu temu') : T('Prebaci na tamnu temu');
+    // copy for the script in the head; until the user chooses, the system theme applies
+    if (theme) try { localStorage.setItem('theme:' + location.pathname, theme); } catch (e) { /* unavailable */ }
+    btnTheme.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     btnTheme.setAttribute('aria-label', btnTheme.title);
   }
   btnTheme.addEventListener('click', () => {
@@ -1937,12 +1752,12 @@
   });
 
   // =====================================================================
-  //  SPREMANJE (IndexedDB: jedan zapis po sheetu)
+  //  SAVING (IndexedDB: one record per sheet)
   // =====================================================================
   let db = null;
   let saveTimer = null;
   let settingsDirty = false, wipe = false;
-  const dirty = new Set(), removed = new Set();   // id-jevi sheetova
+  const dirty = new Set(), removed = new Set();   // sheet ids
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -1961,23 +1776,22 @@
       const tx = db.transaction(['sheets', 'settings']);
       const list = tx.objectStore('sheets').getAll();
       const th = tx.objectStore('settings').get('theme');
-      const lg = tx.objectStore('settings').get('lang');
       const act = tx.objectStore('settings').get('active');
       const side = tx.objectStore('settings').get('sideClosed');
       const bk = tx.objectStore('settings').get('backup');
-      tx.oncomplete = () => resolve({ sheets: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result, backup: bk.result });
+      tx.oncomplete = () => resolve({ sheets: list.result, theme: th.result, active: act.result, sideClosed: side.result, backup: bk.result });
       tx.onabort = () => reject(tx.error);
     });
   }
 
-  // Ćelije se spremaju odmah; odgoda služi samo za tipkanje naslova i napomene
+  // Cells are saved at once; the delay is only for typing the title and note
   function save(delay = 0, group = '') { dirty.add(state.id); schedule(delay, group); }
 
   function schedule(delay = 0, group = '') {
     record(group);
     if (!backup.changed && (dirty.size || removed.size || wipe)) backup.changed = Date.now();
-    if (!db) { statusEl.textContent = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!'); return; }
-    statusEl.textContent = T('Spremanje…');
+    if (!db) { statusEl.textContent = 'Browser storage is unavailable, changes are not being saved!'; return; }
+    statusEl.textContent = 'Saving…';
     clearTimeout(saveTimer);
     if (delay) saveTimer = setTimeout(persist, delay);
     else persist();
@@ -1989,21 +1803,21 @@
     const job = { dirty: [...dirty], removed: [...removed], settingsDirty, wipe };
     dirty.clear(); removed.clear(); settingsDirty = false; wipe = false;
     const failed = () => {
-      // vrati u red, da sljedeće spremanje pokuša ponovno
+      // put back in the queue, so the next save tries again
       job.dirty.forEach(id => dirty.add(id));
       job.removed.forEach(id => removed.add(id));
       settingsDirty = settingsDirty || job.settingsDirty;
       wipe = wipe || job.wipe;
       if (wipe) sheets.forEach(sh => dirty.add(sh.id));
-      statusEl.textContent = T('Greška pri spremanju');
+      statusEl.textContent = 'Saving failed';
     };
     try {
       const tx = db.transaction(['sheets', 'settings'], 'readwrite');
       const st = tx.objectStore('sheets'), cfg = tx.objectStore('settings');
       tx.oncomplete = () => {
         if (dirty.size || removed.size || settingsDirty || wipe) return;
-        const t = new Date().toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
-        statusEl.textContent = T('Spremljeno {0}', t);
+        const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = `Saved ${t}`;
       };
       tx.onabort = failed;
       if (job.wipe) st.clear();
@@ -2012,24 +1826,23 @@
         if (job.dirty.includes(sh.id)) st.put({ ...sh, updatedAt: new Date().toISOString() });
       }
       if (theme) cfg.put(theme, 'theme');
-      cfg.put(lang, 'lang');
       cfg.put(backup, 'backup');
       cfg.put(state.id, 'active');
       cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
       if (tx.commit) tx.commit();
     } catch (e) { failed(); }
   }
-  // --- podsjetnik: promjene starije od dva tjedna kojih nema ni u jednom izvozu ---
+  // --- reminder: changes older than two weeks that are not in any export ---
   const DAY = 864e5;
-  let backup = { exported: 0, changed: 0, snooze: 0 };   // zadnji izvoz, prva promjena nakon njega, odgoda
+  let backup = { exported: 0, changed: 0, snooze: 0 };   // last export, first change after it, snooze
   function remind() {
     const now = Date.now(), due = !!db && backup.changed > 0 && now - backup.changed > 14 * DAY && now > backup.snooze;
     $('remind').hidden = !due;
     if (!due) return;
-    const date = new Date(backup.exported).toLocaleDateString(lang === 'en' ? 'en-GB' : 'hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '');
+    const date = new Date(backup.exported).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     $('remind').firstElementChild.textContent = backup.exported
-      ? T('Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.', date)
-      : T('Još niste napravili izvoz. Podaci su samo u ovom pregledniku.');
+      ? `Last export: ${date}. Newer changes are only in this browser.`
+      : 'You have not made an export yet. Your data is only in this browser.';
   }
   function setBackup(b) {
     Object.assign(backup, b);
@@ -2042,7 +1855,7 @@
   $('remindNo').addEventListener('click', () => setBackup({ snooze: Date.now() + 7 * DAY }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) remind(); });
 
-  // --- ista baza otvorena u još kojoj kartici ovog preglednika ---
+  // --- the same database open in another tab of this browser ---
   if (window.BroadcastChannel) {
     const tabs = new BroadcastChannel(DB_NAME), me = newId(), others = new Set();
     const show = () => { $('twice').hidden = !others.size; };
@@ -2055,13 +1868,13 @@
     };
     window.addEventListener('pagehide', () => tabs.postMessage({ type: 'bye', from: me }));
     window.addEventListener('pageshow', hello);
-    // ako se druga kartica srušila, nije se odjavila
+    // if the other tab crashed, it did not sign off
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hello(); });
   }
   $('twiceLoad').addEventListener('click', () => location.reload());
 
-  // --- verzija: web-stranica povremeno pogleda vlastitu adresu i usporedi oznaku.
-  //     Datoteka s diska ne traži ništa s interneta, nego ima samo poveznicu. ---
+  // --- version: the web page looks at its own address from time to time and compares the number.
+  //     A file opened from disk requests nothing from the internet. ---
   $('version').textContent = VERSION;
   if (/^https?:$/.test(location.protocol)) {
     const HOUR = 36e5;
@@ -2075,19 +1888,19 @@
         const fresh = !!m && m[1] !== VERSION;
         $('fresh').hidden = !fresh;
         document.body.classList.toggle('fresh', fresh);
-      } catch (e) { /* bez interneta: pokušat će ponovno */ }
+      } catch (e) { /* no internet: it will try again */ }
     };
     setTimeout(check, 3000);
     setInterval(check, HOUR / 4);
     document.addEventListener('visibilitychange', check);
-  } else $('latest').hidden = false;
+  }
   $('freshLoad').addEventListener('click', () => {
     endEdit(true, false);
     persist();
     location.reload();
   });
 
-  // ne čekaj odgodu ako se stranica zatvara
+  // don't wait for the delay if the page is closing
   window.addEventListener('pagehide', persist);
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
@@ -2095,32 +1908,32 @@
   //  POPUP
   // =====================================================================
   const askEl = $('ask'), helpEl = $('help');
-  // Vraća true ako je potvrđeno. Bez "yes" prikazuje samo obavijest.
+  // Returns true if confirmed. Without "yes" it only shows a message.
   function ask({ title, text, warn = '', yes = '', danger = false }) {
     $('askTitle').textContent = title;
     $('askText').textContent = text;
     $('askWarn').textContent = warn;
-    $('askNo').textContent = yes ? T('Odustani') : T('U redu');
+    $('askNo').textContent = yes ? 'Cancel' : 'OK';
     $('askYes').hidden = !yes;
     $('askYes').textContent = yes;
     $('askYes').className = danger ? 'danger' : 'primary';
     askEl.returnValue = '';
     askEl.showModal();
-    $('askNo').focus();   // Enter slučajno ne briše
+    $('askNo').focus();   // so that Enter does not delete by accident
     return new Promise(res => askEl.addEventListener('close', () => res(askEl.returnValue === 'yes'), { once: true }));
   }
   for (const d of [askEl, helpEl]) d.addEventListener('mousedown', e => { if (e.target === d) { e.preventDefault(); d.close(''); } });
   $('btnHelp').addEventListener('click', () => { helpEl.showModal(); helpEl.scrollTop = 0; });
 
   // =====================================================================
-  //  PONIŠTAVANJE
-  //  Svaki korak pamti cijele izmijenjene sheetove prije i poslije (kao JSON).
-  //  before === null: sheet je dodan; after === null: sheet je obrisan.
+  //  UNDO
+  //  Each step keeps the whole changed sheets before and after (as JSON).
+  //  before === null: the sheet was added; after === null: the sheet was deleted.
   // =====================================================================
   const MAX_STEPS = 100;
-  const known = new Map();        // id sheeta -> zadnje zapamćeno stanje
+  const known = new Map();        // sheet id -> last recorded state
   let undos = [], redos = [];
-  let shownId = null;             // aktivni sheet prije zadnje promjene
+  let shownId = null;             // active sheet before the last change
   const btnUndo = $('btnUndo'), btnRedo = $('btnRedo');
 
   const pack = ({ id, name, title, note, cells, widths, fmt, order }) =>
@@ -2133,7 +1946,7 @@
     shownId = state.id;
   }
 
-  // Poziva se pri svakom spremanju; bez stvarne razlike nema novog koraka
+  // Called on every save; without a real difference there is no new step
   function record(group) {
     const ids = wipe ? new Set([...known.keys(), ...sheets.map(sh => sh.id)]) : new Set([...dirty, ...removed]);
     const changes = [];
@@ -2154,11 +1967,11 @@
     shownId = state.id;
     historyButtons();
   }
-  // Izlazak iz polja završava korak tipkanja
+  // Leaving a field ends the typing step
   function endGroup() { const top = undos[undos.length - 1]; if (top) top.group = ''; }
   function historyButtons() { btnUndo.disabled = !undos.length; btnRedo.disabled = !redos.length; offerDemo(); }
 
-  // Prva ćelija po kojoj se dva stanja razlikuju
+  // First cell in which two states differ
   function firstDiff(a, b) {
     if (!a || !b) return null;
     const x = JSON.parse(a), y = JSON.parse(b);
@@ -2191,7 +2004,7 @@
       }
     }
     sheets.sort((a, b) => a.order - b.order);
-    // prikaži sheet na kojem se promjena dogodila
+    // show the sheet where the change happened
     const want = [step.changes.length === 1 ? step.changes[0].id : null, back ? step.from : step.to, state.id];
     const target = want.map(id => sheets.find(sh => sh.id === id)).find(Boolean) || sheets[0];
     const ch = step.changes.find(x => x.id === target.id);
@@ -2211,17 +2024,17 @@
     if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if (k !== 'z' && k !== 'y') return;
-    // u poljima za unos ostaje poništavanje tipkanja iz preglednika
+    // input fields keep the browser's own undo
     if (e.target.isContentEditable || /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     e.preventDefault();
     timeTravel(k === 'z' && !e.shiftKey);
   });
 
   // =====================================================================
-  //  SHEETOVI
+  //  SHEETS
   // =====================================================================
   const listEl = $('sheetList'), sideMsg = $('sideMsg');
-  const positions = new Map();   // id sheeta -> zadnja odabrana ćelija
+  const positions = new Map();   // sheet id -> last selected cell
   $('bookName').textContent = BOOK;
   $('bookName').title = BOOK;
   const icon = document.createElement('link');
@@ -2230,7 +2043,7 @@
   icon.href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString($('logo')));
   document.head.appendChild(icon);
 
-  // Na širokom ekranu izbornik se skriva trajno, na mobitelu klizi preko tablice
+  // On a wide screen the side bar stays hidden, on a phone it slides over the grid
   const narrow = matchMedia('(max-width: 800px)');
   const btnSide = $('btnSide');
   function sideState() {
@@ -2246,7 +2059,7 @@
   });
   $('shade').addEventListener('click', closeDrawer);
   narrow.addEventListener('change', closeDrawer);
-  // status je na širokom ekranu u zaglavlju, a na mobitelu u podnožju
+  // the status is in the header on a wide screen and in the footer on a phone
   function placeStatus() {
     if (narrow.matches) document.querySelector('footer').append(statusEl);
     else document.querySelector('.heading').after(statusEl);
@@ -2254,7 +2067,7 @@
   narrow.addEventListener('change', placeStatus);
   placeStatus();
 
-  // --- na užem ekranu: ⋮ otvara red naredbi, Aa traku za formatiranje; nikad oboje ---
+  // --- on a narrow screen: ⋮ opens the commands, Aa the formatting bar; never both ---
   const menu = $('menu'), btnMenu = $('btnMenu'), btnFmt = $('btnFmt');
   const menuOpen = () => menu.classList.contains('open');
   function openMenu(on) {
@@ -2270,7 +2083,7 @@
   btnMenu.addEventListener('click', () => openMenu(!menuOpen()));
   btnFmt.addEventListener('click', () => openFmt(!document.body.classList.contains('fmt-open')));
   menu.addEventListener('click', e => { if (e.target.closest('button')) openMenu(false); });
-  // tek na click: da se tablica ne pomakne ispod prsta prije nego što se ćelija odabere
+  // only on click: so the grid does not move under the finger before the cell is selected
   document.addEventListener('click', e => { if (menuOpen() && !e.target.closest('#menu, #btnMenu')) openMenu(false); });
   window.addEventListener('resize', growNote);
   document.addEventListener('keydown', e => {
@@ -2280,7 +2093,7 @@
   });
   sideState();
 
-  // Naslov (ako postoji), a ispod njega ime za formule
+  // The title (if any), and below it the name used in formulas
   function fillItem(b, sh) {
     const line = (text, cls) => {
       const el = document.createElement('span');
@@ -2320,7 +2133,7 @@
       const ren = document.createElement('button');
       ren.className = 'tool ren';
       ren.textContent = '✎';
-      ren.title = T('Promijeni ime sheeta {0}', sh.name);
+      ren.title = `Rename sheet ${sh.name}`;
       ren.setAttribute('aria-label', ren.title);
       ren.addEventListener('click', () => startRename(sh, li));
       li.appendChild(ren);
@@ -2328,7 +2141,7 @@
         const del = document.createElement('button');
         del.className = 'tool del';
         del.textContent = '×';
-        del.title = T('Obriši sheet {0}', sh.name);
+        del.title = `Delete sheet ${sh.name}`;
         del.setAttribute('aria-label', del.title);
         del.addEventListener('click', () => deleteSheet(sh));
         li.appendChild(del);
@@ -2338,7 +2151,7 @@
     showNames();
   }
 
-  // Prikazuje sheet; vrijednosti moraju već biti izračunate
+  // Shows a sheet; its values must already be computed
   function showSheet(sh) {
     state = sh;
     values = allValues.get(sh.id) || {};
@@ -2363,7 +2176,7 @@
   }
 
   function addSheet() {
-    // preskoči i imena na koja još pokazuju formule (npr. nakon brisanja)
+    // also skip names that formulas still point to (e.g. after a deletion)
     const taken = new Set(sheets.map(sh => nameKey(sh.name)));
     for (const sh of sheets) for (const raw of Object.values(sh.cells)) refNames(raw).forEach(n => taken.add(n));
     let n = 1;
@@ -2385,10 +2198,10 @@
     const users = sheets.filter(o => o !== sh && Object.values(o.cells).some(raw => refNames(raw).has(key)));
     const n = Object.keys(sh.cells).length;
     const yes = await ask({
-      title: T('Obrisati sheet "{0}"?', sh.name),
-      text: (n ? T('Popunjenih ćelija: {0}.', n) : T('Sheet nema popunjenih ćelija.')) + ' ' + T(CAN_UNDO),
-      warn: users.length ? T('Koriste ga formule u: {0}. Pokazivat će #REF!.', users.map(o => o.name).join(', ')) : '',
-      yes: T('Obriši'),
+      title: `Delete sheet "${sh.name}"?`,
+      text: (n ? `Filled cells: ${n}.` : 'The sheet has no filled cells.') + ' ' + CAN_UNDO,
+      warn: users.length ? `Used by formulas in: ${users.map(o => o.name).join(', ')}. They will show #REF!.` : '',
+      yes: 'Delete',
       danger: true,
     });
     if (!yes) return;
@@ -2407,8 +2220,8 @@
   }
 
   function nameError(name, self) {
-    if (!NAME_RE.test(name)) return T('Ime mora početi slovom i smije imati samo slova, brojke i _ (bez razmaka).');
-    if (sheets.some(o => o !== self && nameKey(o.name) === nameKey(name))) return T('Sheet "{0}" već postoji.', name);
+    if (!NAME_RE.test(name)) return 'The name must start with a letter and may contain only letters, digits and _ (no spaces).';
+    if (sheets.some(o => o !== self && nameKey(o.name) === nameKey(name))) return `Sheet "${name}" already exists.`;
     return '';
   }
 
@@ -2417,7 +2230,7 @@
     inp.value = sh.name;
     inp.maxLength = 40;
     inp.spellcheck = false;
-    inp.setAttribute('aria-label', T('Ime sheeta'));
+    inp.setAttribute('aria-label', 'Sheet name');
     let done = false;
     const finish = commit => {
       if (done) return;
@@ -2435,7 +2248,7 @@
       if (e.key === 'Enter') { e.preventDefault(); finish(true); if (done) wrap.focus({ preventScroll: true }); }
       else if (e.key === 'Escape') { e.preventDefault(); finish(false); wrap.focus({ preventScroll: true }); }
     });
-    // klik sa strane: spremi ako je ime ispravno, inače odustani
+    // click elsewhere: save if the name is valid, otherwise cancel
     inp.addEventListener('blur', () => { finish(true); finish(false); });
     li.replaceChildren(inp);
     inp.focus();
@@ -2460,7 +2273,7 @@
   }
 
   // =====================================================================
-  //  IZVOZ / UVOZ / OČISTI
+  //  EXPORT / IMPORT / CLEAR
   // =====================================================================
   function download(text, type, name) {
     const a = document.createElement('a');
@@ -2470,7 +2283,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // cijela knjiga, s formulama
+  // the whole workbook, with formulas
   $('btnExport').addEventListener('click', () => {
     const data = {
       format: 'sheet-workbook',
@@ -2484,7 +2297,7 @@
     backedUp();
   });
 
-  // rezultati aktivnog sheeta, za hrvatski Excel (; i decimalni zarez)
+  // results of the active sheet, for Excel with Croatian settings (; and a decimal comma)
   $('btnCsv').addEventListener('click', () => {
     let lc = -1, lr = -1;
     for (const id of Object.keys(state.cells)) {
@@ -2505,14 +2318,14 @@
     download('\uFEFF' + lines.join(''), 'text/csv;charset=utf-8', BOOK + '_' + state.name + '.csv');
   });
 
-  // --- ispis: naslov, napomena i korišteni dio aktivnog sheeta ---
+  // --- print: title, note and the used part of the active sheet ---
   function buildPrint() {
     endEdit(true, false);
     let c2 = -1, r2 = -1;
     const use = (c, r) => { if (inBounds(c, r)) { c2 = Math.max(c2, c); r2 = Math.max(r2, r); } };
     for (const id of Object.keys(state.cells)) { const q = parseRef(id); use(q.c, q.r); }
     for (const [id, f] of Object.entries(state.fmt)) if (f.bt || f.bb || f.bl || f.br) { const q = parseRef(id); use(q.c, q.r); }
-    // tekst koji prelazi preko praznih ćelija treba i njihovu širinu
+    // text that runs over empty cells needs their width too
     for (let r = 0; r <= r2; r++) for (let c = COLS - 2; c >= 0; c--) if (tds[r][c].classList.contains('cov')) { use(c + 1, r); break; }
 
     const out = [];
@@ -2538,7 +2351,7 @@
       table.style.width = width + 'px';
       out.push(table);
     }
-    // A4 s rubom 12 mm: malo preširoka tablica se smanji, šira ide položeno (i smanji se ako treba)
+    // A4 with a 12 mm margin: a slightly too wide sheet is scaled down, a wider one goes landscape (and is scaled if needed)
     const land = width > 820, fit = Math.min(1, (land ? 1028 : 700) / (width || 1));
     if (fit < 1) out[out.length - 1].style.zoom = fit;
     $('pageStyle').textContent = `@page { size: A4 ${land ? 'landscape' : 'portrait'}; margin: 12mm; }`;
@@ -2547,21 +2360,21 @@
   window.addEventListener('beforeprint', buildPrint);
   $('btnPrint').addEventListener('click', () => { buildPrint(); window.print(); });
 
-  // Provjerava datoteku prije nego što se išta dira. Prima i stari format s jednom tablicom.
+  // Checks the file before anything is touched. Also accepts the old format with a single sheet.
   function readBook(d) {
     const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
-    if (!isObj(d)) throw new Error(T('Datoteka nije izvoz tablice.'));
+    if (!isObj(d)) throw new Error('This file is not a sheet export.');
     let list;
     if (Array.isArray(d.sheets)) list = d.sheets;
     else if (isObj(d.cells)) list = [{ ...d, id: undefined, name: 'Sheet1' }];
-    else throw new Error(T('Datoteka nije izvoz tablice.'));
-    if (!list.length) throw new Error(T('Datoteka nema nijedan sheet.'));
+    else throw new Error('This file is not a sheet export.');
+    if (!list.length) throw new Error('The file contains no sheets.');
     const names = new Set(), ids = new Set();
     const out = list.map((x, i) => {
       if (!isObj(x) || !isObj(x.cells) || typeof x.name !== 'string' || !NAME_RE.test(x.name.normalize('NFC')))
-        throw new Error(T('Sheet br. {0} u datoteci nije ispravan.', i + 1));
+        throw new Error(`Sheet no. ${i + 1} in the file is not valid.`);
       const sh = makeSheet(x.name.normalize('NFC'), i);
-      if (names.has(nameKey(sh.name))) throw new Error(T('Ime "{0}" pojavljuje se dvaput.', sh.name));
+      if (names.has(nameKey(sh.name))) throw new Error(`The name "${sh.name}" appears twice.`);
       names.add(nameKey(sh.name));
       if (typeof x.id === 'string' && x.id && !ids.has(x.id)) sh.id = x.id;
       ids.add(sh.id);
@@ -2585,20 +2398,20 @@
     try {
       book = readBook(JSON.parse(await f.text()));
     } catch (e) {
-      ask({ title: T('Uvoz nije uspio'), text: e instanceof SyntaxError ? T('Datoteka nije ispravan JSON.') : e.message });
+      ask({ title: 'Import failed', text: e instanceof SyntaxError ? 'The file is not valid JSON.' : e.message });
       return;
     } finally {
       fileInput.value = '';
     }
     const yes = await ask({
-      title: T('Zamijeniti sve sheetove?'),
-      text: T('Datoteka "{0}" (sheetova: {1}) zamijenit će sve postojeće (sheetova: {2}).', f.name, book.sheets.length, sheets.length) + ' ' + T(CAN_UNDO),
-      yes: T('Zamijeni sve'),
+      title: 'Replace all sheets?',
+      text: `The file "${f.name}" (sheets: ${book.sheets.length}) will replace everything you have (sheets: ${sheets.length}).` + ' ' + CAN_UNDO,
+      yes: 'Replace all',
       danger: true,
     });
     if (!yes) return;
     replaceAll(book);
-    backedUp();   // isti podaci već postoje u datoteci
+    backedUp();   // the same data is already in a file
   });
 
   function replaceAll(book) {
@@ -2616,12 +2429,12 @@
     schedule();
   }
 
-  // --- primjer: nudi se samo na web-stranici i samo dok nema nikakvih podataka.
-  //     Preuzima se tek na klik, s iste adrese; ništa se ne šalje. ---
+  // --- example: offered only on the web page and only while there is no data.
+  //     Fetched only on click, from the same site; nothing is sent. ---
   const btnDemo = $('btnDemo');
   function isBlank() {
     const sh = sheets[0];
-    return sheets.length === 1 && !editing && !sh.title && !sh.note && !Object.keys(sh.cells).length;   // samo formatiranje nije podatak
+    return sheets.length === 1 && !editing && !sh.title && !sh.note && !Object.keys(sh.cells).length;   // formatting alone is not data
   }
   function offerDemo() { btnDemo.hidden = !/^https?:$/.test(location.protocol) || !isBlank(); }
   btnDemo.addEventListener('click', async () => {
@@ -2630,12 +2443,12 @@
       const res = await fetch('sheet-example-en.json');
       if (!res.ok) throw new Error(res.status);
       const book = readBook(await res.json());
-      if (!isBlank()) return;   // u međuvremenu je nešto upisano
-      replaceAll({ ...book, theme: null });   // tema ostaje kakva je
+      if (!isBlank()) return;   // something was typed in the meantime
+      replaceAll({ ...book, theme: null });   // the theme stays as it is
       closeDrawer();
       wrap.focus({ preventScroll: true });
     } catch (e) {
-      ask({ title: T('Primjer nije učitan'), text: T('Provjerite internetsku vezu i pokušajte ponovno.') });
+      ask({ title: 'The example was not loaded', text: 'Check your internet connection and try again.' });
     } finally {
       btnDemo.disabled = false;
       offerDemo();
@@ -2645,9 +2458,9 @@
   $('btnClear').addEventListener('click', async () => {
     if (!Object.keys(state.cells).length) return;
     const yes = await ask({
-      title: T('Očistiti sheet "{0}"?', state.name),
-      text: T('Briše se sadržaj svih ćelija. Naslov, napomena i formatiranje ostaju.') + ' ' + T(CAN_UNDO),
-      yes: T('Očisti'),
+      title: `Clear sheet "${state.name}"?`,
+      text: 'The content of all cells will be cleared. Title, note and formatting stay.' + ' ' + CAN_UNDO,
+      yes: 'Clear',
       danger: true,
     });
     if (!yes) return;
@@ -2658,35 +2471,32 @@
   });
 
   // =====================================================================
-  //  POKRETANJE
+  //  START
   // =====================================================================
   function reveal() {
-    void document.body.offsetWidth;   // primijeni stilove dok su prijelazi još isključeni
+    void document.body.offsetWidth;   // apply the styles while transitions are still off
     document.documentElement.classList.remove('loading');
   }
 
   async function start() {
-    setTimeout(reveal, 1500);   // ako preglednik zapne s podacima, stranica ne smije ostati prazna
+    setTimeout(reveal, 1500);   // if the browser gets stuck on the data, the page must not stay blank
     buildGrid();
-    const browserLang = /^hr\b/i.test(navigator.language) ? 'hr' : 'en';   // dok korisnik ne odabere
-    applyLang(browserLang);
-    document.body.inert = true;   // bez unosa dok se podaci ne učitaju
+    applyTheme(document.documentElement.dataset.theme);
+    document.body.inert = true;   // no input until the data is loaded
     let msg = '';
     try {
       db = await openDb();
       const d = await loadAll();
       if (d.theme) { theme = d.theme; applyTheme(theme); }
-      // stariji zapisi bez jezika nastali su dok je zadani bio hrvatski
-      applyLang(d.lang === 'en' || d.lang === 'hr' ? d.lang : d.sheets.length ? 'hr' : browserLang);
       document.body.classList.toggle('side-closed', !!d.sideClosed);
       sideState();
       if (d.sheets.length) {
         sheets = d.sheets.sort((a, b) => a.order - b.order);
-        for (const sh of sheets) { sh.widths = sh.widths || {}; sh.fmt = sh.fmt || {}; }   // stariji zapisi
+        for (const sh of sheets) { sh.widths = sh.widths || {}; sh.fmt = sh.fmt || {}; }   // older records
         state = sheets.find(sh => sh.id === d.active) || sheets[0];
-        msg = T('Učitano iz preglednika');
+        msg = 'Loaded from this browser';
         if (d.backup) backup = d.backup;
-        else { backup.changed = Date.now(); settingsDirty = true; }   // podaci stariji od podsjetnika
+        else { backup.changed = Date.now(); settingsDirty = true; }   // data from before the reminder existed
       } else {
         dirty.add(state.id);
         persist();
@@ -2694,7 +2504,7 @@
       db.onversionchange = () => { db.close(); db = null; };
     } catch (e) {
       db = null;
-      msg = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!');
+      msg = 'Browser storage is unavailable, changes are not being saved!';
     }
     document.body.inert = false;
     resetHistory();

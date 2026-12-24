@@ -11,16 +11,15 @@ Two independent browser apps, each a single HTML file with no dependencies and n
 
 - **Keep each app in one self-contained file.** No libraries, CDN links, external fonts or build tools. It must work when opened from disk (`file://`) and in both Chromium and Firefox.
 - **User data never leaves the browser.** The online version makes only two network requests, both to its own site: it fetches its own address to look for a new version, and it fetches the example (`*-example-en.json`) when the user clicks the button for it. A file opened from disk makes no requests.
-- **Bump `VERSION` in every app file you change** (`YYYY-MM-DD.N`), before committing. Open tabs compare it with the published file to announce a new version.
-- **Shared code is duplicated on purpose**: saving, undo, dialogs, language, theme, export reminder, second-tab warning, version check. When you change one of these in one app, make the same change in the other.
+- **Bump the version in every app file you change** (`YYYY-MM-DD.N`), before committing. It is in two places, which must match: `VERSION` and the comment at the top of the file. Open tabs compare it with the published file to announce a new version.
+- **Shared code is duplicated on purpose**: saving, undo, dialogs, theme, export reminder, second-tab warning, version check. When you change one of these in one app, make the same change in the other.
 - **Don't break existing data.** Users have data in IndexedDB (`sheet:<file name>`, `doc:<file name>`) and in exported JSON. Old records and old exports must still load.
 
-## Interface text
+## Text
 
-- The interface is in Croatian and English. The Croatian text is the key: add every new string to the `EN` object and use `T('…')` in code. Static HTML text is translated automatically when its exact text is in `EN`.
-- Help is written in the HTML in both languages (`.hr` and `.en`). Update both.
-- Use plain words. Export is "spremi u datoteku na svoj disk", not "preuzmi". Say "preglednik", not "baza".
-- Code comments are in Croatian. The README and commit messages are in English only.
+- Everything is in English: the interface, help, code comments, README and commit messages.
+- Use plain words. Export is "save to a file on your disk", not "download". Say "browser", not "database", in the interface.
+- Numbers in the spreadsheet are shown as 1.234,50 on purpose. Decimals can be typed with a comma or a point, and CSV uses `;`.
 
 ## doc.html
 
@@ -39,7 +38,7 @@ npm install && npm run setup   # first time only
 npm test
 ```
 
-Add a test when you fix a bug that could come back or add a feature that could break unnoticed. Small text and style changes don't need one. `tests/lib.js` has the helpers. Only the tests may have dependencies. Look at visual changes yourself, in both themes, both languages and a narrow window.
+Add a test when you fix a bug that could come back or add a feature that could break unnoticed. Small text and style changes don't need one. `tests/lib.js` has the helpers. Only the tests may have dependencies. Look at visual changes yourself, in both themes and a narrow window.
 
 ## Publishing
 

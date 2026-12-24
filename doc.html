@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- kk-office | Copyright (c) 2026 Krešimir Kovač | MIT License: https://github.com/kkovac/kk-office/blob/main/LICENSE -->
-<html lang="hr" data-theme="light">
+<!-- kk-office 2026-12-24.1 | Copyright (c) 2026 Krešimir Kovač | MIT License: https://github.com/kkovac/kk-office/blob/main/LICENSE -->
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dokumenti</title>
+<title>Documents</title>
 <script>
-  // Prije prvog iscrtavanja: tema iz localStoragea, jer IndexedDB odgovara prekasno pa bi stranica bljesnula
+  // Before the first paint: take the theme from localStorage, because IndexedDB answers too late and the page would flash
   (() => {
     const root = document.documentElement;
     let t = null;
-    try { t = localStorage.getItem('theme:' + location.pathname); } catch (e) { /* nedostupno */ }
+    try { t = localStorage.getItem('theme:' + location.pathname); } catch (e) { /* unavailable */ }
     if (t !== 'light' && t !== 'dark') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
     root.dataset.theme = t;
-    root.classList.add('loading');   // sučelje se pokazuje tek s podacima, vidi reveal()
+    root.classList.add('loading');   // the interface is shown only with its data, see reveal()
   })();
 </script>
 <style>
@@ -75,9 +75,9 @@
     gap: 6px;
   }
 
-  main > :not(#wrap) { flex-shrink: 0; }   /* na niskom ekranu smanjuje se samo stranica */
+  main > :not(#wrap) { flex-shrink: 0; }   /* on a low screen only the page shrinks */
 
-  /* ---------- Popis dokumenata ---------- */
+  /* ---------- Document list ---------- */
   #side {
     width: 230px;
     flex-shrink: 0;
@@ -139,12 +139,12 @@
   #fresh button { display: block; width: 100%; margin-top: 8px; }
   #about [hidden] { display: none; }
   #btnSide { position: relative; padding: 6px 11px; flex-shrink: 0; }
-  /* točkica na ☰: nova verzija, a traka je skrivena */
+  /* dot on ☰: there is a new version and the side bar is hidden */
   body.fresh #btnSide[aria-expanded="false"]::after { content: ''; position: absolute; top: -4px; right: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
   #shade { display: none; }
   body.side-closed #side { display: none; }
 
-  /* ---------- Zaglavlje ---------- */
+  /* ---------- Header ---------- */
   .bar { display: flex; align-items: center; gap: 10px; }
   .heading { position: relative; flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 10px; }
   #title {
@@ -161,7 +161,7 @@
     white-space: nowrap;
   }
   #title:hover { background: var(--accent-soft); }
-  /* pri uređivanju lebdi iznad stranice, da se dokument ne pomiče */
+  /* floats above the page while editing, so the document does not move */
   #title:focus {
     position: absolute;
     top: 0; left: 0; right: 0;
@@ -176,7 +176,7 @@
   .actions { position: relative; display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   .actions > button { height: 32px; min-width: 32px; padding: 0 8px; font-size: 15px; }
   #btnFmt { display: none; }
-  /* svi gumbi vidljivi; na užem ekranu ih ⋮ otvara kao red ispod naslova */
+  /* all buttons visible; on a narrow screen ⋮ opens them as a row below the title */
   #btnMenu { display: none; }
   #menu { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
   #menu i { width: 1px; height: 20px; background: var(--line); }
@@ -203,7 +203,7 @@
   button.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
 
 
-  /* ---------- Traka za oblikovanje ---------- */
+  /* ---------- Formatting bar ---------- */
   #fmtbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   #tblbar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   #tblbar[hidden] { display: none; }
@@ -218,7 +218,7 @@
   #fmtbar select:hover { border-color: var(--accent); }
   #fmtbar select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
-  /* ---------- Stranica ---------- */
+  /* ---------- Page ---------- */
   #wrap { flex: 1; min-height: 0; overflow: auto; padding: 4px 4px 24px; }
   #editor {
     max-width: 820px;
@@ -252,10 +252,10 @@
   .doc code, .doc pre { font-family: var(--mono); font-size: .875em; background: var(--head); border-radius: 5px; }
   .doc code { padding: 1px 5px; }
   .doc pre { padding: 12px 14px; line-height: 1.5; border-radius: 8px; }
-  /* oznaka jezika iz ```sql */
+  /* language label from ```sql */
   .doc pre[data-lang] { position: relative; padding-top: 26px; }
   .doc pre[data-lang]::before { content: attr(data-lang); position: absolute; top: 5px; right: 10px; font: 11px/16px var(--sans); color: var(--muted); pointer-events: none; }
-  /* zapis koji se ne prikazuje, nego samo čuva: slike, HTML, zaglavlje */
+  /* source that is not displayed, only kept: images, HTML, front matter */
   .doc span[data-md], .doc pre[data-md] { font-family: var(--mono); color: var(--muted); background: var(--head); }
   .doc span[data-md] { font-size: .8em; border-radius: 5px; padding: 1px 4px; }
   .doc pre[data-md] { position: relative; padding-top: 26px; font-size: .8em; }
@@ -269,7 +269,7 @@
   .doc hr { border: 0; border-top: 1px solid var(--muted); opacity: .5; margin: 24px 0; }
   .doc table { border-collapse: collapse; width: 100%; }
   .doc th, .doc td { border: 1px solid var(--side-line); padding: 6px 10px; text-align: left; vertical-align: top; min-width: 40px; overflow-wrap: break-word; }
-  /* 500, da preglednik zaglavlje ne smatra već podebljanim */
+  /* 500, so the browser does not treat the header as already bold */
   .doc th { background: var(--head); font-weight: 500; }
   .doc li[data-done] { list-style: none; position: relative; color: var(--text); }
   .doc li[data-done]::before {
@@ -310,7 +310,7 @@
   }
 
 
-  /* ---------- Podsjetnik na izvoz, upozorenje na drugu karticu ---------- */
+  /* ---------- Export reminder, second-tab warning ---------- */
   #remind, #twice { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 6px 8px 6px 14px; border: 1px solid var(--accent); border-radius: 10px; background: var(--accent-soft); font-size: 13px; }
   #remind[hidden], #twice[hidden] { display: none; }
   #remind span, #twice span { flex: 1; min-width: 220px; line-height: 1.4; }
@@ -335,7 +335,6 @@
   button.danger { background: #B3361E; border-color: #B3361E; color: #fff; }
   button.danger:hover { background: #97290F; }
   #help { width: min(620px, calc(100vw - 32px)); }
-  html[lang="hr"] .en, html[lang="en"] .hr { display: none; }
   #help h3 { font-size: 13px; color: var(--accent); margin: 16px 0 4px; }
   #help ul { padding-left: 18px; line-height: 1.6; }
   #help code { font-family: var(--mono); font-size: 12.5px; background: var(--head); border-radius: 4px; padding: 1px 5px; }
@@ -373,7 +372,7 @@
     .actions > button { height: 36px; min-width: 36px; }
     #btnFmt { display: block; }
     body:not(.fmt-open) #fmtbar { display: none; }
-    /* ispod 16px iPhone sam zumira stranicu pri unosu */
+    /* below 16px an iPhone zooms the page by itself when typing */
     #linkUrl, #docList input { font-size: 16px; }
     #side {
       position: fixed;
@@ -394,13 +393,13 @@
     #wrap { min-height: 200px; padding: 2px 2px 8px; }
   }
 
-  /* ---------- Ispis ---------- */
+  /* ---------- Print ---------- */
   #print { display: none; }
   @page { size: A4; margin: 20mm; }
   @media print {
     html, html[data-theme] {
       height: auto; color-scheme: light; background: #fff;
-      /* uvijek svijetle boje, i kad je tema tamna */
+      /* always light colours, even in the dark theme */
       --text: #191919; --muted: #5E5D59; --accent: #C4612F; --head: #F0EEE6; --side-line: #CFCABB;
     }
     body { display: block; height: auto; background: #fff; }
@@ -415,9 +414,9 @@
 </head>
 <body>
 
-<nav id="side" aria-label="Dokumenti">
+<nav id="side" aria-label="Documents">
   <div class="book">
-    <!-- Logo; ista slika je i ikona stranice (postavlja je skripta) -->
+    <!-- Logo; the same image is the page icon (set by the script) -->
     <svg id="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true">
       <rect width="32" height="32" rx="7" fill="#C4612F"/>
       <rect x="7.5" y="5.5" width="17" height="21" rx="2.5" fill="#FAF9F5"/>
@@ -427,87 +426,86 @@
     <div id="bookName"></div>
   </div>
   <ul id="docList"></ul>
-  <button id="btnNew" title="Dodaj novi dokument">+ Novi</button>
-  <button id="btnDemo" title="Učitaj primjer s ove web-stranice (na engleskom)" hidden>Učitaj primjer</button>
+  <button id="btnNew" title="Add a new document">+ New</button>
+  <button id="btnDemo" title="Load an example from this website" hidden>Load an example</button>
   <div id="about">
     <div id="fresh" role="status" hidden>
-      <span>Dostupna je nova verzija.</span>
-      <button class="primary" id="freshLoad" title="Spremi promjene i učitaj novu verziju">Učitaj novu verziju</button>
+      <span>A new version is available.</span>
+      <button class="primary" id="freshLoad" title="Save changes and load the new version">Load the new version</button>
     </div>
-    <div><span>Verzija</span> <span id="version"></span></div>
-    <a id="latest" href="https://github.com/kkovac/kk-office/blob/main/doc.html" target="_blank" rel="noopener" hidden>Najnovija verzija na GitHubu</a>
+    <div><span>Version</span> <span id="version"></span></div>
+    <a href="https://github.com/kkovac/kk-office" target="_blank" rel="noopener">kk-office on GitHub</a>
   </div>
 </nav>
 <div id="shade"></div>
 
 <main>
 <header class="bar">
-  <button id="btnSide" aria-controls="side" aria-label="Popis dokumenata" title="Sakrij ili prikaži popis dokumenata">☰</button>
+  <button id="btnSide" aria-controls="side" aria-label="Document list" title="Hide or show the document list">☰</button>
   <div class="heading">
-    <h1 id="title" data-ph="Bez naslova" title="Ime dokumenta" contenteditable="true" spellcheck="false"></h1>
+    <h1 id="title" data-ph="Untitled" title="Document name" contenteditable="true" spellcheck="false"></h1>
   </div>
   <span class="status" id="status" role="status"></span>
   <div class="actions">
-    <button id="btnUndo" title="Poništi (Ctrl+Z)" aria-label="Poništi" disabled>↶</button>
-    <button id="btnRedo" title="Vrati (Ctrl+Y)" aria-label="Vrati" disabled>↷</button>
-    <button id="btnFmt" title="Oblikovanje" aria-label="Oblikovanje" aria-expanded="false">Aa</button>
-    <button id="btnMenu" title="Izvoz, uvoz, ispis i ostalo" aria-label="Izvoz, uvoz, ispis i ostalo" aria-controls="menu" aria-expanded="false">⋮</button>
+    <button id="btnUndo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>↷</button>
+    <button id="btnFmt" title="Formatting" aria-label="Formatting" aria-expanded="false">Aa</button>
+    <button id="btnMenu" title="Export, import, print and more" aria-label="Export, import, print and more" aria-controls="menu" aria-expanded="false">⋮</button>
     <input type="file" id="fileInput" accept=".md,.markdown,.txt,.json,text/markdown,text/plain,application/json" multiple hidden>
   </div>
-  <div id="menu" role="toolbar" aria-label="Naredbe">
+  <div id="menu" role="toolbar" aria-label="Commands">
     <i></i>
-    <button id="btnExport" title="Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)" aria-label="Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11zM5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5"/></svg><span>Izvoz</span></button>
-    <button id="btnImport" title="Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)" aria-label="Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h4l1.5 2H12v2.5M2 13l2.5-5.5h10L12 13z"/></svg><span>Uvoz</span></button>
+    <button id="btnExport" title="Export: save all documents to a file on your disk (JSON)" aria-label="Export: save all documents to a file on your disk (JSON)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h8.5l2.5 2.5v8.5h-11zM5 2.5v3.5h5V2.5M4.5 13.5V9h7v4.5"/></svg><span>Export</span></button>
+    <button id="btnImport" title="Import: open a file from your disk (Markdown adds a document, JSON replaces everything)" aria-label="Import: open a file from your disk (Markdown adds a document, JSON replaces everything)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13V3h4l1.5 2H12v2.5M2 13l2.5-5.5h10L12 13z"/></svg><span>Import</span></button>
     <i></i>
-    <button id="btnPrint" title="Ispis ili PDF: otvoreni dokument (Ctrl+P)" aria-label="Ispis ili PDF: otvoreni dokument (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Ispis</span></button>
-    <button id="btnMd" title="Spremi otvoreni dokument u datoteku na svoj disk (Markdown)" aria-label="Spremi otvoreni dokument u datoteku na svoj disk (Markdown)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M6 8h4M6 11h4"/></svg><b>MD</b></button>
+    <button id="btnPrint" title="Print or PDF: the open document (Ctrl+P)" aria-label="Print or PDF: the open document (Ctrl+P)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 6V2h7v4M4.5 11.5h-2V6h11v5.5h-2M4.5 9.5h7V14h-7z"/></svg><span>Print</span></button>
+    <button id="btnMd" title="Save the open document to a file on your disk (Markdown)" aria-label="Save the open document to a file on your disk (Markdown)"><svg viewBox="0 0 16 16" aria-hidden="true" class="grid"><path d="M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3M6 8h4M6 11h4"/></svg><b>MD</b></button>
     <i></i>
-    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Tema</span></button>
-    <button id="btnLang"><b></b><span>Jezik</span></button>
+    <button id="btnTheme"><svg viewBox="0 0 16 16" aria-hidden="true" class="moon"><path d="M13.5 9.5A6 6 0 0 1 6.5 2.5a6 6 0 1 0 7 7z"/></svg><svg viewBox="0 0 16 16" aria-hidden="true" class="sun"><path d="M8 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM8 1v1M8 14v1M1 8h1M14 8h1M3 3l.7.7M12.3 12.3l.7.7M3 13l.7-.7M12.3 3.7l.7-.7"/></svg><span>Theme</span></button>
     <i></i>
-    <button id="btnHelp" title="Pomoć: kratke upute" aria-label="Pomoć: kratke upute"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Pomoć</span></button>
+    <button id="btnHelp" title="Help: quick guide" aria-label="Help: quick guide"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 5.8a2.5 2.5 0 1 1 3.7 2.2C8.3 8.5 8 9 8 10M8 13v.1"/></svg><span>Help</span></button>
   </div>
 </header>
 
 <div id="twice" role="status" hidden>
-  <span>Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.</span>
-  <button id="twiceLoad" title="Prikaži zadnje spremljeno stanje, i ono iz druge kartice">Učitaj ponovno</button>
+  <span>This file is also open in another tab. Changes could overwrite each other, so write in only one of them.</span>
+  <button id="twiceLoad" title="Show the last saved state, including changes from the other tab">Reload</button>
 </div>
 
 <div id="remind" role="status" hidden>
   <span></span>
-  <button class="primary" id="remindYes">Napravi izvoz</button>
-  <button id="remindNo">Podsjeti me za tjedan dana</button>
+  <button class="primary" id="remindYes">Export now</button>
+  <button id="remindNo">Remind me in a week</button>
 </div>
 
-<div id="fmtbar" role="toolbar" aria-label="Oblikovanje">
-  <select id="fBlock" title="Vrsta odlomka" aria-label="Vrsta odlomka"><option value="p">Tekst</option><option value="h1">Naslov 1</option><option value="h2">Naslov 2</option><option value="h3">Naslov 3</option><option value="quote">Citat</option><option value="pre">Blok koda</option></select>
+<div id="fmtbar" role="toolbar" aria-label="Formatting">
+  <select id="fBlock" title="Paragraph type" aria-label="Paragraph type"><option value="p">Text</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="quote">Quote</option><option value="pre">Code block</option></select>
   <i></i>
-  <button data-c="bold" title="Podebljano (Ctrl+B)" aria-label="Podebljano (Ctrl+B)"><b>B</b></button>
-  <button data-c="italic" title="Koso (Ctrl+I)" aria-label="Koso (Ctrl+I)"><em>I</em></button>
-  <button data-c="strike" title="Precrtano" aria-label="Precrtano"><s>S</s></button>
-  <button data-c="code" title="Kod u tekstu" aria-label="Kod u tekstu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4"/></svg></button>
-  <button data-c="link" title="Poveznica (Ctrl+K)" aria-label="Poveznica (Ctrl+K)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2L8 3.8M9.5 6.5a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg></button>
+  <button data-c="bold" title="Bold (Ctrl+B)" aria-label="Bold (Ctrl+B)"><b>B</b></button>
+  <button data-c="italic" title="Italic (Ctrl+I)" aria-label="Italic (Ctrl+I)"><em>I</em></button>
+  <button data-c="strike" title="Strikethrough" aria-label="Strikethrough"><s>S</s></button>
+  <button data-c="code" title="Inline code" aria-label="Inline code"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 4 1.5 8 5 12M11 4l3.5 4-3.5 4"/></svg></button>
+  <button data-c="link" title="Link (Ctrl+K)" aria-label="Link (Ctrl+K)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2.4-2.4a3 3 0 0 0-4.2-4.2L8 3.8M9.5 6.5a3 3 0 0 0-4.2 0L2.9 8.9a3 3 0 0 0 4.2 4.2l.9-.9"/></svg></button>
   <i></i>
-  <button data-c="ul" title="Popis s točkama" aria-label="Popis s točkama"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h8M6 8h8M6 12.5h8M2.5 3.5h.1M2.5 8h.1M2.5 12.5h.1"/></svg></button>
-  <button data-c="ol" title="Popis s brojevima" aria-label="Popis s brojevima"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5h7M7 8h7M7 12.5h7"/><path class="thin" d="M2 2.5l1.2-.8v4M1.8 9.6c.3-1.3 2.4-1 2 .3L1.8 12.8h2.4"/></svg></button>
-  <button data-c="task" title="Popis zadataka" aria-label="Popis zadataka"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM5 8l2.2 2.2L11 6"/></svg></button>
+  <button data-c="ul" title="Bulleted list" aria-label="Bulleted list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5h8M6 8h8M6 12.5h8M2.5 3.5h.1M2.5 8h.1M2.5 12.5h.1"/></svg></button>
+  <button data-c="ol" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M7 3.5h7M7 8h7M7 12.5h7"/><path class="thin" d="M2 2.5l1.2-.8v4M1.8 9.6c.3-1.3 2.4-1 2 .3L1.8 12.8h2.4"/></svg></button>
+  <button data-c="task" title="Task list" aria-label="Task list"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 2.5h11v11h-11zM5 8l2.2 2.2L11 6"/></svg></button>
   <i></i>
-  <button data-c="table" title="Umetni tablicu" aria-label="Umetni tablicu"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.75h12M8 2.5v11"/></svg></button>
-  <button data-c="hr" title="Vodoravna crta" aria-label="Vodoravna crta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path class="dim" d="M4 3.5h8M4 12.5h8"/></svg></button>
-  <button data-c="clear" title="Očisti oblikovanje odabranog teksta" aria-label="Očisti oblikovanje odabranog teksta"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
+  <button data-c="table" title="Insert table" aria-label="Insert table"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2.5h12v11H2zM2 6h12M2 9.75h12M8 2.5v11"/></svg></button>
+  <button data-c="hr" title="Horizontal line" aria-label="Horizontal line"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h12"/><path class="dim" d="M4 3.5h8M4 12.5h8"/></svg></button>
+  <button data-c="clear" title="Clear formatting of the selected text" aria-label="Clear formatting of the selected text"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 13.5 2 9.5 9.5 2l4.5 4.5-7 7zM5.7 5.8l4.5 4.5M6 13.5h8"/></svg></button>
   <span id="tblbar" hidden>
     <i></i>
-    <button data-c="row+" title="Dodaj redak ispod">+ redak</button>
-    <button data-c="row-" title="Obriši redak s kursorom">− redak</button>
-    <button data-c="col+" title="Dodaj stupac desno">+ stupac</button>
-    <button data-c="col-" title="Obriši stupac s kursorom">− stupac</button>
-    <button data-c="table-" title="Obriši cijelu tablicu">× tablica</button>
+    <button data-c="row+" title="Add a row below">+ row</button>
+    <button data-c="row-" title="Delete the row with the cursor">− row</button>
+    <button data-c="col+" title="Add a column to the right">+ column</button>
+    <button data-c="col-" title="Delete the column with the cursor">− column</button>
+    <button data-c="table-" title="Delete the whole table">× table</button>
   </span>
 </div>
 
 <div id="wrap">
-  <div id="editor" class="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Sadržaj dokumenta" data-ph="Počnite pisati…"></div>
+  <div id="editor" class="doc" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Document content" data-ph="Start writing…"></div>
 </div>
 
 <footer>
@@ -522,7 +520,7 @@
     <h2 id="askTitle"></h2>
     <p id="askText"></p>
     <div class="dlg-actions">
-      <button id="askNo" value="">Odustani</button>
+      <button id="askNo" value="">Cancel</button>
       <button id="askYes" value="yes"></button>
     </div>
   </form>
@@ -530,59 +528,21 @@
 
 <dialog id="linkDlg" aria-labelledby="linkTitle">
   <form method="dialog">
-    <h2 id="linkTitle">Poveznica</h2>
-    <label for="linkUrl">Adresa</label>
+    <h2 id="linkTitle">Link</h2>
+    <label for="linkUrl">Address</label>
     <input id="linkUrl" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://">
     <p id="linkErr" role="alert"></p>
     <div class="dlg-actions">
-      <button type="button" id="linkDel">Ukloni poveznicu</button>
-      <button type="button" id="linkNo">Odustani</button>
-      <button type="submit" class="primary" id="linkOk">Spremi</button>
+      <button type="button" id="linkDel">Remove link</button>
+      <button type="button" id="linkNo">Cancel</button>
+      <button type="submit" class="primary" id="linkOk">Save</button>
     </div>
   </form>
 </dialog>
 
 <dialog id="help" aria-labelledby="helpTitle">
   <form method="dialog">
-    <h2 id="helpTitle">Kratke upute</h2>
-    <div class="hr">
-    <h3>Dokumenti</h3>
-    <ul>
-      <li><b>☰</b> skriva i prikazuje popis dokumenata. Naredbe su ikone gore desno: zadržite miš na ikoni i piše što radi. Na mobitelu i u užem prozoru otvara ih <b>⋮</b>.</li>
-      <li>Klik otvara dokument, <b>+ Novi</b> dodaje, <b>✎</b> (ili dvoklik) mijenja ime, <b>×</b> briše. Ime možete promijeniti i klikom na naslov na vrhu.</li>
-    </ul>
-    <h3>Pisanje</h3>
-    <ul>
-      <li>Oblikujte gumbima iznad teksta. Na mobitelu ih otvara <b>Aa</b>.</li>
-      <li><kbd>Ctrl+B</kbd> podebljano, <kbd>Ctrl+I</kbd> koso, <kbd>Ctrl+K</kbd> poveznica. <kbd>Ctrl</kbd> + klik otvara poveznicu.</li>
-      <li><kbd>Ctrl+Z</kbd> poništava, <kbd>Ctrl+Y</kbd> vraća (ili <b>↶ ↷</b>). Vrijedi i za brisanje dokumenta i uvoz, do zatvaranja stranice.</li>
-      <li><kbd>Shift+Enter</kbd> prelazi u novi red unutar istog odlomka.</li>
-      <li>Lijepljenje iz Worda ili s weba zadržava naslove, popise i tablice, a boje, fontove i slike izostavlja.</li>
-    </ul>
-    <h3>Brže pisanje</h3>
-    <ul>
-      <li>Na početku retka upišite oznaku i razmak: <code>#</code> naslov (<code>##</code> i <code>###</code> manji), <code>-</code> popis, <code>1.</code> popis s brojevima, <code>[]</code> zadatak, <code>&gt;</code> citat.</li>
-      <li><code>---</code> i <kbd>Enter</kbd> crta, <code>```</code> i <kbd>Enter</kbd> blok koda (<code>```sql</code> uz oznaku jezika), <code>`tekst`</code> kod u tekstu. Iz bloka koda izlazite s tri puta <kbd>Enter</kbd>.</li>
-    </ul>
-    <h3>Popisi i tablice</h3>
-    <ul>
-      <li>U popisu <kbd>Tab</kbd> uvlači stavku, <kbd>Shift+Tab</kbd> vraća. <kbd>Enter</kbd> na praznoj stavci završava popis.</li>
-      <li>Zadatak označite klikom na kvadratić ili s <kbd>Ctrl+Enter</kbd>.</li>
-      <li>U tablici <kbd>Tab</kbd> ide u sljedeću ćeliju, a na zadnjoj dodaje redak. Dok je kursor u tablici, gumbi za retke i stupce su iznad teksta. Prvi redak je zaglavlje.</li>
-    </ul>
-    <h3>Spremanje</h3>
-    <ul>
-      <li>Sve se sprema automatski, ali samo u ovom pregledniku. Povremeno napravite <b>Izvoz</b>. Ako promjene dva tjedna nisu izvezene, pojavi se podsjetnik.</li>
-      <li>Istu datoteku držite otvorenu samo u jednoj kartici, jer bi se promjene mogle međusobno prepisati.</li>
-      <li><b>Izvoz</b> sprema sve dokumente u jednu datoteku na vaš disk (JSON). <b>Uvoz</b> te datoteke zamjenjuje sve postojeće.</li>
-      <li>Na web-stranici, dok nema nijednog teksta, gumb <b>Učitaj primjer</b> u izborniku lijevo učitava primjer na engleskom. Vaši se podaci pritom ne šalju.</li>
-      <li><b>MD</b> sprema otvoreni dokument kao Markdown, za druge programe. <b>Uvoz</b> Markdowna dodaje novi dokument. Prazni odlomci se u Markdownu ne čuvaju.</li>
-      <li>Slike i HTML iz Markdowna ne prikazuju se, nego se vidi njihov zapis na sivoj podlozi. Pri spremanju u MD ostaju kakvi su bili.</li>
-      <li>Za PDF odaberite <b>Ispis</b>, a zatim spremanje u PDF.</li>
-      <li>Podaci su vezani uz ime HTML datoteke. Prije preimenovanja napravite Izvoz, a poslije Uvoz.</li>
-    </ul>
-    </div>
-    <div class="en">
+    <h2 id="helpTitle">Quick guide</h2>
     <h3>Documents</h3>
     <ul>
       <li><b>☰</b> hides and shows the document list. Commands are the icons at the top right: hover over one to see what it does. On a phone or in a narrow window, <b>⋮</b> opens them.</li>
@@ -618,8 +578,7 @@
       <li>For a PDF, choose <b>Print</b> and then save as PDF.</li>
       <li>Data is tied to the name of the HTML file. Export before you rename the file, then import afterwards.</li>
     </ul>
-    </div>
-    <div class="dlg-actions"><button class="primary">U redu</button></div>
+    <div class="dlg-actions"><button class="primary">OK</button></div>
   </form>
 </dialog>
 
@@ -627,13 +586,13 @@
 (() => {
   'use strict';
 
-  // Promijeniti pri svakoj izmjeni: po njoj otvorene web-stranice znaju da postoji nova verzija
-  const VERSION = '2026-12-23.4';
+  // Change it with every edit, here and in the comment at the top: open web pages use it to notice a new version
+  const VERSION = '2026-12-24.1';
 
-  // Baza se zove po HTML datoteci: biljeske.html -> "doc:biljeske"
+  // The database is named after the HTML file: notes.html -> "doc:notes"
   const BOOK = (() => {
     let f = location.pathname.split('/').pop();
-    try { f = decodeURIComponent(f); } catch (e) { /* ostavi kako jest */ }
+    try { f = decodeURIComponent(f); } catch (e) { /* leave as is */ }
     return f.replace(/\.html?$/i, '').normalize('NFC') || 'index';
   })();
   const DB_NAME = 'doc:' + BOOK.toLowerCase();
@@ -641,159 +600,22 @@
   const $ = id => document.getElementById(id);
   const titleEl = $('title'), ed = $('editor'), statusEl = $('status');
 
-  // =====================================================================
-  //  JEZIK: hrvatski tekst je ujedno i ključ prijevoda. Pomoć je u HTML-u na oba jezika.
-  // =====================================================================
-  const EN = {
-    'Dokumenti': 'Documents',
-    'Dodaj novi dokument': 'Add a new document',
-    '+ Novi': '+ New',
-    'Učitaj primjer': 'Load an example',
-    'Učitaj primjer s ove web-stranice (na engleskom)': 'Load an example from this website (in English)',
-    'Primjer nije učitan': 'The example was not loaded',
-    'Provjerite internetsku vezu i pokušajte ponovno.': 'Check your internet connection and try again.',
-    'Popis dokumenata': 'Document list',
-    'Sakrij ili prikaži popis dokumenata': 'Hide or show the document list',
-    'Bez naslova': 'Untitled',
-    'Ime dokumenta': 'Document name',
-    'Poništi (Ctrl+Z)': 'Undo (Ctrl+Z)',
-    'Poništi': 'Undo',
-    'Vrati (Ctrl+Y)': 'Redo (Ctrl+Y)',
-    'Vrati': 'Redo',
-    'Oblikovanje': 'Formatting',
-    'Izvoz, uvoz, ispis i ostalo': 'Export, import, print and more',
-    'Naredbe': 'Commands',
-    'Izvoz: spremi sve dokumente u datoteku na svoj disk (JSON)': 'Export: save all documents to a file on your disk (JSON)',
-    'Izvoz': 'Export',
-    'Uvoz: otvori datoteku sa svog diska (Markdown dodaje dokument, JSON zamjenjuje sve)': 'Import: open a file from your disk (Markdown adds a document, JSON replaces everything)',
-    'Uvoz': 'Import',
-    'Ispis ili PDF: otvoreni dokument (Ctrl+P)': 'Print or PDF: the open document (Ctrl+P)',
-    'Ispis': 'Print',
-    'Spremi otvoreni dokument u datoteku na svoj disk (Markdown)': 'Save the open document to a file on your disk (Markdown)',
-    'Tema': 'Theme',
-    'Jezik': 'Lang',
-    'Pomoć: kratke upute': 'Help: quick guide',
-    'Pomoć': 'Help',
-    'Kratke upute': 'Quick guide',
-    'Vrsta odlomka': 'Paragraph type',
-    'Tekst': 'Text',
-    'Naslov 1': 'Heading 1',
-    'Naslov 2': 'Heading 2',
-    'Naslov 3': 'Heading 3',
-    'Citat': 'Quote',
-    'Blok koda': 'Code block',
-    'Podebljano (Ctrl+B)': 'Bold (Ctrl+B)',
-    'Koso (Ctrl+I)': 'Italic (Ctrl+I)',
-    'Precrtano': 'Strikethrough',
-    'Kod u tekstu': 'Inline code',
-    'Poveznica (Ctrl+K)': 'Link (Ctrl+K)',
-    'Popis s točkama': 'Bulleted list',
-    'Popis s brojevima': 'Numbered list',
-    'Popis zadataka': 'Task list',
-    'Umetni tablicu': 'Insert table',
-    'Vodoravna crta': 'Horizontal line',
-    'Očisti oblikovanje odabranog teksta': 'Clear formatting of the selected text',
-    'Dodaj redak ispod': 'Add a row below',
-    '+ redak': '+ row',
-    'Obriši redak s kursorom': 'Delete the row with the cursor',
-    '− redak': '− row',
-    'Dodaj stupac desno': 'Add a column to the right',
-    '+ stupac': '+ column',
-    'Obriši stupac s kursorom': 'Delete the column with the cursor',
-    '− stupac': '− column',
-    'Obriši cijelu tablicu': 'Delete the whole table',
-    '× tablica': '× table',
-    'Sadržaj dokumenta': 'Document content',
-    'Počnite pisati…': 'Start writing…',
-    'Odustani': 'Cancel',
-    'U redu': 'OK',
-    'Poveznica': 'Link',
-    'Adresa': 'Address',
-    'Ukloni poveznicu': 'Remove link',
-    'Spremi': 'Save',
-    'Adresa mora biti web-adresa (http, https) ili e-mail.': 'The address must be a web address (http, https) or an e-mail.',
-    'Prebaci na svijetlu temu': 'Switch to light theme',
-    'Prebaci na tamnu temu': 'Switch to dark theme',
-    'Spremanje u preglednik nije dostupno, promjene se ne spremaju!': 'Browser storage is unavailable, changes are not being saved!',
-    'Spremanje…': 'Saving…',
-    'Ova je datoteka otvorena i u drugoj kartici. Promjene bi se mogle međusobno prepisati, zato pišite samo u jednoj.': 'This file is also open in another tab. Changes could overwrite each other, so write in only one of them.',
-    'Učitaj ponovno': 'Reload',
-    'Verzija': 'Version',
-    'Dostupna je nova verzija.': 'A new version is available.',
-    'Učitaj novu verziju': 'Load the new version',
-    'Spremi promjene i učitaj novu verziju': 'Save changes and load the new version',
-    'Najnovija verzija na GitHubu': 'Latest version on GitHub',
-    'Prikaži zadnje spremljeno stanje, i ono iz druge kartice': 'Show the last saved state, including changes from the other tab',
-    'Napravi izvoz': 'Export now',
-    'Podsjeti me za tjedan dana': 'Remind me in a week',
-    'Još niste napravili izvoz. Podaci su samo u ovom pregledniku.': 'You have not made an export yet. Your data is only in this browser.',
-    'Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.': 'Last export: {0}. Newer changes are only in this browser.',
-    'Greška pri spremanju': 'Could not save',
-    'Spremljeno {0}': 'Saved {0}',
-    'Učitano iz preglednika': 'Loaded from this browser',
-    'Riječi: {0} · Znakova: {1}': 'Words: {0} · Characters: {1}',
-    'Promijeni ime: {0}': 'Rename: {0}',
-    'Obriši: {0}': 'Delete: {0}',
-    'Obrisati dokument "{0}"?': 'Delete document "{0}"?',
-    'Riječi u dokumentu: {0}.': 'Words in the document: {0}.',
-    'Obriši': 'Delete',
-    'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.': 'You can undo this with Ctrl+Z until you close the page.',
-    'Uvoz nije uspio': 'Import failed',
-    'Datoteka nije ispravan JSON.': 'The file is not valid JSON.',
-    'Datoteka nije izvoz dokumenata.': 'This file is not a document export.',
-    'Ovo je izvoz tablice. Otvorite ga u aplikaciji sheet.html.': 'This is a spreadsheet export. Open it in sheet.html.',
-    'Datoteka nema nijedan dokument.': 'The file contains no documents.',
-    'Dokument br. {0} u datoteci nije ispravan.': 'Document no. {0} in the file is not valid.',
-    'Datoteka "{0}" nije tekst. Mogu se otvoriti Markdown (.md) i JSON.': 'The file "{0}" is not text. Markdown (.md) and JSON files can be opened.',
-    'Zamijeniti sve dokumente?': 'Replace all documents?',
-    'Datoteka "{0}" (dokumenata: {1}) zamijenit će sve postojeće (dokumenata: {2}).': 'The file "{0}" (documents: {1}) will replace everything you have (documents: {2}).',
-    'Zamijeni sve': 'Replace all',
-  };
-  const CAN_UNDO = 'Možete vratiti s Ctrl+Z dok ne zatvorite stranicu.';
-  let lang = 'hr';
-  function T(text, ...args) {
-    const out = lang === 'en' && EN[text] || text;
-    return out.replace(/\{(\d)\}/g, (m, i) => args[i]);
-  }
-  // stalni tekstovi iz HTML-a: [element, atribut ili null za sadržaj, hrvatski tekst]
-  const fixedTexts = [];
-  for (const el of document.body.querySelectorAll('*')) {
-    for (const a of ['title', 'aria-label', 'placeholder', 'data-ph']) if (EN[el.getAttribute(a)]) fixedTexts.push([el, a, el.getAttribute(a)]);
-    if (!el.children.length && EN[el.textContent] && !el.closest('.hr, .en')) fixedTexts.push([el, null, el.textContent]);
-  }
-  function applyLang(l) {
-    lang = l;
-    document.documentElement.lang = l;
-    for (const [el, a, text] of fixedTexts) { if (a) el.setAttribute(a, T(text)); else el.textContent = T(text); }
-    const btnLang = $('btnLang');
-    btnLang.querySelector('b').textContent = l === 'hr' ? 'EN' : 'HR';
-    btnLang.title = l === 'hr' ? 'Switch to English' : 'Prebaci na hrvatski';
-    btnLang.setAttribute('aria-label', btnLang.title);
-    applyTheme(document.documentElement.dataset.theme);
-  }
-  $('btnLang').addEventListener('click', () => {
-    applyLang(lang === 'hr' ? 'en' : 'hr');
-    renderSide();
-    updateInfo();
-    settingsDirty = true;
-    schedule();
-    remind();
-  });
+  const CAN_UNDO = 'You can undo this with Ctrl+Z until you close the page.';
 
-  // ---------- Stanje ----------
+  // ---------- State ----------
   const EMPTY = '<p><br></p>';
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
   const makeDoc = (name, order) => ({ id: newId(), name, html: EMPTY, order });
-  const nameOf = d => d.name || T('Bez naslova');
+  const nameOf = d => d.name || 'Untitled';
   let docs = [makeDoc('', 0)];
-  let state = docs[0];          // otvoreni dokument
+  let state = docs[0];          // open document
   let theme = null;
 
   // =====================================================================
-  //  ČIŠĆENJE: sve što ulazi u dokument prolazi ovuda i gradi se iznova od
-  //  dopuštenih elemenata. Tekst se rastavlja na dijelove (runs) s oznakama:
-  //  a poveznica (adresa, pa u novom retku naslov), b podebljano, i koso,
-  //  s precrtano, code kod, md izvorni Markdown koji se ne prikazuje.
+  //  CLEANING: everything that enters a document passes through here and is rebuilt from
+  //  allowed elements. Text is split into runs with marks:
+  //  a link (address, then the title on a new line), b bold, i italic,
+  //  s strikethrough, code code, md Markdown source that is not displayed.
   // =====================================================================
   const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\u00a0/g, '&nbsp;');
   const escAttr = t => esc(t).replace(/"/g, '&quot;');
@@ -812,12 +634,12 @@
     return u.replace(/ /g, '%20');
   }
 
-  // Relativna adresa (upute.md, #dio) nema protokol, pa ne može pokrenuti skriptu
+  // A relative address (guide.md, #part) has no protocol, so it cannot run a script
   const relUrl = u => /^(?!\/\/)[^\s\\:<>][^\s\\<>]*$/.test(u) && !/^[^/?#]*:/.test(u) ? u : '';
   const HERE = location.protocol === 'file:' ? location.href.replace(/[^/]*$/, '') : '';
   function linkOf(u, ext) {
     u = String(u || '').trim();
-    // kopirana relativna poveznica dolazi kao puna adresa ove mape
+    // a copied relative link arrives as the full address of this folder
     if (ext && HERE && u.startsWith(HERE)) return relUrl(u.slice(HERE.length));
     return safeUrl(u) || (ext ? '' : relUrl(u.replace(/ /g, '%20')));
   }
@@ -844,10 +666,10 @@
 
   const sameMarks = (x, y) => KEYS.every(k => (x[k] || 0) === (y[k] || 0));
 
-  // ext: sadržaj izvana (web, Word), u kojem razmaci i prijelomi redova nemaju značenje
+  // ext: content from outside (web, Word), where spaces and line breaks have no meaning
   function tidyRuns(runs, ext) {
     const out = [];
-    // oznaku md zadržava samo ono što doista jest takav zapis
+    // only what really is such source keeps the md mark
     if (runs.some(r => r.md)) runs = runs.flatMap(r => r.md ? r.br ? [{ ...r, md: 0 }] : rawSplit(r.t).map(x => ({ ...r, t: x.t, md: x.raw, code: x.raw ? 0 : r.code })) : [r]);
     for (const r of runs) {
       if (r.br) { out.push(r); continue; }
@@ -865,7 +687,7 @@
       while (out.length && blank(out[out.length - 1])) out.pop();
       return out.filter(r => r.br || r.t);
     }
-    // zadnji <br> u odlomku samo drži red otvorenim
+    // the last <br> in a paragraph only keeps the line open
     if (out.length && out[out.length - 1].br) out.pop();
     return out;
   }
@@ -894,7 +716,7 @@
     data.split('\n').forEach((t, i) => { if (i) runs.push({ ...m, br: 1 }); if (t) runs.push({ ...m, t }); });
   }
 
-  // Tekst bloka koda, uz redove iz <br> i <div>
+  // Text of a code block, with lines from <br> and <div>
   function preText(el) {
     let s = '';
     (function walk(n) {
@@ -911,7 +733,7 @@
     return `<pre${a}>${!text ? '<br>' : (text.startsWith('\n') ? '\n' : '') + esc(text) + (text.endsWith('\n') ? '\n' : '')}</pre>`;
   }
 
-  // Sadržaj ćelije: samo tekst, odlomci postaju redovi
+  // Cell content: text only, paragraphs become lines
   function cellRuns(el, m, ext) {
     const runs = [];
     (function walk(n, m) {
@@ -936,7 +758,7 @@
     if (!list.length) return null;
     const cols = Math.max(...list.map(r => r.length));
     const al = c => { const v = list[0][c] && list[0][c].getAttribute('data-al'); return /^[lcr]$/.test(v || '') ? ` data-al="${v}"` : ''; };
-    // tablica s jednom ćelijom na webu služi samo za raspored
+    // on the web, a table with one cell is only used for layout
     if (ext && list.length === 1 && cols === 1) return { cell: list[0][0] };
     return {
       html: '<table><tbody>' + list.map((r, i) => {
@@ -975,7 +797,7 @@
     return `<${el.localName}${st >= 0 && st !== 1 && st < 1e9 ? ` start="${st}"` : ''}>` + items.map(x => `<li${x.attr}>${x.inner}</li>`).join('') + `</${el.localName}>`;
   }
 
-  // Rastavlja element na blokove: [{ tag, html, inner }]
+  // Splits an element into blocks: [{ tag, html, inner }]
   function parts(root, m0, ext, type) {
     const out = [];
     let runs = [];
@@ -1024,7 +846,7 @@
 
   const clean = (root, ext = false) => parts(root, {}, ext && {}, 'p').map(p => p.html).join('') || EMPTY;
 
-  // Word popise lijepi kao obične odlomke s oznakom razine; ovdje postaju pravi popisi
+  // Word pastes lists as plain paragraphs with a level mark; here they become real lists
   function wordLists(body) {
     let stack = [], last = null;
     for (const p of [...body.querySelectorAll('p, h1, h2, h3')]) {
@@ -1053,7 +875,7 @@
   }
 
   // =====================================================================
-  //  MARKDOWN: ZAPIS
+  //  MARKDOWN: WRITING
   // =====================================================================
   const isSpace = c => !c || /\s/.test(c);
   const isPunct = c => !!c && /[\p{P}\p{S}]/u.test(c);
@@ -1082,7 +904,7 @@
     return (/[()<>]/.test(u) ? `<${u.replace(/[<>]/g, encodeURIComponent)}>` : u) + (title ? ` "${title.replace(/[\\"]/g, '\\$&')}"` : '');
   }
 
-  // line: naslov ili ćelija, gdje prijelom reda mora ostati u istom retku
+  // line: a heading or cell, where a line break must stay on the same line
   function inlineMd(nodes, line) {
     let runs = [];
     (function walk(list, m) {
@@ -1093,14 +915,14 @@
       }
     })(nodes, {});
     runs = tidyRuns(runs, false);
-    // razmaci na rubovima oznake moraju van: "**a **b" nije ispravan Markdown
+    // spaces at the edges of a mark must move out: "**a **b" is not valid Markdown
     runs = runs.flatMap(r => {
       if (r.br || r.code || r.md) return [r];
       const [, a, b, c] = /^(\s*)([^]*?)(\s*)$/.exec(r.t);
       return [a, b, c].filter(Boolean).map(t => ({ ...r, t }));
     });
     const soft = r => r.br || !r.code && !r.t.trim();
-    // razmak zadržava samo oznake koje ostaju otvorene od teksta prije do teksta poslije njega
+    // a space keeps only the marks that stay open from the text before it to the text after it
     const TEXT_KEYS = ['a', 'b', 'i', 's'];
     runs = runs.map((r, i) => {
       if (!soft(r)) return r;
@@ -1132,7 +954,7 @@
       }
       if (!closed) encode = false;
       if (!r) break;
-      // adresa kao vlastiti tekst: <https://…>
+      // an address as its own text: <https://…>
       if (r.a && k === 0 && want.length === 1 && !r.code && !r.md && !r.br && safeUrl(r.a) && (r.t === r.a || 'mailto:' + r.t === r.a) && (!runs[i + 1] || runs[i + 1].a !== r.a)) {
         out += `<${r.t}>`;
         continue;
@@ -1143,7 +965,7 @@
         const next = (news.slice(1).join('') + s)[0], prev = out[out.length - 1];
         if (news[0] !== '[' && isWord(prev) && (news[0] === '_' || isPunct(next))) {
           out = out.slice(0, -1);
-          // kosa crta ispred slova postaje kosa crta ispred &
+          // a backslash before a letter becomes a backslash before &
           if (/\\*$/.exec(out)[0].length % 2) out += '\\';
           out += code(prev);
         }
@@ -1171,7 +993,7 @@
       box.append(...rest.map(c => c.cloneNode(true)));
       const more = blocksMd(box, true);
       if (more) {
-        // neki blokovi ne mogu slijediti odmah iza teksta
+        // some blocks cannot directly follow text
         const f = [...box.children].find(c => c.textContent.trim() || c.localName === 'hr'), item = f && f.firstElementChild;
         const tight = f && (f.localName === 'ul' || f.localName === 'ol' && !f.hasAttribute('start')) && item && item.firstChild && item.firstChild.localName !== 'br';
         s += (tight || !s ? '\n' : '\n\n') + more;
@@ -1208,8 +1030,8 @@
   const toMd = html => { const s = blocksMd(parseHtml(html), true); return s ? s + '\n' : ''; };
 
   // =====================================================================
-  //  MARKDOWN: ČITANJE
-  //  Što se ne može prikazati (slike, HTML), čuva se kao izvorni zapis (data-md).
+  //  MARKDOWN: READING
+  //  What cannot be displayed (images, HTML) is kept as source (data-md).
   // =====================================================================
   const decoder = document.createElement('textarea');
   const entity = s => { decoder.innerHTML = s; return decoder.value; };
@@ -1220,10 +1042,10 @@
   const RE_META = /^---\n(?:[^]*\n)?(?:---|\.\.\.)$/;
   const unesc = s => entityAll(s.replace(/\\([!-/:-@[-`{-~])/g, '$1'));
   const rawHtml = s => `<span data-md="">${esc(s.replace(/\s*\n\s*/g, ' '))}</span>`;
-  let refs = new Map(), notes = new Set(), used = new Set();   // [ime]: adresa, [^fusnota]
+  let refs = new Map(), notes = new Set(), used = new Set();   // [name]: address, [^footnote]
   const refKey = s => s.replace(/\s+/g, ' ').trim().toLowerCase();
 
-  // Rastavlja tekst na izvorni zapis (slika, HTML oznaka, fusnota, neobična poveznica) i ostalo
+  // Splits text into kept source (image, HTML tag, footnote, unusual link) and the rest
   function rawSplit(s) {
     const out = [];
     let from = 0, i = 0;
@@ -1286,7 +1108,7 @@
           title = m[3] ? unesc(m[3].slice(1, -1)) : '';
           end = e + 1 + m[0].length;
           src = s.slice(i, end);
-        } else if (e > 0) {   // [tekst][ime], [ime][] ili [ime]
+        } else if (e > 0) {   // [text][name], [name][] or [name]
           m = /^\[((?:[^[\]\\]|\\.)*)\]/.exec(s.slice(e + 1));
           const key = refKey(m && m[1].trim() ? m[1] : s.slice(from + 1, e)), ref = refs.get(key);
           if (ref) {
@@ -1329,7 +1151,7 @@
       else {
         m = /^[^\\`[!<h&*_~\n]+/.exec(rest);
         const t = m ? m[0] : c;
-        // dva razmaka na kraju retka: novi red
+        // two spaces at the end of a line: line break
         if (s[i + t.length] === '\n' && / {2}$/.test(t)) { put(esc(t.trimEnd()) + '<br>'); i += t.length + 1; }
         else { put(esc(s[i + t.length] === '\n' ? t.trimEnd() : t)); i += t.length; }
       }
@@ -1364,7 +1186,7 @@
   const RE_DELIM = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
   const RE_DEF = /^ {0,3}\[(?!\^)((?:[^[\]\\]|\\.)+)\]:[ \t]*(<[^<>]*>|[^\s<]\S*)(?:[ \t]+("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\((?:[^()\\]|\\.)*\)))?[ \t]*$/;
   const RE_NOTEDEF = /^ {0,3}(\[\^[^\]\s]+\]):/;
-  // HTML blok: [početak, kraj]; bez kraja traje do praznog retka
+  // HTML block: [start, end]; without an end it lasts until an empty line
   const HTML_BLOCKS = [
     [/^ {0,3}<(script|pre|style|textarea)(?=[\s>]|$)/i, /<\/(script|pre|style|textarea)>/i],
     [/^ {0,3}<!--/, /-->/],
@@ -1373,9 +1195,9 @@
     [/^ {0,3}<\/?(address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul)(?=\s|\/?>|$)/i, null],
   ];
   const htmlBlock = l => HTML_BLOCKS.find(x => x[0].test(l));
-  // oznaka sama u retku; ne može prekinuti odlomak
+  // a tag alone on its line; it cannot interrupt a paragraph
   const loneTag = l => { const t = l.trim(), m = /^ {0,3}<[a-z/]/i.test(l) && RE_TAG.exec(t); return !!m && m[0] === t; };
-  // može li ovaj redak prekinuti odlomak iznad sebe
+  // whether this line can interrupt the paragraph above it
   const breaks = l => {
     if (RE_HR.test(l) || RE_FENCE.test(l) || htmlBlock(l) || /^ {0,3}>/.test(l) || /^ {0,3}#{1,6}([ \t]|$)/.test(l)) return true;
     const m = RE_ITEM.exec(l);
@@ -1427,7 +1249,7 @@
         }
         out += preHtml(raw.join('\n'), '', 'ref');
       } else if ((m = RE_DEF.exec(l)) && refs.has(refKey(m[1]))) {
-        // iskorištene su već u poveznicama, a ostale (npr. komentari) samo se čuvaju
+        // used ones are already in the links, the others (e.g. comments) are only kept
         const raw = [];
         while (i < lines.length && (m = RE_DEF.exec(lines[i])) && refs.has(refKey(m[1]))) { if (!used.has(refKey(m[1]))) raw.push(lines[i]); i++; }
         if (raw.length) out += preHtml(raw.join('\n'), '', 'ref');
@@ -1489,7 +1311,7 @@
   function fromMd(text) {
     const lines = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n')
       .map(l => l.replace(/^[ \t]+|^( {0,3}(?:[-*+]|\d{1,9}[.)]))\t/, s => { let o = ''; for (const c of s) o += c === '\t' ? ' '.repeat(4 - o.length % 4) : c; return o; }));
-    // zaglavlje s podacima (YAML) na samom početku
+    // front matter (YAML) at the very start
     let meta = '';
     if (/^---\s*$/.test(lines[0])) {
       const e = lines.findIndex((l, i) => i && /^(---|\.\.\.)\s*$/.test(l));
@@ -1506,7 +1328,7 @@
       if (m) notes.add(m[1]);
       else if ((m = RE_DEF.exec(l)) && !refs.has(refKey(m[1]))) refs.set(refKey(m[1]), [unesc(m[2].replace(/^<|>$/g, '')), m[3] ? unesc(m[3].slice(1, -1)) : '']);
     }
-    // drugi prolaz: tek nakon prvog se zna koje su reference iskorištene
+    // second pass: only after the first is it known which references are used
     let html = blocksHtml(lines);
     if (refs.size) html = blocksHtml(lines);
     refs = new Map(); notes = new Set();
@@ -1514,14 +1336,14 @@
   }
 
   // =====================================================================
-  //  TEMA
+  //  THEME
   // =====================================================================
   const btnTheme = $('btnTheme');
   function applyTheme(t) {
     document.documentElement.dataset.theme = t;
-    // kopija za skriptu u zaglavlju; bez izbora korisnika vrijedi tema sustava
-    if (theme) try { localStorage.setItem('theme:' + location.pathname, theme); } catch (e) { /* nedostupno */ }
-    btnTheme.title = t === 'dark' ? T('Prebaci na svijetlu temu') : T('Prebaci na tamnu temu');
+    // copy for the script in the head; until the user chooses, the system theme applies
+    if (theme) try { localStorage.setItem('theme:' + location.pathname, theme); } catch (e) { /* unavailable */ }
+    btnTheme.title = t === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
     btnTheme.setAttribute('aria-label', btnTheme.title);
   }
   btnTheme.addEventListener('click', () => {
@@ -1532,12 +1354,12 @@
   });
 
   // =====================================================================
-  //  SPREMANJE (IndexedDB: jedan zapis po dokumentu)
+  //  SAVING (IndexedDB: one record per document)
   // =====================================================================
   let db = null;
   let saveTimer = null;
   let settingsDirty = false, wipe = false;
-  const dirty = new Set(), removed = new Set();   // id-jevi dokumenata
+  const dirty = new Set(), removed = new Set();   // document ids
 
   function openDb() {
     return new Promise((resolve, reject) => {
@@ -1556,11 +1378,10 @@
       const tx = db.transaction(['docs', 'settings']);
       const list = tx.objectStore('docs').getAll();
       const th = tx.objectStore('settings').get('theme');
-      const lg = tx.objectStore('settings').get('lang');
       const act = tx.objectStore('settings').get('active');
       const side = tx.objectStore('settings').get('sideClosed');
       const bk = tx.objectStore('settings').get('backup');
-      tx.oncomplete = () => resolve({ docs: list.result, theme: th.result, lang: lg.result, active: act.result, sideClosed: side.result, backup: bk.result });
+      tx.oncomplete = () => resolve({ docs: list.result, theme: th.result, active: act.result, sideClosed: side.result, backup: bk.result });
       tx.onabort = () => reject(tx.error);
     });
   }
@@ -1568,8 +1389,8 @@
   function schedule(delay = 0, group = '') {
     record(group);
     if (!backup.changed && (dirty.size || removed.size || wipe)) backup.changed = Date.now();
-    if (!db) { statusEl.textContent = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!'); return; }
-    statusEl.textContent = T('Spremanje…');
+    if (!db) { statusEl.textContent = 'Browser storage is unavailable, changes are not being saved!'; return; }
+    statusEl.textContent = 'Saving…';
     clearTimeout(saveTimer);
     if (delay) saveTimer = setTimeout(persist, delay);
     else persist();
@@ -1581,21 +1402,21 @@
     const job = { dirty: [...dirty], removed: [...removed], settingsDirty, wipe };
     dirty.clear(); removed.clear(); settingsDirty = false; wipe = false;
     const failed = () => {
-      // vrati u red, da sljedeće spremanje pokuša ponovno
+      // put back in the queue, so the next save tries again
       job.dirty.forEach(id => dirty.add(id));
       job.removed.forEach(id => removed.add(id));
       settingsDirty = settingsDirty || job.settingsDirty;
       wipe = wipe || job.wipe;
       if (wipe) docs.forEach(d => dirty.add(d.id));
-      statusEl.textContent = T('Greška pri spremanju');
+      statusEl.textContent = 'Could not save';
     };
     try {
       const tx = db.transaction(['docs', 'settings'], 'readwrite');
       const st = tx.objectStore('docs'), cfg = tx.objectStore('settings');
       tx.oncomplete = () => {
         if (dirty.size || removed.size || settingsDirty || wipe) return;
-        const t = new Date().toLocaleTimeString('hr-HR', { hour: '2-digit', minute: '2-digit' });
-        statusEl.textContent = T('Spremljeno {0}', t);
+        const t = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = `Saved ${t}`;
       };
       tx.onabort = failed;
       if (job.wipe) st.clear();
@@ -1604,24 +1425,23 @@
         if (job.dirty.includes(d.id)) st.put({ ...d, updatedAt: new Date().toISOString() });
       }
       if (theme) cfg.put(theme, 'theme');
-      cfg.put(lang, 'lang');
       cfg.put(backup, 'backup');
       cfg.put(state.id, 'active');
       cfg.put(document.body.classList.contains('side-closed'), 'sideClosed');
       if (tx.commit) tx.commit();
     } catch (e) { failed(); }
   }
-  // --- podsjetnik: promjene starije od dva tjedna kojih nema ni u jednom izvozu ---
+  // --- reminder: changes older than two weeks that are not in any export ---
   const DAY = 864e5;
-  let backup = { exported: 0, changed: 0, snooze: 0 };   // zadnji izvoz, prva promjena nakon njega, odgoda
+  let backup = { exported: 0, changed: 0, snooze: 0 };   // last export, first change after it, snooze
   function remind() {
     const now = Date.now(), due = !!db && backup.changed > 0 && now - backup.changed > 14 * DAY && now > backup.snooze;
     $('remind').hidden = !due;
     if (!due) return;
-    const date = new Date(backup.exported).toLocaleDateString(lang === 'en' ? 'en-GB' : 'hr-HR', { day: 'numeric', month: 'long', year: 'numeric' }).replace(/\.$/, '');
+    const date = new Date(backup.exported).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
     $('remind').firstElementChild.textContent = backup.exported
-      ? T('Zadnji izvoz: {0}. Novije promjene su samo u ovom pregledniku.', date)
-      : T('Još niste napravili izvoz. Podaci su samo u ovom pregledniku.');
+      ? `Last export: ${date}. Newer changes are only in this browser.`
+      : 'You have not made an export yet. Your data is only in this browser.';
   }
   function setBackup(b) {
     Object.assign(backup, b);
@@ -1634,7 +1454,7 @@
   $('remindNo').addEventListener('click', () => setBackup({ snooze: Date.now() + 7 * DAY }));
   document.addEventListener('visibilitychange', () => { if (!document.hidden) remind(); });
 
-  // --- ista baza otvorena u još kojoj kartici ovog preglednika ---
+  // --- the same database open in another tab of this browser ---
   if (window.BroadcastChannel) {
     const tabs = new BroadcastChannel(DB_NAME), me = newId(), others = new Set();
     const show = () => { $('twice').hidden = !others.size; };
@@ -1647,13 +1467,13 @@
     };
     window.addEventListener('pagehide', () => tabs.postMessage({ type: 'bye', from: me }));
     window.addEventListener('pageshow', hello);
-    // ako se druga kartica srušila, nije se odjavila
+    // if the other tab crashed, it did not sign off
     document.addEventListener('visibilitychange', () => { if (!document.hidden) hello(); });
   }
   $('twiceLoad').addEventListener('click', () => location.reload());
 
-  // --- verzija: web-stranica povremeno pogleda vlastitu adresu i usporedi oznaku.
-  //     Datoteka s diska ne traži ništa s interneta, nego ima samo poveznicu. ---
+  // --- version: the web page looks at its own address from time to time and compares the number.
+  //     A file opened from disk requests nothing from the internet. ---
   $('version').textContent = VERSION;
   if (/^https?:$/.test(location.protocol)) {
     const HOUR = 36e5;
@@ -1667,18 +1487,18 @@
         const fresh = !!m && m[1] !== VERSION;
         $('fresh').hidden = !fresh;
         document.body.classList.toggle('fresh', fresh);
-      } catch (e) { /* bez interneta: pokušat će ponovno */ }
+      } catch (e) { /* no internet: it will try again */ }
     };
     setTimeout(check, 3000);
     setInterval(check, HOUR / 4);
     document.addEventListener('visibilitychange', check);
-  } else $('latest').hidden = false;
+  }
   $('freshLoad').addEventListener('click', () => {
     saveNow();
     location.reload();
   });
 
-  // ne čekaj odgodu ako se stranica zatvara
+  // don't wait for the delay if the page is closing
   const saveNow = () => { flush(); persist(); };
   window.addEventListener('pagehide', saveNow);
   document.addEventListener('visibilitychange', () => { if (document.hidden) saveNow(); });
@@ -1687,28 +1507,28 @@
   //  POPUP
   // =====================================================================
   const askEl = $('ask'), helpEl = $('help'), linkEl = $('linkDlg');
-  // Vraća true ako je potvrđeno. Bez "yes" prikazuje samo obavijest.
+  // Returns true if confirmed. Without "yes" it only shows a message.
   function ask({ title, text, yes = '' }) {
     $('askTitle').textContent = title;
     $('askText').textContent = text;
-    $('askNo').textContent = yes ? T('Odustani') : T('U redu');
+    $('askNo').textContent = yes ? 'Cancel' : 'OK';
     $('askYes').hidden = !yes;
     $('askYes').textContent = yes;
     $('askYes').className = 'danger';
     askEl.returnValue = '';
     askEl.showModal();
-    $('askNo').focus();   // Enter slučajno ne briše
+    $('askNo').focus();   // so that Enter does not delete by accident
     return new Promise(res => askEl.addEventListener('close', () => res(askEl.returnValue === 'yes'), { once: true }));
   }
   for (const d of [askEl, helpEl, linkEl]) d.addEventListener('mousedown', e => { if (e.target === d) { e.preventDefault(); d.close(''); } });
   $('btnHelp').addEventListener('click', () => { helpEl.showModal(); helpEl.scrollTop = 0; });
 
   // =====================================================================
-  //  KURSOR: položaj je broj znakova i blokova od početka, pa preživi
-  //  ponovno iscrtavanje istog sadržaja
+  //  CURSOR: the position is the number of characters and blocks from the start, so it survives
+  //  rendering the same content again
   // =====================================================================
   const POS_TAGS = /^(p|h[1-6]|pre|li|td|th|hr|div|br)$/;
-  // <br> na kraju bloka samo drži red otvorenim i ne broji se
+  // a <br> at the end of a block only keeps the line open and is not counted
   function counts(x) {
     if (x.localName !== 'br') return POS_TAGS.test(x.localName);
     let n = x;
@@ -1744,7 +1564,7 @@
         else best = [x.parentNode, [...x.parentNode.childNodes].indexOf(x) + 1];
       }
     }
-    // iza kraja: posljednji tekst
+    // past the end: the last text
     const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t = w.lastChild() && w.currentNode;
     return n < pos && t ? [t, t.length] : best;
   }
@@ -1785,15 +1605,15 @@
   const wrap = $('wrap');
 
   // =====================================================================
-  //  PONIŠTAVANJE
-  //  Svaki korak pamti cijele izmijenjene dokumente prije i poslije (kao JSON).
-  //  before === null: dokument je dodan; after === null: dokument je obrisan.
+  //  UNDO
+  //  Each step keeps the whole changed documents before and after (as JSON).
+  //  before === null: the document was added; after === null: the document was deleted.
   // =====================================================================
   const MAX_STEPS = 200;
-  const known = new Map();        // id dokumenta -> zadnje zapamćeno stanje
+  const known = new Map();        // document id -> last recorded state
   let undos = [], redos = [];
-  let shownId = null;             // otvoreni dokument prije zadnje promjene
-  let lastSel = null;             // odabir prije zadnje promjene
+  let shownId = null;             // open document before the last change
+  let lastSel = null;             // selection before the last change
   const btnUndo = $('btnUndo'), btnRedo = $('btnRedo');
   const pack = ({ id, name, html, order }) => JSON.stringify({ id, name, html, order });
 
@@ -1805,7 +1625,7 @@
     lastSel = null;
   }
 
-  // Poziva se pri svakom spremanju; bez stvarne razlike nema novog koraka
+  // Called on every save; without a real difference there is no new step
   function record(group) {
     const ids = wipe ? new Set([...known.keys(), ...docs.map(d => d.id)]) : new Set([...dirty, ...removed]);
     const changes = [], now = getSel();
@@ -1849,7 +1669,7 @@
       }
     }
     docs.sort((a, b) => a.order - b.order);
-    // prikaži dokument na kojem se promjena dogodila
+    // show the document where the change happened
     const want = [step.changes.length === 1 ? step.changes[0].id : null, back ? step.from : step.to, state.id];
     const target = want.map(id => docs.find(d => d.id === id)).find(Boolean) || docs[0];
     const keep = target.id === state.id ? wrap.scrollTop : 0;
@@ -1868,14 +1688,14 @@
     if (!(e.ctrlKey || e.metaKey) || e.altKey || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if (k !== 'z' && k !== 'y') return;
-    // u poljima za ime ostaje poništavanje tipkanja iz preglednika
+    // name fields keep the browser's own undo
     if (e.target === titleEl || e.target.tagName === 'INPUT') return;
     e.preventDefault();
     timeTravel(k === 'z' && !e.shiftKey);
   });
 
   // =====================================================================
-  //  DOKUMENTI
+  //  DOCUMENTS
   // =====================================================================
   const listEl = $('docList');
   $('bookName').textContent = BOOK;
@@ -1886,7 +1706,7 @@
   icon.href = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString($('logo')));
   document.head.appendChild(icon);
 
-  // Na širokom ekranu popis se skriva trajno, na mobitelu klizi preko dokumenta
+  // On a wide screen the side bar stays hidden, on a phone it slides over the document
   const narrow = matchMedia('(max-width: 800px)');
   const btnSide = $('btnSide');
   function sideState() {
@@ -1901,7 +1721,7 @@
   });
   $('shade').addEventListener('click', closeDrawer);
   narrow.addEventListener('change', closeDrawer);
-  // status je na širokom ekranu u zaglavlju, a na mobitelu u podnožju
+  // the status is in the header on a wide screen and in the footer on a phone
   function placeStatus() {
     if (narrow.matches) document.querySelector('footer').append(statusEl);
     else document.querySelector('.heading').after(statusEl);
@@ -1909,7 +1729,7 @@
   narrow.addEventListener('change', placeStatus);
   placeStatus();
 
-  // --- na užem ekranu: ⋮ otvara red naredbi, Aa traku za oblikovanje; nikad oboje ---
+  // --- on a narrow screen: ⋮ opens the commands, Aa the formatting bar; never both ---
   const menu = $('menu'), btnMenu = $('btnMenu'), btnFmt = $('btnFmt');
   const menuOpen = () => menu.classList.contains('open');
   function openMenu(on) {
@@ -1944,9 +1764,9 @@
       b.textContent = b.title = nameOf(d);
       if (on) b.setAttribute('aria-current', 'page');
       else b.removeAttribute('aria-current');
-      for (const [cls, text] of [['.ren', 'Promijeni ime: {0}'], ['.del', 'Obriši: {0}']]) {
+      for (const [cls, text] of [['.ren', 'Rename'], ['.del', 'Delete']]) {
         const t = li.querySelector(cls);
-        if (t) { t.title = T(text, nameOf(d)); t.setAttribute('aria-label', t.title); }
+        if (t) { t.title = text + ': ' + nameOf(d); t.setAttribute('aria-label', t.title); }
       }
     }
   }
@@ -2018,9 +1838,9 @@
   async function deleteDoc(d) {
     flush();
     const yes = await ask({
-      title: T('Obrisati dokument "{0}"?', nameOf(d)),
-      text: T('Riječi u dokumentu: {0}.', words(parseHtml(d.html))[0]) + ' ' + T(CAN_UNDO),
-      yes: T('Obriši'),
+      title: `Delete document "${nameOf(d)}"?`,
+      text: `Words in the document: ${words(parseHtml(d.html))[0]}.` + ' ' + CAN_UNDO,
+      yes: 'Delete',
     });
     if (!yes) return;
     const i = docs.indexOf(d);
@@ -2047,7 +1867,7 @@
     inp.value = d.name;
     inp.maxLength = 120;
     inp.spellcheck = false;
-    inp.setAttribute('aria-label', T('Ime dokumenta'));
+    inp.setAttribute('aria-label', 'Document name');
     let done = false;
     const finish = commit => {
       if (done) return;
@@ -2083,7 +1903,7 @@
   titleEl.addEventListener('blur', () => { titleEl.scrollLeft = 0; if (titleEl.textContent !== state.name) titleEl.textContent = state.name; endGroup(); });
 
   // =====================================================================
-  //  UREĐIVANJE
+  //  EDITING
   // =====================================================================
   const TB = 'p,h1,h2,h3,h4,h5,h6,pre,li,td,th';
   const up = (n, q) => { const el = n && (n.nodeType === 1 ? n : n.parentElement), r = el && el.closest(q); return r && r !== ed && ed.contains(r) ? r : null; };
@@ -2100,7 +1920,7 @@
   }
   function render(html) { ed.innerHTML = html; ensureTail(); }
 
-  // Preglednik zna ostaviti <div>, <span> ili popis u odlomku; tada se sadržaj složi iznova
+  // Browsers sometimes leave a <div>, <span> or a list inside a paragraph; then the content is rebuilt
   function odd() {
     return !!ed.querySelector('div,span:not([data-md]),font,strong,em,strike,del,[style],p p,p ul,p ol,p pre,p table,p blockquote,ul>ul,ul>ol,ol>ul,ol>ol,h1 p,h1 ul,h2 ul,h3 ul,pre>:not(br),li:empty,p:empty,td:empty,th:empty,tr:empty,ul:empty,ol:empty,blockquote:empty,table:not(:has(td,th))')
       || [...ed.childNodes].some(n => !isBlock(n))
@@ -2115,7 +1935,7 @@
     } else ensureTail();
   }
 
-  // --- tipkanje se sprema s malom odgodom; flush() to napravi odmah ---
+  // --- typing is saved with a short delay; flush() does it at once ---
   let pending = false, flushTimer = null, composing = false;
   let typeGroup = '', groupKind = '', groupAt = 0, lastAt = 0;
   function flush() {
@@ -2129,7 +1949,7 @@
   }
   function typed(kind) {
     const now = Date.now();
-    // novi korak poništavanja nakon stanke, promjene vrste unosa ili duljeg tipkanja
+    // a new undo step after a pause, a change in the kind of input or longer typing
     if (!typeGroup || kind !== groupKind || now - lastAt > 1200 || now - groupAt > 6000) {
       flush();
       typeGroup = 'type' + now + Math.random(); groupKind = kind; groupAt = now;
@@ -2145,11 +1965,11 @@
 
   function updateInfo() {
     const [w, c] = words(ed);
-    $('info').textContent = T('Riječi: {0} · Znakova: {1}', w, c);
+    $('info').textContent = `Words: ${w} · Characters: ${c}`;
     mark();
   }
 
-  // Naredba: jedan korak poništavanja, s kursorom vraćenim u tekst
+  // A command: one undo step, with the cursor put back in the text
   let savedSel = null;
   function run(fn) {
     flush();
@@ -2176,7 +1996,7 @@
     r.setEnd(el, n.length);
     return r;
   }
-  // Blokovi teksta koje odabir dotiče
+  // Text blocks touched by the selection
   function selBlocks() {
     const r = rng();
     if (r.collapsed) { const b = blockOf(r.startContainer); return b ? [b] : []; }
@@ -2184,9 +2004,9 @@
       if (el.localName === 'li' && isBlock(el.firstChild || el)) return false;
       const o = ownRange(el);
       const c1 = r.compareBoundaryPoints(Range.END_TO_START, o), c2 = r.compareBoundaryPoints(Range.START_TO_END, o);
-      if (c1 > 0 || c2 < 0) return false;            // odabir je iza ili ispred
+      if (c1 > 0 || c2 < 0) return false;            // the selection is after or before it
       if (c2 === 0 || !r.toString()) return c2 > 0;
-      // odabir koji završava na samom početku bloka ne uključuje taj blok
+      // a selection that ends at the very start of a block does not include that block
       const t = document.createRange();
       t.setStart(el, 0); t.setEnd(r.endContainer, r.endOffset);
       return !(el.contains(r.endContainer) && !t.toString()) || el.contains(r.startContainer);
@@ -2219,7 +2039,7 @@
     return x;
   }
 
-  // --- popisi ---
+  // --- lists ---
   function outdent(li) {
     const list = li.parentElement, host = list.parentElement;
     const after = [...list.children].slice([...list.children].indexOf(li) + 1);
@@ -2251,7 +2071,7 @@
     if (isList(last) && last.localName === tag) last.append(li);
     else prev.appendChild(make(tag)).append(li);
   }
-  // odabrane stavke, bez onih čija je nadređena stavka također odabrana
+  // selected items, without those whose parent item is also selected
   function selItems(all) {
     const list = [...new Set(selBlocks().map(b => up(b, 'li')).filter(Boolean))];
     return all ? list : list.filter(li => !list.some(o => o !== li && o.contains(li)));
@@ -2270,7 +2090,7 @@
     else li.removeAttribute('data-done');
   }
 
-  // Najbliži element koji sadrži cijele blokove i sve ih obuhvaća
+  // The closest element that contains whole blocks and includes them all
   function units() {
     const r = rng(), box = up(r.commonAncestorContainer, 'blockquote') || ed;
     const bs = selBlocks();
@@ -2305,14 +2125,14 @@
     }
     if (!first) { list.remove(); return; }
     for (const li of list.children) setKind(li, kind);
-    // spoji sa susjednim popisom iste vrste
+    // join with an adjacent list of the same kind
     const same = l => isList(l) && l.localName === tag && l.firstElementChild && listKind(l.firstElementChild) === kind;
     if (same(list.nextElementSibling)) { list.append(...list.nextElementSibling.children); list.nextElementSibling.remove(); }
     if (same(list.previousElementSibling)) { list.previousElementSibling.append(...list.children); list.remove(); }
     setSel(p);
   }
 
-  // --- vrsta odlomka ---
+  // --- paragraph type ---
   function setBlock(tag) {
     if (inTable()) return;
     const p = getSel();
@@ -2326,7 +2146,7 @@
       setSel(p);
       return;
     }
-    // "Tekst" u citatu vraća odlomke iz citata
+    // "Text" inside a quote takes the paragraphs out of the quote
     if (tag === 'p') {
       const blocks = selBlocks();
       for (const q of new Set(blocks.map(b => up(b, 'blockquote')).filter(Boolean))) {
@@ -2357,7 +2177,7 @@
     setSel(p);
   }
 
-  // --- oznake teksta ---
+  // --- text marks ---
   function textRanges() {
     const r = rng();
     return selBlocks().filter(b => b.localName !== 'pre').map(b => {
@@ -2376,7 +2196,7 @@
   function toggleCode() {
     const c = up(rng().startContainer, 'code');
     if (c) { const p = getSel(); c.replaceWith(...c.childNodes); setSel(p); return; }
-    if (rng().collapsed) {   // bez odabira: riječ pod kursorom
+    if (rng().collapsed) {   // no selection: the word under the cursor
       const s = sel(), n = s.focusNode, o = s.focusOffset;
       if (n.nodeType !== 3) return;
       const a = /[^\s]*$/.exec(n.data.slice(0, o))[0].length, b = /^[^\s]*/.exec(n.data.slice(o))[0].length;
@@ -2402,7 +2222,7 @@
     setSel(p);
   }
 
-  // --- poveznica ---
+  // --- link ---
   let linkSel = null, linkWas = '';
   function openLink() {
     flush();
@@ -2432,7 +2252,7 @@
     const typed = $('linkUrl').value.trim();
     if (typed === linkWas) { $('linkNo').click(); return; }
     const u = /^(\.{0,2}\/|#)/.test(typed) && relUrl(typed) || toUrl(typed);
-    if (!u) { $('linkErr').textContent = T('Adresa mora biti web-adresa (http, https) ili e-mail.'); $('linkUrl').focus(); return; }
+    if (!u) { $('linkErr').textContent = 'The address must be a web address (http, https) or an e-mail.'; $('linkUrl').focus(); return; }
     linkEl.close();
     run(() => {
       setSel(linkSel);
@@ -2450,7 +2270,7 @@
   $('linkNo').addEventListener('click', () => { linkEl.close(); ed.focus(); setSel(linkSel); });
   $('linkDel').addEventListener('click', () => { linkEl.close(); run(() => { setSel(linkSel); exec('unlink'); }); });
 
-  // --- tablice ---
+  // --- tables ---
   function insertBlock(el) {
     const [box, us] = units();
     const u = us[us.length - 1] || box.lastElementChild;
@@ -2504,7 +2324,7 @@
     hr: () => { if (!inTable()) caretStart(insertBlock(make('hr')).nextElementSibling); },
   };
   const bar = $('fmtbar'), fBlock = $('fBlock');
-  // gumb ne smije preuzeti fokus, da odabir teksta ostane
+  // a button must not take focus, so the text selection stays
   bar.addEventListener('mousedown', e => { if (e.target.closest('button')) e.preventDefault(); });
   bar.addEventListener('click', e => {
     const b = e.target.closest('button');
@@ -2550,7 +2370,7 @@
     r.setEnd(b, b.childNodes.length);
     const x = make(tag);
     x.append(r.extractContents());
-    // extractContents ponavlja i omotač bloka samo ako je kursor bio dublje u njemu
+    // extractContents repeats the block's wrapper only if the cursor was deeper inside it
     b.after(x);
     fill(b); fill(x);
     return x;
@@ -2564,7 +2384,7 @@
     if (t === 'pre') {
       const text = preText(b);
       const at = posOf(rng().startContainer, rng().startOffset) - posOf(b, 0);
-      if (at >= text.length && text.endsWith('\n\n')) {   // treći Enter na kraju izlazi iz bloka
+      if (at >= text.length && text.endsWith('\n\n')) {   // the third Enter at the end leaves the block
         const p = make('p', '<br>');
         b.after(p);
         const box = make('div', preHtml(text.replace(/\n\n$/, ''), b.dataset.lang, b.dataset.md));
@@ -2610,7 +2430,7 @@
     caret(pre.firstChild, at + text.length);
   }
 
-  // --- Backspace na početku bloka; vraća true ako je obavljen ---
+  // --- Backspace at the start of a block; returns true if handled ---
   function backAction() {
     if (!rng().collapsed) return null;
     const b = blockOf(rng().startContainer);
@@ -2632,7 +2452,7 @@
     return null;
   }
 
-  // --- oznake na početku retka: "# ", "- ", "1. ", "[] ", "> " ---
+  // --- marks at the start of a line: "# ", "- ", "1. ", "[] ", "> " ---
   function shortcut() {
     const s = sel(), n = s.focusNode;
     if (!s.isCollapsed || !n || n.nodeType !== 3) return false;
@@ -2642,7 +2462,7 @@
     r.setStart(b, 0); r.setEnd(n, s.focusOffset);
     const m = /^(#{1,3}|[-*]|1[.)]|\[[ xX]?\]|>)[ \u00a0]$/.exec(r.toString());
     if (!m || b.localName === 'li' && m[1][0] !== '[' || up(b, 'li') && b.localName === 'p') return false;
-    flush();                       // Ctrl+Z vraća upisanu oznaku
+    flush();                       // Ctrl+Z brings back the typed mark
     run(() => {
       const d = document.createRange();
       d.setStart(b, 0); d.setEnd(sel().focusNode, sel().focusOffset);
@@ -2659,7 +2479,7 @@
     });
     return true;
   }
-  // `tekst` -> kod. Razmak se doda sam; ako ga korisnik ipak upiše, ne udvostručuje se.
+  // `text` -> code. A space is added automatically; if the user types one anyway, it is not doubled.
   let autoSpace = false;
   function codeShortcut() {
     const n = sel().focusNode, o = sel().focusOffset;
@@ -2670,7 +2490,7 @@
       const c = document.createElement('code'), rest = n.splitText(o), at = n.splitText(o - m[0].length);
       c.textContent = m[1];
       at.replaceWith(c);
-      if (!rest.data) { rest.data = ' '; autoSpace = true; }   // da se tipkanje nastavi izvan koda
+      if (!rest.data) { rest.data = ' '; autoSpace = true; }   // so that typing continues outside the code
       caret(rest, rest.data[0] === ' ' ? 1 : 0);
     });
   }
@@ -2740,10 +2560,10 @@
     const a = up(e.target, 'a');
     if (!a) return;
     e.preventDefault();
-    // relativna poveznica vrijedi uz izvornu datoteku, ne ovdje
+    // a relative link works next to the original file, not here
     if ((e.ctrlKey || e.metaKey) && safeUrl(a.getAttribute('href'))) window.open(a.href, '_blank', 'noopener');
   });
-  // klik ispod teksta stavlja kursor na kraj
+  // clicking below the text puts the cursor at the end
   wrap.addEventListener('mousedown', e => {
     if (e.target !== wrap || e.offsetX > wrap.clientWidth) return;
     e.preventDefault();
@@ -2751,7 +2571,7 @@
     caretEnd([...ed.querySelectorAll(TB)].pop());
   });
 
-  // --- lijepljenje ---
+  // --- pasting ---
   function pasteBlocks(html) {
     if (!rng().collapsed) { document.execCommand('delete'); tidy(); }
     const box = make('div', html), kids = [...box.children];
@@ -2806,12 +2626,12 @@
       else if (text.trim()) pasteBlocks(text.split('\n').filter(l => l.trim()).map(l => `<p>${esc(l)}</p>`).join(''));
     });
   });
-  // povlačenje bi zaobišlo čišćenje, a datoteka bi zamijenila stranicu
+  // dragging would bypass the cleaning, and a file would replace the page
   for (const t of ['dragover', 'drop']) document.addEventListener(t, e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
   ed.addEventListener('dragstart', e => e.preventDefault());
 
   // =====================================================================
-  //  IZVOZ / UVOZ / ISPIS
+  //  EXPORT / IMPORT / PRINT
   // =====================================================================
   function download(text, type, name) {
     const a = document.createElement('a');
@@ -2821,7 +2641,7 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // svi dokumenti
+  // all documents
   $('btnExport').addEventListener('click', () => {
     flush();
     const data = {
@@ -2836,10 +2656,10 @@
     backedUp();
   });
 
-  // otvoreni dokument
+  // open document
   $('btnMd').addEventListener('click', () => {
     flush();
-    const name = nameOf(state).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[.\s]+|[.\s]+$/g, '') || 'dokument';
+    const name = nameOf(state).replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/^[.\s]+|[.\s]+$/g, '') || 'document';
     download(toMd(state.html), 'text/markdown;charset=utf-8', name + '.md');
   });
 
@@ -2852,15 +2672,15 @@
   window.addEventListener('beforeprint', buildPrint);
   $('btnPrint').addEventListener('click', () => { buildPrint(); window.print(); });
 
-  // Provjerava datoteku prije nego što se išta dira
+  // Checks the file before anything is touched
   function readBook(d) {
     const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
-    if (isObj(d) && (d.format === 'sheet-workbook' || Array.isArray(d.sheets))) throw new Error(T('Ovo je izvoz tablice. Otvorite ga u aplikaciji sheet.html.'));
-    if (!isObj(d) || !Array.isArray(d.docs)) throw new Error(T('Datoteka nije izvoz dokumenata.'));
-    if (!d.docs.length) throw new Error(T('Datoteka nema nijedan dokument.'));
+    if (isObj(d) && (d.format === 'sheet-workbook' || Array.isArray(d.sheets))) throw new Error('This is a spreadsheet export. Open it in sheet.html.');
+    if (!isObj(d) || !Array.isArray(d.docs)) throw new Error('This file is not a document export.');
+    if (!d.docs.length) throw new Error('The file contains no documents.');
     const ids = new Set();
     const out = d.docs.map((x, i) => {
-      if (!isObj(x) || typeof x.html !== 'string') throw new Error(T('Dokument br. {0} u datoteci nije ispravan.', i + 1));
+      if (!isObj(x) || typeof x.html !== 'string') throw new Error(`Document no. ${i + 1} in the file is not valid.`);
       const n = makeDoc(typeof x.name === 'string' ? x.name.replace(/\s+/g, ' ').trim().slice(0, 120) : '', i);
       if (typeof x.id === 'string' && x.id && !ids.has(x.id)) n.id = x.id;
       ids.add(n.id);
@@ -2875,18 +2695,18 @@
     try {
       book = readBook(JSON.parse(text));
     } catch (e) {
-      await ask({ title: T('Uvoz nije uspio'), text: e instanceof SyntaxError ? T('Datoteka nije ispravan JSON.') : e.message });
+      await ask({ title: 'Import failed', text: e instanceof SyntaxError ? 'The file is not valid JSON.' : e.message });
       return;
     }
     flush();
     const yes = await ask({
-      title: T('Zamijeniti sve dokumente?'),
-      text: T('Datoteka "{0}" (dokumenata: {1}) zamijenit će sve postojeće (dokumenata: {2}).', f.name, book.docs.length, docs.length) + ' ' + T(CAN_UNDO),
-      yes: T('Zamijeni sve'),
+      title: 'Replace all documents?',
+      text: `The file "${f.name}" (documents: ${book.docs.length}) will replace everything you have (documents: ${docs.length}).` + ' ' + CAN_UNDO,
+      yes: 'Replace all',
     });
     if (!yes) return;
     replaceAll(book);
-    backedUp();   // isti podaci već postoje u datoteci
+    backedUp();   // the same data is already in a file
   }
 
   function replaceAll(book) {
@@ -2901,8 +2721,8 @@
     schedule();
   }
 
-  // --- primjer: nudi se samo na web-stranici i samo dok nema nikakvih podataka.
-  //     Preuzima se tek na klik, s iste adrese; ništa se ne šalje. ---
+  // --- example: offered only on the web page and only while there is no data.
+  //     Fetched only on click, from the same site; nothing is sent. ---
   const btnDemo = $('btnDemo');
   function isBlank() {
     return docs.length === 1 && !pending && !docs[0].name && docs[0].html === EMPTY;
@@ -2914,12 +2734,12 @@
       const res = await fetch('doc-example-en.json');
       if (!res.ok) throw new Error(res.status);
       const book = readBook(await res.json());
-      if (!isBlank()) return;   // u međuvremenu je nešto upisano
-      replaceAll({ ...book, theme: null });   // tema ostaje kakva je
+      if (!isBlank()) return;   // something was typed in the meantime
+      replaceAll({ ...book, theme: null });   // the theme stays as it is
       closeDrawer();
       ed.focus({ preventScroll: true });
     } catch (e) {
-      ask({ title: T('Primjer nije učitan'), text: T('Provjerite internetsku vezu i pokušajte ponovno.') });
+      ask({ title: 'The example was not loaded', text: 'Check your internet connection and try again.' });
     } finally {
       btnDemo.disabled = false;
       offerDemo();
@@ -2933,41 +2753,38 @@
     for (const f of files) {
       const text = await f.text();
       if (/\.json$/i.test(f.name)) await importJson(f, text);
-      else if (text.includes('\0') || text.includes('\uFFFD') && /\.(docx?|odt|pdf|rtf)$/i.test(f.name)) await ask({ title: T('Uvoz nije uspio'), text: T('Datoteka "{0}" nije tekst. Mogu se otvoriti Markdown (.md) i JSON.', f.name) });
+      else if (text.includes('\0') || text.includes('\uFFFD') && /\.(docx?|odt|pdf|rtf)$/i.test(f.name)) await ask({ title: 'Import failed', text: `The file "${f.name}" is not text. Markdown (.md) and JSON files can be opened.` });
       else addDoc(f.name.replace(/\.(md|markdown|txt)$/i, '').normalize('NFC').slice(0, 120), fromMd(text));
     }
     fileInput.value = '';
   });
 
   // =====================================================================
-  //  POKRETANJE
+  //  START
   // =====================================================================
   function reveal() {
-    void document.body.offsetWidth;   // primijeni stilove dok su prijelazi još isključeni
+    void document.body.offsetWidth;   // apply the styles while transitions are still off
     document.documentElement.classList.remove('loading');
   }
 
   async function start() {
-    setTimeout(reveal, 1500);   // ako preglednik zapne s podacima, stranica ne smije ostati prazna
-    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* stariji preglednici */ }
-    const browserLang = /^hr\b/i.test(navigator.language) ? 'hr' : 'en';   // dok korisnik ne odabere
-    applyLang(browserLang);
-    document.body.inert = true;   // bez unosa dok se podaci ne učitaju
+    setTimeout(reveal, 1500);   // if the browser gets stuck on the data, the page must not stay blank
+    try { document.execCommand('defaultParagraphSeparator', false, 'p'); } catch (e) { /* older browsers */ }
+    applyTheme(document.documentElement.dataset.theme);
+    document.body.inert = true;   // no input until the data is loaded
     let msg = '';
     try {
       db = await openDb();
       const d = await loadAll();
       if (d.theme) { theme = d.theme; applyTheme(theme); }
-      // stariji zapisi bez jezika nastali su dok je zadani bio hrvatski
-      applyLang(d.lang === 'en' || d.lang === 'hr' ? d.lang : d.docs.length ? 'hr' : browserLang);
       document.body.classList.toggle('side-closed', !!d.sideClosed);
       sideState();
       if (d.docs.length) {
         docs = d.docs.sort((a, b) => a.order - b.order);
         state = docs.find(x => x.id === d.active) || docs[0];
-        msg = T('Učitano iz preglednika');
+        msg = 'Loaded from this browser';
         if (d.backup) backup = d.backup;
-        else { backup.changed = Date.now(); settingsDirty = true; }   // podaci stariji od podsjetnika
+        else { backup.changed = Date.now(); settingsDirty = true; }   // data from before the reminder existed
       } else {
         dirty.add(state.id);
         persist();
@@ -2975,7 +2792,7 @@
       db.onversionchange = () => { db.close(); db = null; };
     } catch (e) {
       db = null;
-      msg = T('Spremanje u preglednik nije dostupno, promjene se ne spremaju!');
+      msg = 'Browser storage is unavailable, changes are not being saved!';
     }
     document.body.inert = false;
     resetHistory();

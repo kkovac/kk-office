@@ -60,7 +60,7 @@ for (const name of BROWSERS) test(`Markdown in ${name}`, async t => {
       const [html, md, back] = await page.evaluate(s => { const h = window.t.clean(window.t.parseHtml(s)), m = window.t.toMd(h); return [h, m, window.t.fromMd(m)]; }, s);
       assert.equal(back, html, md);
     }
-    for (const f of ['doc-example-en.md', 'doc-example-hr.md']) assert.equal(await page.evaluate(s => window.t.toMd(window.t.fromMd(s)), read(f)), read(f));
+    for (const f of ['doc-example-en.md']) assert.equal(await page.evaluate(s => window.t.toMd(window.t.fromMd(s)), read(f)), read(f));
   });
 
   await t.test('random documents keep their text and settle after one round trip', async () => {

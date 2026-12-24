@@ -1,6 +1,6 @@
 # kk-office
 
-A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. Your data is saved in IndexedDB, a database inside your own browser, and is [never sent to a server](#where-your-data-is-kept). The interface is in Croatian and English.
+A small spreadsheet and a small document editor, each in a single HTML file. Nothing to install and no account: open the file in a browser and start typing. Your data is saved in IndexedDB, a database inside your own browser, and is [never sent to a server](#where-your-data-is-kept).
 
 - **Spreadsheet:** [open in browser](https://kkovac.github.io/kk-office/sheet.html) or download [sheet.html](sheet.html)
 - **Document editor:** [open in browser](https://kkovac.github.io/kk-office/doc.html) or download [doc.html](doc.html)
@@ -14,8 +14,7 @@ The online version needs an internet connection to open. A downloaded file works
 ### Getting started
 
 1. [Open the spreadsheet](https://kkovac.github.io/kk-office/sheet.html), or download [sheet.html](sheet.html) and open it in your browser.
-2. The interface starts in Croatian if your browser is set to Croatian, otherwise in English. To switch the language, use the language button in the toolbar (top right, or under **⋮** in a narrow window).
-3. To try the example, click **Load an example** in the list on the left. The button is there in the online version while the spreadsheet is empty. Otherwise, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
+2. To try the example, click **Load an example** in the list on the left. The button is there in the online version while the spreadsheet is empty. Otherwise, download [sheet-example-en.json](sheet-example-en.json) and load it with **Import**. It is a made-up family budget with several linked sheets.
 
 **Import replaces all the sheets in this file's database**, so make an **Export** first if you want to keep them. Other databases are not touched, see [Where your data is kept](#where-your-data-is-kept).
 

@@ -91,8 +91,8 @@ for (const name of BROWSERS) test(`doc.html in ${name}`, async t => {
   await step('Shift+Enter', async () => { await type('a'); await key('Shift+Enter'); await type('b'); await is('<p>a<br>b</p>'); });
 
   await step('copy and paste within the editor', async () => {
-    await page.setInputFiles('#fileInput', path.join(ROOT, 'doc-example-hr.md'));
-    await page.waitForFunction(() => title.textContent === 'doc-example-hr');
+    await page.setInputFiles('#fileInput', path.join(ROOT, 'doc-example-en.md'));
+    await page.waitForFunction(() => title.textContent === 'doc-example-en');
     const all = await html();
     await page.click('#editor h1'); await key('Control+a'); await key('Control+c');
     await fresh(); await key('Control+v'); await page.waitForTimeout(200);
